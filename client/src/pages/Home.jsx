@@ -125,12 +125,28 @@ export default function Home() {
   const [err, setErr] = useState(null);
   const [tick, setTick] = useState(0);
 
+  // গতি: আগের বার দেখা তালিকা সঙ্গে সঙ্গে দেখায় (সার্ভার ঘুমিয়ে থাকলেও), পেছনে নতুনটা এনে বদলে দেয়
   useEffect(() => {
     let live = true;
+    const key = `mb-home:${lang}:${market}:${country}`;
     setErr(null);
+    try {
+      const old = JSON.parse(localStorage.getItem(key) || 'null');
+      setData(old && old.sections ? old.sections : null);
+    } catch {
+      setData(null);
+    }
     catalog
       .home()
-      .then((r) => live && setData(r.sections))
+      .then((r) => {
+        if (!live) return;
+        setData(r.sections);
+        try {
+          localStorage.setItem(key, JSON.stringify({ sections: r.sections, at: Date.now() }));
+        } catch {
+          /* জায়গা না থাকলে বাদ */
+        }
+      })
       .catch((e) => live && setErr(e));
     return () => {
       live = false;
@@ -221,4 +237,4 @@ export default function Home() {
         })}
     </div>
   );
-}
+      }
