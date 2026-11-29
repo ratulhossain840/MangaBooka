@@ -1,63 +1,199 @@
 /* FILE: anime.css */
 /* PATH: client/src/styles/anime.css (রিপোতে client/src/styles ফোল্ডারের ভেতরে) */
-/* কাজ: OMNI-MANGA স্টাইলের সাইবারপাঙ্ক ব্যাকগ্রাউন্ড + গাঢ় ওভারলে (পড়তে অসুবিধা না হয়)। */
-/* ছবি বদলাতে: client/public/bg/ ফোল্ডারে anime-night-m.webp (মোবাইল) ও anime-night-d.webp (ডেস্কটপ) রাখুন। */
+/* কাজ: ক্রেতার সাইটের অ্যানিমে-রাতের ব্যাকগ্রাউন্ড: ছবি → রঙিন আভা (aurora) → ভেসে চলা সাকুরার পাপড়ি ও তারার কণা। */
+/* স্তর (নিচ থেকে উপরে): body::before ছবি | body::after আভা+পর্দা | html::before পাপড়ি | html::after কণা */
+/* ছবি বদলাতে: client/public/bg/ ফোল্ডারে একই নামে নিজের ছবি আপলোড করুন (anime-night-m.webp ফোনের জন্য লম্বা, anime-night-d.webp ডেস্কটপের জন্য চওড়া)। */
+/* সব অ্যানিমেশন বন্ধ করতে: ফোনের "Reduce motion" চালু করলেই নিজে থেকে বন্ধ হয়। */
 
 body {
-  background: #06060f;
+  background: #07060f;
 }
+
+/* স্তর ১: ব্যাকগ্রাউন্ড ছবি (ধীরে নড়ে, যেন জীবন্ত) */
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
-  z-index: -2;
-  background: #06060f url('/bg/anime-night-m.webp') center bottom / cover no-repeat;
+  inset: -3%;
+  z-index: -3;
+  background: #07060f url('/bg/anime-night-m.webp') center bottom / cover no-repeat;
   transform: translateZ(0);
+  animation: bg-drift 36s ease-in-out infinite alternate;
 }
+@keyframes bg-drift {
+  from {
+    transform: translate3d(-1%, 0, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(1%, -1.2%, 0) scale(1.06);
+  }
+}
+
+/* স্তর ২: আভা + পড়ার সুবিধার জন্য গাঢ় পর্দা + কিনারায় ঘন ছায়া (vignette) */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(60, 100, 255, 0.18) 0%, transparent 55%),
-    radial-gradient(ellipse 60% 40% at 90% 80%, rgba(180, 40, 220, 0.12) 0%, transparent 50%),
-    linear-gradient(180deg, rgba(6, 6, 15, 0.35) 0%, rgba(6, 6, 15, 0.55) 40%, rgba(6, 6, 15, 0.78) 100%);
+    radial-gradient(60% 40% at 15% 0%, rgba(109, 74, 255, 0.34), transparent 70%),
+    radial-gradient(55% 38% at 92% 8%, rgba(255, 79, 139, 0.24), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgba(53, 212, 255, 0.14), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(4, 3, 12, 0.7) 100%),
+    linear-gradient(180deg, rgba(6, 5, 20, 0.5) 0%, rgba(6, 5, 20, 0.58) 45%, rgba(6, 5, 20, 0.78) 100%);
 }
+
 @media (min-aspect-ratio: 1/1) {
   body::before {
     background-image: url('/bg/anime-night-d.webp');
     background-position: center bottom;
   }
+  body::after {
+    background:
+      radial-gradient(50% 45% at 12% 0%, rgba(109, 74, 255, 0.32), transparent 70%),
+      radial-gradient(45% 40% at 90% 6%, rgba(255, 79, 139, 0.22), transparent 70%),
+      radial-gradient(60% 40% at 50% 100%, rgba(53, 212, 255, 0.12), transparent 70%),
+      radial-gradient(120% 100% at 50% 40%, transparent 50%, rgba(4, 3, 12, 0.72) 100%),
+      linear-gradient(180deg, rgba(6, 5, 20, 0.45) 0%, rgba(6, 5, 20, 0.55) 50%, rgba(6, 5, 20, 0.76) 100%);
+  }
 }
 
-/* লেখা যেন স্পষ্ট থাকে */
+/* স্তর ৩: সাকুরার পাপড়ি (ধীরে নিচে নামে; টাইলের উচ্চতা ৪০০px, তাই লুপ জোড়া লাগে) */
+html::before {
+  content: '';
+  position: fixed;
+  top: -400px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 400px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.75;
+  background-image:
+    radial-gradient(ellipse 5px 3px at 18% 22%, rgba(255, 176, 208, 0.95), transparent 70%),
+    radial-gradient(ellipse 4px 2.5px at 62% 58%, rgba(255, 200, 224, 0.85), transparent 70%),
+    radial-gradient(ellipse 6px 3.5px at 84% 14%, rgba(255, 150, 190, 0.9), transparent 70%),
+    radial-gradient(ellipse 3px 2px at 38% 82%, rgba(255, 220, 236, 0.8), transparent 70%);
+  background-size: 360px 400px, 300px 400px, 440px 400px, 260px 400px;
+  background-position: 0 0, 90px 60px, 200px 130px, 30px 240px;
+  animation: petals 38s linear infinite;
+  will-change: transform;
+}
+@keyframes petals {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-60px, 400px, 0);
+  }
+}
+
+/* স্তর ৪: নীল-বেগুনি তারার কণা (উল্টো দিকে ধীরে ভাসে) */
+html::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 300px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle 1.4px at 25% 30%, rgba(185, 164, 255, 0.9), transparent 70%),
+    radial-gradient(circle 1px at 70% 70%, rgba(53, 212, 255, 0.85), transparent 70%),
+    radial-gradient(circle 1.8px at 50% 12%, rgba(255, 255, 255, 0.8), transparent 70%);
+  background-size: 240px 300px, 180px 300px, 320px 300px;
+  background-position: 0 0, 60px 110px, 150px 40px;
+  animation: motes 52s linear infinite;
+  will-change: transform;
+}
+@keyframes motes {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -300px, 0);
+  }
+}
+
+/* কম শক্তির ফোনে হালকা: ছোট পর্দায় তারার কণা বন্ধ, ছবি নড়া বন্ধ */
+@media (max-width: 560px) {
+  html::after {
+    display: none;
+  }
+  body::before {
+    animation: none;
+    inset: 0;
+  }
+}
+
+/* "Reduce motion" চালু থাকলে সব ভাসমান অ্যানিমেশন বন্ধ */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  html::before,
+  html::after {
+    animation: none !important;
+  }
+  html::before,
+  html::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  body::before {
+    background-image: none;
+  }
+  html::before,
+  html::after {
+    display: none;
+  }
+}
+
+/* ছবির ওপর লেখা যেন স্পষ্ট থাকে */
 h1,
 h2,
 h3 {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
 }
-.topbar {
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+.grad-text,
+.brand-name {
+  text-shadow: none;
+}
+/* ছবির ওপর সরাসরি বসা ছোট লেখাতেও হালকা ছায়া (পড়া সহজ হয়) */
+.pcard-title,
+.pcard-meta,
+.price,
+.muted,
+.hint,
+.chips .chip,
+.field > label {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+.panel .muted,
+.panel .hint,
+.panel .price,
+.panel .field > label,
+.glass .muted,
+.glass .hint,
+.btn,
+.btn-primary {
+  text-shadow: none;
+}
+.btn-primary {
+  text-shadow: 0 1px 2px rgba(20, 0, 60, 0.35);
 }
 
 /* লোগোসহ নাম */
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 .brand img {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex: none;
-  border-radius: 8px;
-}
-
-@media (prefers-reduced-data: reduce) {
-  body::before {
-    background-image: none;
+  border-radius: 9px;
+  filter: drop-shadow(0 0 10px rgba(180, 76, 255, 0.55));
   }
-}
