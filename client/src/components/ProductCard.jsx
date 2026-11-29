@@ -18,10 +18,8 @@ const TYPE_TAG = {
   fontWeight: 700,
   letterSpacing: 0.3,
   color: '#fff',
-  background: 'rgba(7, 6, 15, 0.62)',
+  background: 'rgba(7, 6, 15, 0.78)',
   border: '1px solid rgba(255, 255, 255, 0.22)',
-  WebkitBackdropFilter: 'blur(6px)',
-  backdropFilter: 'blur(6px)',
 };
 
 export default function ProductCard({ product: p }) {
@@ -55,4 +53,4 @@ export default function ProductCard({ product: p }) {
       {p.textReady === false && <div className="pcard-meta" style={{ color: 'var(--warn)' }}>{t('card.textNotReady')}</div>}
     </Link>
   );
-      }
+    }
