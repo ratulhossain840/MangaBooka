@@ -215,8 +215,6 @@ h3 {
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   transition: transform var(--t-fast) var(--ease), background var(--t), border-color var(--t), box-shadow var(--t);
 }
 @media (hover: hover) {
@@ -394,8 +392,6 @@ h3 {
   border-radius: var(--radius);
   padding: var(--pad);
   box-shadow: var(--shadow-s), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
 }
 .glass {
   padding: 0;
@@ -406,8 +402,6 @@ h3 {
   background: var(--glass-hi);
   border: 1px solid var(--border-hi);
   font-size: 14px;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .alert.warn {
   border-color: rgba(251, 191, 36, 0.6);
@@ -586,8 +580,6 @@ h3 {
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   transition: background var(--t), color var(--t), border-color var(--t), transform var(--t-fast) var(--ease);
 }
 @media (hover: hover) {
@@ -624,9 +616,7 @@ h3 {
   z-index: 30;
   height: calc(var(--nav-h) + var(--safe-top));
   padding-top: var(--safe-top);
-  background: linear-gradient(180deg, rgba(7, 6, 15, 0.82), rgba(7, 6, 15, 0.55));
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  background: linear-gradient(180deg, rgba(7, 6, 15, 0.94), rgba(7, 6, 15, 0.86));
   border-bottom: 1px solid var(--border);
   transition: background var(--t), box-shadow var(--t);
 }
@@ -709,11 +699,9 @@ h3 {
   display: flex;
   padding: 0 6px;
   border-radius: 26px;
-  background: rgba(14, 11, 32, 0.78);
+  background: rgba(14, 11, 32, 0.98);
   border: 1px solid var(--border-hi);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
 }
 @media (min-width: 640px) {
   .bottom-nav {
@@ -784,10 +772,8 @@ h3 {
   bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) - 6px);
   z-index: 35;
   height: var(--buybar-h);
-  background: linear-gradient(180deg, rgba(14, 11, 32, 0.82), rgba(10, 8, 24, 0.94));
+  background: linear-gradient(180deg, rgba(14, 11, 32, 0.95), rgba(10, 8, 24, 0.98));
   border-top: 1px solid var(--border-hi);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   display: flex;
   align-items: center;
   gap: var(--gap);
@@ -866,8 +852,6 @@ h3 {
   box-shadow: var(--shadow);
   font-size: 14px;
   font-weight: 500;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
   animation: toast-in 0.35s var(--ease-spring);
 }
 .toast.error {
@@ -919,3 +903,14 @@ h3 {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- গতি: ঝাপসা (blur) কাচ শুধু বড় পর্দার ডেস্কটপে ----------
+   ফোনে প্রতিটি blur প্রতি ফ্রেমে ব্যাকগ্রাউন্ড আবার আঁকে, তাই ধীর হয় ও মাঝে মাঝে কালো ঝলক আসে।
+   এখানে শুধু উপরের বার ও নিচের নেভে blur, তা-ও কেবল ডেস্কটপে। */
+@media (min-width: 900px) and (hover: hover) {
+  .topbar,
+  .bottom-nav {
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    backdrop-filter: blur(12px) saturate(130%);
+  }
+    }
