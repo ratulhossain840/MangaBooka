@@ -1,76 +1,92 @@
 /* FILE: theme.css */
 /* PATH: client/src/styles/theme.css (রিপোতে client/src/styles ফোল্ডারের ভেতরে) */
-/* কাজ: সাইটের রঙ, ফন্ট, মাপ, দূরত্বের সব মান এক জায়গায়। OMNI-MANGA স্টাইলের নিয়ন + গ্লাস থিম। */
+/* কাজ: ডিজাইন সিস্টেমের মূল মান (টোকেন): রঙ, ফন্ট, মাপ, দূরত্ব, ছায়া, অ্যানিমেশনের গতি। */
+/* রঙ বা মাপ বদলাতে চাইলে শুধু এই ফাইল বদলাও; বাকি সব স্টাইল এখান থেকে মান নেয়। */
+/* থিমের নাম: "Midnight Sakura" — গভীর রাতের নীল-বেগুনি, সাকুরা গোলাপি আর নিয়ন সায়ান আভা। */
+
+/* ফন্ট: Outfit (ইংরেজি/স্প্যানিশ/মালয়) + Hind Siliguri (বাংলা)। নেট না থাকলে সিস্টেম ফন্ট দিয়ে চলে। */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 
 :root {
   color-scheme: dark;
 
-  /* ===== Background (গাঢ় নীল-কালো সাইবারপাঙ্ক) ===== */
-  --bg: #06060f;
-  --bg-2: #0c0c1a;
-  --surface: rgba(18, 18, 36, 0.72);
-  --surface-2: rgba(28, 28, 52, 0.78);
-  --surface-solid: #121224;
-  --border: rgba(100, 140, 255, 0.18);
-  --border-strong: rgba(120, 160, 255, 0.35);
+  /* পটভূমি (গাঢ় থেকে হালকা) */
+  --bg: #07060f;
+  --bg-2: #0d0b1c;
+  --surface: #14112b;
+  --surface-2: #1d1940;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-hi: rgba(255, 255, 255, 0.18);
 
-  /* ===== Text ===== */
-  --text: #eef0ff;
-  --text-2: #a8b0d0;
-  --text-3: #6e7698;
+  /* কাচের (glass) প্যানেল */
+  --glass: rgba(18, 15, 40, 0.68);
+  --glass-hi: rgba(28, 23, 62, 0.78);
+  --glass-blur: 14px;
 
-  /* ===== Neon Accents (Cyan + Magenta) ===== */
-  --accent: #5ce1ff;
-  --accent-2: #3bb8e8;
-  --accent-glow: rgba(92, 225, 255, 0.45);
-  --magenta: #ff4fd8;
-  --magenta-glow: rgba(255, 79, 216, 0.4);
-  --on-accent: #061018;
+  /* লেখা (গাঢ় পটভূমিতে ৪.৫:১ এর বেশি কনট্রাস্ট) */
+  --text: #f5f3ff;
+  --text-2: #c4bfe3;
+  --text-3: #aaa4cf;
 
-  /* Status */
+  /* অ্যাকসেন্ট */
+  --accent: #7c4dff; /* বেগুনি — বাটন, সক্রিয় অবস্থা */
+  --accent-2: #5b2fe0; /* চাপলে গাঢ় */
+  --accent-hi: #b9a4ff; /* গাঢ় পটভূমিতে লিংক ও আইকন */
+  --pink: #ff4f8b; /* সাকুরা গোলাপি */
+  --cyan: #35d4ff; /* নিয়ন সায়ান */
+  --on-accent: #ffffff;
+
+  /* অবস্থার রঙ */
   --ok: #4ade80;
   --warn: #fbbf24;
-  --danger: #f87171;
-  --sale: #ff5e9c;
+  --danger: #ff6b7a;
+  --sale: #ff5a8f;
   --gold: #f5c451;
 
-  /* ===== Glass ===== */
-  --glass: rgba(16, 18, 40, 0.55);
-  --glass-2: rgba(22, 26, 55, 0.65);
-  --glass-border: rgba(140, 180, 255, 0.22);
-  --blur: 18px;
+  /* গ্রেডিয়েন্ট */
+  --grad: linear-gradient(135deg, #6d4aff 0%, #b44cff 55%, #ff4f8b 100%);
+  --grad-soft: linear-gradient(135deg, rgba(109, 74, 255, 0.28), rgba(255, 79, 139, 0.2));
+  --grad-text: linear-gradient(120deg, #ffffff 0%, #d9ccff 45%, #ffb3cf 100%);
 
-  /* ===== Sizing ===== */
+  /* মাপ */
   --radius-s: 10px;
   --radius: 16px;
   --radius-l: 24px;
-  --radius-xl: 28px;
   --gap: 12px;
   --pad: 16px;
-  --nav-h: 58px;
-  --bottom-nav-h: 64px;
-  --buybar-h: 72px;
-  --max-w: 780px;
+  --nav-h: 60px;
+  --bottom-nav-h: 80px; /* ভাসমান নিচের বারের উচ্চতা + ফাঁক */
+  --buybar-h: 76px;
+  --max-w: 760px;
+  --tap: 46px; /* বাটন/ইনপুটের ন্যূনতম উচ্চতা (আঙুলের জন্য) */
 
-  /* Shadows & Glow */
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.65);
-  --glow-cyan: 0 0 24px rgba(92, 225, 255, 0.35);
-  --glow-magenta: 0 0 24px rgba(255, 79, 216, 0.3);
+  /* ছায়া ও আভা */
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+  --shadow-s: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --glow: 0 0 0 1px rgba(124, 77, 255, 0.5), 0 8px 28px rgba(124, 77, 255, 0.42);
+  --glow-pink: 0 8px 28px rgba(255, 79, 139, 0.35);
 
-  /* Safe area */
+  /* নেভিগেশন বারের নিচে আইফোনের নিরাপদ জায়গা */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* Font */
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', 'Hind Siliguri', 'Noto Sans JP',
+  /* ফন্ট */
+  --font: 'Outfit', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', 'Noto Sans JP',
     'Hiragino Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans', Arial, sans-serif;
   --font-read: Georgia, 'Noto Serif Bengali', 'Noto Serif', 'Hiragino Mincho ProN', 'Songti SC', serif;
 
-  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  /* অ্যানিমেশনের গতি */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 0.15s;
+  --t: 0.28s;
+  --t-slow: 0.6s;
 }
 
-/* Line height by language */
+/* ভাষা অনুযায়ী লাইনের উচ্চতা (বাংলা ও জাপানি/চীনা অক্ষর একটু বেশি জায়গা চায়) */
+:root {
+  --lh: 1.5;
+}
 :root[lang='bn'] {
   --lh: 1.65;
 }
@@ -78,6 +94,10 @@
 :root[lang='zh'] {
   --lh: 1.7;
 }
-:root {
-  --lh: 1.5;
+
+/* বড় পর্দায় (ডেস্কটপ) ভাসমান বার একটু সরু ও মাঝখানে থাকে */
+@media (min-width: 900px) {
+  :root {
+    --bottom-nav-h: 84px;
   }
+    }
