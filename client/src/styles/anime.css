@@ -5,8 +5,12 @@
 /* ছবি বদলাতে: client/public/bg/ ফোল্ডারে একই নামে নিজের ছবি আপলোড করুন (anime-night-m.webp ফোনের জন্য লম্বা, anime-night-d.webp ডেস্কটপের জন্য চওড়া)। */
 /* সব অ্যানিমেশন বন্ধ করতে: ফোনের "Reduce motion" চালু করলেই নিজে থেকে বন্ধ হয়। */
 
-body {
+/* index.html এর html,body রঙ বাদ দিতে: html এ রঙ, body স্বচ্ছ (নইলে body ছবির স্তর ঢেকে দেয়) */
+html {
   background: #07060f;
+}
+html body {
+  background: transparent;
 }
 
 /* স্তর ১: ব্যাকগ্রাউন্ড ছবি (ধীরে নড়ে, যেন জীবন্ত) */
