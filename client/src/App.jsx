@@ -81,6 +81,16 @@ function Layout() {
   const { pathname } = useLocation();
   const reading = pathname.startsWith('/read/');
   const buybar = /^\/(p|product)\//.test(pathname);
+
+  // গতি: প্রথম পেজ দেখানোর পর ফাঁকা সময়ে বাকি জনপ্রিয় পেজগুলো আগেই নামিয়ে রাখে, তাই ট্যাব চাপলে ঘুরন্ত চাকা আসে না
+  useEffect(() => {
+    const names = ['Home', 'MangaShop', 'EbookShop', 'ProductDetail', 'Cart', 'Library', 'Profile'];
+    const run = () => names.forEach((n) => pageLoaders[`./pages/${n}.jsx`] && pageLoaders[`./pages/${n}.jsx`]().catch(() => {}));
+    const ric = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    const id = ric(run);
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
+
   return (
     <div className="app">
       {!reading && Navbar && <Navbar />}
@@ -173,4 +183,4 @@ export default function App() {
       </AuthProvider>
     </MarketProvider>
   );
-        }
+}
