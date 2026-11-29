@@ -377,6 +377,9 @@
   padding-left: 42px;
   border-radius: 999px;
 }
+.search .input {
+  text-overflow: ellipsis;
+}
 .search .input::-webkit-search-cancel-button {
   filter: invert(1);
   opacity: 0.6;
@@ -391,4 +394,4 @@
 .shop-count {
   font-size: 13px;
   color: var(--text-2);
-  }
+    }
