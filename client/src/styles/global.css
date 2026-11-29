@@ -13,9 +13,12 @@ html {
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
+html {
+  background: var(--bg); /* ব্যাকগ্রাউন্ড ছবির পেছনের রঙ (ছবি না এলে এটা দেখা যায়) */
+}
 body {
   margin: 0;
-  background: var(--bg);
+  background: transparent; /* body-তে রঙ দিলে অ্যানিমে ছবি ঢেকে যায়, তাই স্বচ্ছ */
   color: var(--text);
   font-family: var(--font);
   line-height: var(--lh);
@@ -100,6 +103,7 @@ h3 {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip; /* কোনো লেখা বা ছবি বেরিয়ে গেলে পাশে স্ক্রল না হয় */
 }
 .app-main {
   flex: 1;
@@ -107,6 +111,7 @@ h3 {
   max-width: var(--max-w);
   margin: 0 auto;
   padding: var(--pad);
+  overflow-wrap: anywhere; /* লম্বা শব্দ/লিংক বক্সের বাইরে যাবে না, ভেঙে নিচে নামবে */
   padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--pad));
   animation: page-in 0.45s var(--ease) both;
 }
@@ -913,4 +918,4 @@ h3 {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-  }
+}
