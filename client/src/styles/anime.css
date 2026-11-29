@@ -17,7 +17,10 @@ html body {
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh; /* স্থির: inset:0 দিলে ঠিকানার বার ওঠানামায় স্তরটি বারবার আবার আঁকা হয় (লাগের কারণ) */
   z-index: -3;
   background: #07060f url('/bg/anime-night-m.webp') center bottom / cover no-repeat;
 }
@@ -25,7 +28,10 @@ body::before {
 body::after {
   content: '';
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
   z-index: -2;
   pointer-events: none;
   background:
@@ -51,78 +57,18 @@ body::after {
   }
 }
 
-/* স্তর ৩: সাকুরার পাপড়ি (ধীরে নিচে নামে; টাইলের উচ্চতা ৪০০px, তাই লুপ জোড়া লাগে) */
-html::before {
-  content: '';
-  position: fixed;
-  top: -400px;
-  left: 0;
-  width: 100%;
-  height: calc(100% + 400px);
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.75;
-  background-image:
-    radial-gradient(ellipse 5px 3px at 18% 22%, rgba(255, 176, 208, 0.95), transparent 70%),
-    radial-gradient(ellipse 4px 2.5px at 62% 58%, rgba(255, 200, 224, 0.85), transparent 70%),
-    radial-gradient(ellipse 6px 3.5px at 84% 14%, rgba(255, 150, 190, 0.9), transparent 70%),
-    radial-gradient(ellipse 3px 2px at 38% 82%, rgba(255, 220, 236, 0.8), transparent 70%);
-  background-size: 360px 400px, 300px 400px, 440px 400px, 260px 400px;
-  background-position: 0 0, 90px 60px, 200px 130px, 30px 240px;
-  animation: petals 38s linear infinite;
-}
-@keyframes petals {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-60px, 400px, 0);
-  }
-}
-
-/* স্তর ৪: নীল-বেগুনি তারার কণা (উল্টো দিকে ধীরে ভাসে) */
-html::after {
-  content: '';
+/* স্তর ৩: পাপড়ি ও আলো — CSS নয়, components/Ambient.jsx এর ছোট canvas (ফোনে অনেক হালকা) */
+canvas.ambient {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: calc(100% + 300px);
   z-index: -1;
   pointer-events: none;
-  opacity: 0.55;
-  background-image:
-    radial-gradient(circle 1.4px at 25% 30%, rgba(185, 164, 255, 0.9), transparent 70%),
-    radial-gradient(circle 1px at 70% 70%, rgba(53, 212, 255, 0.85), transparent 70%),
-    radial-gradient(circle 1.8px at 50% 12%, rgba(255, 255, 255, 0.8), transparent 70%);
-  background-size: 240px 300px, 180px 300px, 320px 300px;
-  background-position: 0 0, 60px 110px, 150px 40px;
-  animation: motes 52s linear infinite;
-}
-@keyframes motes {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, -300px, 0);
-  }
-}
-
-/* ছোট পর্দায় তারার কণা বন্ধ (পাপড়ি থাকে, সেটা শুধু transform, সস্তা) */
-@media (max-width: 899px) {
-  html::after {
-    display: none;
-  }
 }
 
 /* "Reduce motion" চালু থাকলে সব ভাসমান অ্যানিমেশন বন্ধ */
 @media (prefers-reduced-motion: reduce) {
-  html::before,
-  html::after {
-    animation: none !important;
-  }
-  html::before,
-  html::after {
+  canvas.ambient {
     display: none;
   }
 }
@@ -130,8 +76,7 @@ html::after {
   body::before {
     background-image: none;
   }
-  html::before,
-  html::after {
+  canvas.ambient {
     display: none;
   }
 }
@@ -140,7 +85,7 @@ html::after {
 h1,
 h2,
 h3 {
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
 }
 .grad-text,
 .brand-name {
@@ -154,7 +99,7 @@ h3 {
 .hint,
 .chips .chip,
 .field > label {
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 .panel .muted,
 .panel .hint,
@@ -182,4 +127,28 @@ h3 {
   flex: none;
   border-radius: 9px;
   filter: drop-shadow(0 0 10px rgba(180, 76, 255, 0.55));
-                                              }
+}
+
+/* ---------- হালকা মোড (html.lite) ----------
+   ফোন ধীর হলে নিজে চালু হয় (Ambient.jsx), অথবা ঠিকানায় ?lite=1। সব সাজসজ্জা বন্ধ, লেখা ও বাটন যেমন ছিল তেমন। */
+html.lite canvas.ambient {
+  display: none;
+}
+html.lite body::after {
+  background: linear-gradient(180deg, rgba(6, 5, 20, 0.55) 0%, rgba(6, 5, 20, 0.7) 50%, rgba(6, 5, 20, 0.85) 100%);
+}
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  text-shadow: none !important;
+  animation: none !important;
+}
+html.lite .pcard-cover,
+html.lite .btn-primary,
+html.lite .chip.active {
+  box-shadow: none;
+}
+html.lite .hero::before,
+html.lite .hero::after {
+  display: none;
+  }
