@@ -6,6 +6,7 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/index.js';
 import { toast } from '../components/Toast.jsx';
+import '../styles/shop.css';
 
 async function copy(text, msg) {
   try {
@@ -22,37 +23,51 @@ export default function OrderSuccess() {
   if (!state || !state.orderCode) return <Navigate to="/orders" replace />;
   const { orderCode, secret, total, currency } = state;
 
+  const CopyIcon = (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 9h10a2 2 0 012 2v9a2 2 0 01-2 2H9a2 2 0 01-2-2v-9a2 2 0 012-2zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+    </svg>
+  );
+
   return (
-    <div className="stack" style={{ gap: 16 }}>
-      <div className="center stack" style={{ gap: 6 }}>
-        <div style={{ fontSize: 44 }}>✅</div>
-        <h1>{t('order.successTitle')}</h1>
+    <div className="ok-wrap">
+      <div className="ok-hero">
+        <div className="ok-ring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h1 className="grad-text">{t('order.successTitle')}</h1>
         <p className="muted">{t('order.successSub')}</p>
-        {total != null && currency && <b>{fmtMoney(total, currency)}</b>}
+        {total != null && currency && <span className="ok-amount">{fmtMoney(total, currency)}</span>}
       </div>
 
-      <div className="panel stack">
+      <div className="glow-panel stack">
         <span className="muted small">{t('order.code')}</span>
-        <div className="code-box">{orderCode}</div>
-        <button type="button" className="btn btn-sm" onClick={() => copy(orderCode, t('common.copied'))}>
-          {t('order.copyCode')}
-        </button>
+        <div className="copy-row">
+          <div className="code-box">{orderCode}</div>
+          <button type="button" className="btn btn-icon" onClick={() => copy(orderCode, t('common.copied'))} aria-label={t('order.copyCode')} title={t('order.copyCode')}>
+            {CopyIcon}
+          </button>
+        </div>
 
         {secret && (
           <>
             <div className="divider" />
             <span className="muted small">{t('order.secret')}</span>
-            <div className="code-box">{secret}</div>
-            <button type="button" className="btn btn-sm" onClick={() => copy(secret, t('common.copied'))}>
-              {t('order.copySecret')}
-            </button>
+            <div className="copy-row">
+              <div className="code-box">{secret}</div>
+              <button type="button" className="btn btn-icon" onClick={() => copy(secret, t('common.copied'))} aria-label={t('order.copySecret')} title={t('order.copySecret')}>
+                {CopyIcon}
+              </button>
+            </div>
             <div className="alert warn small">{t('order.saveWarn')}</div>
             <span className="hint">{t('order.savedOnDevice')}</span>
           </>
         )}
       </div>
 
-      <Link to="/orders" className="btn btn-primary btn-block">
+      <Link to="/orders" className="btn btn-primary btn-lg btn-block">
         {t('nav.orders')}
       </Link>
       <Link to="/library" className="btn btn-block">
