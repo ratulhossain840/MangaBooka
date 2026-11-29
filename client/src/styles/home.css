@@ -1,0 +1,394 @@
+/* FILE: home.css */
+/* PATH: client/src/styles/home.css (রিপোতে client/src/styles ফোল্ডারের ভেতরে — নতুন ফাইল) */
+/* কাজ: হোম ও শপ পেজের বিশেষ স্টাইল: হিরো, ক্যাটাগরি টাইল, ব্যানার ক্যারোসেল, প্রোডাক্টের সারি (rail), শপের ফিল্টার বার, বড় পর্দার চওড়া লেআউট। */
+/* Home.jsx ও MangaShop.jsx এই ফাইল নিজে import করে। রঙ/মাপ theme.css থেকে আসে। */
+
+/* ---------- বড় পর্দায় চওড়া লেআউট (শুধু .wide-page থাকা পেজে) ---------- */
+@media (min-width: 900px) {
+  .app-main:has(.wide-page),
+  .app:has(.wide-page) .topbar-in {
+    max-width: 1180px;
+  }
+  .app-main:has(.wide-page) {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .wide-page .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px 18px;
+  }
+}
+@media (min-width: 1200px) {
+  .wide-page .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* ---------- ঘোষণা ---------- */
+.announce {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, rgba(109, 74, 255, 0.22), rgba(255, 79, 139, 0.14));
+  border: 1px solid var(--border-hi);
+  font-size: 14px;
+  font-weight: 500;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.announce svg {
+  flex: none;
+  color: var(--pink);
+}
+.announce a {
+  color: inherit;
+}
+
+/* ---------- হিরো ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: 22px 18px;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--border-hi);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(180, 76, 255, 0.5), transparent 65%);
+  filter: blur(10px);
+  pointer-events: none;
+  animation: orb 9s ease-in-out infinite alternate;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: auto auto -45% -15%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 79, 139, 0.38), transparent 65%);
+  filter: blur(10px);
+  pointer-events: none;
+  animation: orb 11s ease-in-out infinite alternate-reverse;
+}
+@keyframes orb {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-24px, 18px, 0) scale(1.12);
+  }
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hero h1 {
+  font-size: clamp(28px, 7.4vw, 46px);
+  line-height: 1.15;
+  font-weight: 800;
+  text-shadow: none;
+}
+.hero-sub {
+  font-size: clamp(15px, 3.6vw, 18px);
+  color: var(--text-2);
+  max-width: 34ch;
+}
+.hero-tiles {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    padding: 40px 36px;
+    gap: 28px;
+  }
+  .hero-tiles {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* ক্যাটাগরি টাইল (মাঙ্গা / ই-বুক) */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 112px;
+  padding: 14px;
+  border-radius: 18px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-hi);
+  transition: transform var(--t) var(--ease), box-shadow var(--t), border-color var(--t);
+}
+.tile.manga {
+  background: linear-gradient(145deg, rgba(109, 74, 255, 0.85), rgba(180, 76, 255, 0.55));
+}
+.tile.ebook {
+  background: linear-gradient(145deg, rgba(255, 79, 139, 0.78), rgba(255, 106, 61, 0.5));
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 55%);
+  pointer-events: none;
+}
+.tile-ic {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.tile-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.tile-go svg {
+  transition: transform var(--t) var(--ease);
+}
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  }
+  .tile:hover .tile-go svg {
+    transform: translateX(4px);
+  }
+}
+.tile:active {
+  transform: scale(0.97);
+}
+@media (min-width: 900px) {
+  .tile {
+    flex-direction: row;
+    align-items: center;
+    min-height: 96px;
+    padding: 16px 20px;
+    font-size: 20px;
+  }
+  .tile-go {
+    flex: 1;
+  }
+}
+
+/* ---------- ব্যানার ক্যারোসেল ---------- */
+.banners {
+  position: relative;
+}
+.banner-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  border-radius: var(--radius-l);
+  scrollbar-width: none;
+  box-shadow: var(--shadow);
+}
+.banner-track::-webkit-scrollbar {
+  display: none;
+}
+.banner-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.banner-in {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+  background: var(--surface);
+  color: #fff;
+}
+@media (min-width: 900px) {
+  .banner-in {
+    aspect-ratio: 21 / 7;
+  }
+}
+.banner-in img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.banner-cap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 18px 20px;
+  background: linear-gradient(180deg, transparent 25%, rgba(7, 6, 15, 0.85));
+}
+.banner-cap b {
+  font-size: clamp(18px, 4.4vw, 30px);
+  line-height: 1.2;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+}
+.banner-cap span.sub {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.banner-cta {
+  margin-top: 4px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--grad);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(124, 77, 255, 0.5);
+}
+.banner-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.banner-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.4);
+  transition: width var(--t) var(--ease), background var(--t);
+}
+.banner-dots i.on {
+  width: 20px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(180, 76, 255, 0.9);
+}
+
+/* ---------- প্রোডাক্টের আড়াআড়ি সারি (rail) ---------- */
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 20px) / 3.2);
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 10px;
+  margin: 0 -2px;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > * {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+@media (min-width: 560px) {
+  .rail {
+    grid-auto-columns: calc((100% - 42px) / 4.2);
+    gap: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .rail {
+    grid-auto-columns: calc((100% - 90px) / 6);
+    gap: 18px;
+  }
+}
+
+/* ---------- শপের ফিল্টার বার ---------- */
+.shop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+.shop-head h1 {
+  font-size: clamp(26px, 6vw, 36px);
+}
+.shop-bar {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--safe-top) + 8px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 20px;
+  background: rgba(12, 10, 28, 0.78);
+  border: 1px solid var(--border-hi);
+  box-shadow: var(--shadow-s), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+.shop-bar .chips {
+  padding-bottom: 2px;
+}
+.shop-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.search svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+}
+.search .input {
+  padding-left: 42px;
+  border-radius: 999px;
+}
+.search .input::-webkit-search-cancel-button {
+  filter: invert(1);
+  opacity: 0.6;
+}
+.sort-select {
+  width: auto;
+  max-width: 46%;
+  min-height: var(--tap);
+  border-radius: 999px;
+  font-size: 14px;
+}
+.shop-count {
+  font-size: 13px;
+  color: var(--text-2);
+  }
