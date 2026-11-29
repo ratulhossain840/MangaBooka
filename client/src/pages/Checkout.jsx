@@ -11,9 +11,11 @@ import { useI18n } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { toast } from '../components/Toast.jsx';
+import '../styles/shop.css';
 
 const NETWORK = { usdt_bep20: 'BEP20', usdt_erc20: 'ERC20' };
 const TX_INT = /^0x[a-fA-F0-9]{64}$/;
+const M_ICON = { bkash: 'bK', nagad: 'N', usdt_bep20: '₮', usdt_erc20: '₮' };
 
 // ছবি ছোট করে JPEG base64 (data: ছাড়া) বানায়। ১২০০px এর বেশি হলে কমায়।
 function shrink(file) {
@@ -134,132 +136,144 @@ export default function Checkout() {
     }
   }
 
-  return (
-    <form className="stack" onSubmit={submit} style={{ gap: 16 }}>
-      <h1>{t('checkout.title')}</h1>
-
-      <section className="panel stack">
-        <b>{t('checkout.orderSummary')}</b>
-        {cart.items.map((i) => (
-          <div key={i.id} className="row between">
-            <span className="grow" style={{ minWidth: 0 }}>{i.title}</span>
-            <span>{fmtMoney(i.price.final, i.price.currency)}</span>
-          </div>
-        ))}
-        <div className="divider" />
-        <div className="row between">
-          <b>{t('cart.total')}</b>
-          <b style={{ fontSize: 20 }}>{fmtMoney(cart.total, cart.currency)}</b>
-        </div>
-        <Link to="/cart" className="small">
-          {t('cart.title')}
-        </Link>
-      </section>
-
-      {!loggedIn && (
-        <div className="alert small">
-          {t('checkout.guestNote')}
-          <div style={{ marginTop: 6 }}>
-            <Link to="/login?next=/checkout">{t('checkout.loginForLibrary')}</Link>
-          </div>
-        </div>
-      )}
-
-      {infoErr && (
-        <div className="alert danger">
-          {errMsg(infoErr)}
-        </div>
-      )}
-      {info && available.length === 0 && <div className="alert warn">{t('checkout.noMethod')}</div>}
-
-      {available.length > 0 && (
-        <>
-          <section className="stack">
-            <b>{t('checkout.payMethod')}</b>
-            <div className="row wrap">
-              {available.map((m) => (
-                <button key={m} type="button" className={'chip' + (m === method ? ' active' : '')} onClick={() => setMethod(m)}>
-                  {t('checkout.method.' + m)}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="panel stack">
-            <b>{t('checkout.step1')}</b>
-            <div className="row between">
-              <span className="muted">{t('checkout.amount')}</span>
-              <b style={{ fontSize: 20 }}>{fmtMoney(cart.total, cart.currency)}</b>
-            </div>
-            <span className="muted small">{isBD ? t('checkout.number') : t('checkout.address') + ' · ' + t('checkout.network') + ': ' + NETWORK[method]}</span>
-            <div className="code-box">{value}</div>
-            <button type="button" className="btn btn-sm" onClick={() => copy(value, t('common.copied'))}>
-              {isBD ? t('checkout.copyNumber') : t('checkout.copyAddress')}
-            </button>
-            <p className="small muted">
-              {isBD
-                ? t('checkout.bdHow', { method: t('checkout.method.' + method) })
-                : t('checkout.intHow', { amount: fmtMoney(cart.total, cart.currency), network: NETWORK[method] })}
-            </p>
-            {!isBD && <div className="alert warn small">{t('checkout.networkWarn')}</div>}
-            {info && info.note && <div className="alert small" style={{ whiteSpace: 'pre-wrap' }}>{info.note}</div>}
-            <span className="hint">{t('checkout.noFee')}</span>
-          </section>
-
-          <section className="panel stack">
-            <b>{t('checkout.step2')}</b>
-            <div className="field">
-              <label htmlFor="trx">{isBD ? t('checkout.trxBD') : t('checkout.trxINT')}</label>
-              <input
-                id="trx"
-                className="input"
-                value={trx}
-                onChange={(e) => setTrx(e.target.value)}
-                onBlur={() => setTouched(true)}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}
-              />
-              <span className="hint">{isBD ? t('checkout.trxBDHint') : t('checkout.trxINTHint')}</span>
-              {touched && !trxOk && <span className="error-text">{isBD ? t('checkout.trxInvalid') : t('checkout.trxInvalidINT')}</span>}
-            </div>
-
-            <div className="field">
-              <label>{t('checkout.screenshot')}</label>
-              <span className="hint">{t('checkout.screenshotHint')}</span>
-              <input ref={fileRef} type="file" accept="image/*" onChange={pickFile} className="hidden" />
-              {shot.state === 'done' && shot.preview && (
-                <img src={shot.preview} alt="" style={{ maxHeight: 180, width: 'auto', borderRadius: 'var(--radius-s)', border: '1px solid var(--border)' }} />
-              )}
-              <div className="row wrap">
-                <button type="button" className="btn btn-sm" onClick={() => fileRef.current && fileRef.current.click()} disabled={shot.state === 'uploading'}>
-                  {shot.state === 'uploading' ? t('checkout.uploading') : t('checkout.chooseImage')}
-                </button>
-                {shot.state === 'done' && (
-                  <button type="button" className="btn btn-sm btn-ghost" onClick={() => setShot({ state: 'none' })}>
-                    {t('checkout.removeImage')}
-                  </button>
-                )}
-              </div>
-              {shot.state === 'failed' && <span className="error-text">{t('checkout.uploadFailed')}</span>}
-            </div>
-
-            <div className="field">
-              <label htmlFor="em">{t('checkout.email')}</label>
-              <input id="em" className="input" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              <span className="hint">{t('checkout.emailHint')}</span>
-            </div>
-          </section>
-
-          <p className="small muted">{t('checkout.manualNote')}</p>
-          {err && <div className="alert danger">{err}</div>}
-
-          <button type="submit" className="btn btn-primary btn-block" disabled={busy || shot.state === 'uploading'}>
-            {busy ? t('checkout.submitting') : t('checkout.submit')}
-          </button>
-        </>
-      )}
-    </form>
+  const CopyIcon = (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 9h10a2 2 0 012 2v9a2 2 0 01-2 2H9a2 2 0 01-2-2v-9a2 2 0 012-2zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+    </svg>
   );
-}
+
+  return (
+    <div className="stack wide-page" style={{ gap: 16 }}>
+      <h1 className="grad-text">{t('checkout.title')}</h1>
+
+      <form className="co" onSubmit={submit}>
+        <div className="co-side">
+          <section className="glow-panel stack" style={{ gap: 10 }}>
+            <b>{t('checkout.orderSummary')}</b>
+            {cart.items.map((i) => (
+              <div key={i.id} className="sum-line">
+                <span className="grow">{i.title}</span>
+                <span>{fmtMoney(i.price.final, i.price.currency)}</span>
+              </div>
+            ))}
+            <div className="divider" />
+            <div className="row between">
+              <b>{t('cart.total')}</b>
+              <b style={{ fontSize: 22 }}>{fmtMoney(cart.total, cart.currency)}</b>
+            </div>
+            <Link to="/cart" className="small">
+              {t('cart.title')}
+            </Link>
+          </section>
+
+          {!loggedIn && (
+            <div className="alert small">
+              {t('checkout.guestNote')}
+              <div style={{ marginTop: 6 }}>
+                <Link to="/login?next=/checkout">{t('checkout.loginForLibrary')}</Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="co-main">
+          {infoErr && <div className="alert danger">{errMsg(infoErr)}</div>}
+          {!info && !infoErr && <div className="page-loading" style={{ minHeight: 120 }}><div className="spinner" /></div>}
+          {info && available.length === 0 && <div className="alert warn">{t('checkout.noMethod')}</div>}
+
+          {available.length > 0 && (
+            <>
+              <section className="stack">
+                <b className="step-head">{t('checkout.payMethod')}</b>
+                <div className="methods">
+                  {available.map((m) => (
+                    <button key={m} type="button" className={'method ' + m + (m === method ? ' on' : '')} onClick={() => setMethod(m)} aria-pressed={m === method}>
+                      <span className="m-ic">{M_ICON[m] || '$'}</span>
+                      <span>{t('checkout.method.' + m)}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section className="panel stack">
+                <b className="step-head">{t('checkout.step1')}</b>
+                <div className="pay-amount">
+                  <span className="muted">{t('checkout.amount')}</span>
+                  <b>{fmtMoney(cart.total, cart.currency)}</b>
+                </div>
+                <span className="muted small">{isBD ? t('checkout.number') : t('checkout.address') + ' · ' + t('checkout.network') + ': ' + NETWORK[method]}</span>
+                <div className="copy-row">
+                  <div className="code-box">{value}</div>
+                  <button type="button" className="btn btn-icon" onClick={() => copy(value, t('common.copied'))} aria-label={isBD ? t('checkout.copyNumber') : t('checkout.copyAddress')} title={isBD ? t('checkout.copyNumber') : t('checkout.copyAddress')}>
+                    {CopyIcon}
+                  </button>
+                </div>
+                <p className="small muted">
+                  {isBD
+                    ? t('checkout.bdHow', { method: t('checkout.method.' + method) })
+                    : t('checkout.intHow', { amount: fmtMoney(cart.total, cart.currency), network: NETWORK[method] })}
+                </p>
+                {!isBD && <div className="alert warn small">{t('checkout.networkWarn')}</div>}
+                {info && info.note && <div className="alert small" style={{ whiteSpace: 'pre-wrap' }}>{info.note}</div>}
+                <span className="hint">{t('checkout.noFee')}</span>
+              </section>
+
+              <section className="panel stack">
+                <b className="step-head">{t('checkout.step2')}</b>
+                <div className="field">
+                  <label htmlFor="trx">{isBD ? t('checkout.trxBD') : t('checkout.trxINT')}</label>
+                  <input
+                    id="trx"
+                    className="input"
+                    value={trx}
+                    onChange={(e) => setTrx(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}
+                  />
+                  <span className="hint">{isBD ? t('checkout.trxBDHint') : t('checkout.trxINTHint')}</span>
+                  {touched && !trxOk && <span className="error-text">{isBD ? t('checkout.trxInvalid') : t('checkout.trxInvalidINT')}</span>}
+                </div>
+
+                <div className="field">
+                  <label>{t('checkout.screenshot')}</label>
+                  <span className="hint">{t('checkout.screenshotHint')}</span>
+                  <input ref={fileRef} type="file" accept="image/*" onChange={pickFile} className="hidden" />
+                  {shot.state === 'done' && shot.preview && <img className="shot-preview" src={shot.preview} alt="" />}
+                  <div className="row wrap">
+                    <button type="button" className="btn btn-sm" onClick={() => fileRef.current && fileRef.current.click()} disabled={shot.state === 'uploading'}>
+                      {shot.state === 'uploading' ? t('checkout.uploading') : t('checkout.chooseImage')}
+                    </button>
+                    {shot.state === 'done' && (
+                      <button type="button" className="btn btn-sm btn-ghost" onClick={() => setShot({ state: 'none' })}>
+                        {t('checkout.removeImage')}
+                      </button>
+                    )}
+                  </div>
+                  {shot.state === 'failed' && <span className="error-text">{t('checkout.uploadFailed')}</span>}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="em">{t('checkout.email')}</label>
+                  <input id="em" className="input" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <span className="hint">{t('checkout.emailHint')}</span>
+                </div>
+              </section>
+
+              <p className="small muted">{t('checkout.manualNote')}</p>
+              {err && <div className="alert danger">{err}</div>}
+
+              <div className="co-submit">
+                <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy || shot.state === 'uploading'}>
+                  {busy ? t('checkout.submitting') : t('checkout.submit')}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+    }
