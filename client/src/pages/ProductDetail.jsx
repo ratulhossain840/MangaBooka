@@ -16,8 +16,24 @@ import ShareButton from '../components/ShareButton.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import { toast } from '../components/Toast.jsx';
+import '../styles/shop.css';
 
 const FORMAT_NAMES = { pdf: 'PDF', epub: 'EPUB' };
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+const Svg = ({ d, size = 20 }) => (
+  <svg className="ic" width={size} height={size} viewBox="0 0 24 24" {...S} aria-hidden="true">
+    {d}
+  </svg>
+);
+const UP = <path d="M7 10v12M15 5.88L14 10h5.83a2 2 0 011.92 2.56l-2.33 8A2 2 0 0117.5 22H4a2 2 0 01-2-2v-8a2 2 0 012-2h2.76a2 2 0 001.79-1.11L12 2a3.13 3.13 0 013 3.88z" />;
+const DOWN = <path d="M17 14V2M9 18.12L10 14H4.17a2 2 0 01-1.92-2.56l2.33-8A2 2 0 016.5 2H20a2 2 0 012 2v8a2 2 0 01-2 2h-2.76a2 2 0 00-1.79 1.11L12 22a3.13 3.13 0 01-3-3.88z" />;
+const CART = (
+  <>
+    <path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.6a2 2 0 002-1.5L20.5 8H6" />
+    <circle cx="10" cy="20" r="1.3" />
+    <circle cx="17" cy="20" r="1.3" />
+  </>
+);
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -134,9 +150,9 @@ export default function ProductDetail() {
   if (p.soldTier) stats.push(t('card.sold', { n: fmtNumber(p.soldTier) }));
 
   return (
-    <div className="stack" style={{ gap: 18 }}>
-      <div className="row" style={{ alignItems: 'flex-start', gap: 16 }}>
-        <div className="pcard-cover" style={{ width: '38%', flexShrink: 0 }}>
+    <div className="pd wide-page">
+      <div className="pd-head">
+        <div className="pd-cover">
           {p.coverUrl && <img src={p.coverUrl} alt={p.title} decoding="async" />}
           {p.badges && p.badges.length > 0 && (
             <div className="badges">
@@ -148,73 +164,82 @@ export default function ProductDetail() {
             </div>
           )}
         </div>
-        <div className="stack grow" style={{ gap: 8 }}>
+        <div className="pd-info">
           <h1>{p.title}</h1>
-          {p.headline && <p style={{ fontWeight: 600 }}>{p.headline}</p>}
+          {p.headline && <p className="pd-headline">{p.headline}</p>}
           <PriceTag price={p.price} size="lg" countdown />
-          <span className="muted small">{stats.join(' · ')}</span>
+          <div className="stats">
+            {stats.map((s, i) => (
+              <span key={i} className="stat">
+                {s}
+              </span>
+            ))}
+          </div>
+          <div className="pd-actions">
+            <button type="button" className={'btn btn-sm' + (mine === 'like' ? ' btn-primary' : '')} onClick={() => react('like')} disabled={busy}>
+              <Svg d={UP} size={17} /> {t('product.like')} {counts.likes > 0 && fmtNumber(counts.likes)}
+            </button>
+            <button type="button" className={'btn btn-sm' + (mine === 'dislike' ? ' btn-primary' : '')} onClick={() => react('dislike')} disabled={busy}>
+              <Svg d={DOWN} size={17} /> {t('product.dislike')} {counts.dislikes > 0 && fmtNumber(counts.dislikes)}
+            </button>
+            <ShareButton url={shareUrl} title={p.title} text={p.headline || p.caption} className="btn-sm" />
+          </div>
+          {!loggedIn && <p className="hint">{t('product.loginToReact')}</p>}
         </div>
       </div>
 
       {p.textReady === false && <div className="alert warn small">{t('card.textNotReady')}</div>}
       {p.caption && <p className="muted">{p.caption}</p>}
 
-      <div className="row wrap">
-        <button type="button" className={'btn btn-sm' + (mine === 'like' ? ' btn-primary' : '')} onClick={() => react('like')} disabled={busy}>
-          👍 {t('product.like')} {counts.likes > 0 && fmtNumber(counts.likes)}
-        </button>
-        <button type="button" className={'btn btn-sm' + (mine === 'dislike' ? ' btn-primary' : '')} onClick={() => react('dislike')} disabled={busy}>
-          👎 {t('product.dislike')} {counts.dislikes > 0 && fmtNumber(counts.dislikes)}
-        </button>
-        <ShareButton url={shareUrl} title={p.title} text={p.headline || p.caption} className="btn-sm" />
+      <div className="pd-secs">
+        {p.bullets.length > 0 && (
+          <section className="pd-sec">
+            <h2>{t('product.whatYouLearn')}</h2>
+            <ul className="checklist">
+              {p.bullets.map((b, i) => (
+                <li key={i}>{b}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {(hasToc || hasChapters) && (
+          <section className="pd-sec">
+            <h2>{t(hasToc ? 'product.toc' : 'product.chapters')}</h2>
+            <ol className="toc">
+              {hasToc
+                ? p.toc.map((x, i) => <li key={i}>{typeof x === 'string' ? x : x && x.title}</li>)
+                : p.chapters.map((c) => <li key={c.id}>{c.title || t('reader.chapter', { n: c.number })}</li>)}
+            </ol>
+          </section>
+        )}
+
+        {p.description && (
+          <section className="pd-sec full">
+            <h2>{t('product.description')}</h2>
+            <p>{p.description}</p>
+          </section>
+        )}
+
+        {p.formats.length > 0 && (
+          <section className="pd-sec full">
+            <h2>{t('product.formats')}</h2>
+            <div className="row wrap">
+              {p.formats.map((f) => (
+                <span key={f} className="chip">
+                  {FORMAT_NAMES[String(f).toLowerCase()] || String(f).toUpperCase()}
+                </span>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
-      {!loggedIn && <p className="hint">{t('product.loginToReact')}</p>}
-
-      {p.bullets.length > 0 && (
-        <section className="stack">
-          <h2>{t('product.whatYouLearn')}</h2>
-          <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {p.bullets.map((b, i) => (
-              <li key={i}>{b}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {p.description && (
-        <section className="stack">
-          <h2>{t('product.description')}</h2>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{p.description}</p>
-        </section>
-      )}
-
-      {(hasToc || hasChapters) && (
-        <section className="stack">
-          <h2>{t(hasToc ? 'product.toc' : 'product.chapters')}</h2>
-          <ol style={{ margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {hasToc
-              ? p.toc.map((x, i) => <li key={i}>{typeof x === 'string' ? x : x && x.title}</li>)
-              : p.chapters.map((c) => <li key={c.id}>{c.title || t('reader.chapter', { n: c.number })}</li>)}
-          </ol>
-        </section>
-      )}
-
-      {p.formats.length > 0 && (
-        <section className="stack">
-          <h2>{t('product.formats')}</h2>
-          <div className="row wrap">
-            {p.formats.map((f) => (
-              <span key={f} className="chip">
-                {FORMAT_NAMES[String(f).toLowerCase()] || String(f).toUpperCase()}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
 
       {related && related.length > 0 && (
         <section className="stack">
-          <h2>{t('product.related')}</h2>
+          <div className="section-head">
+            <h2>{t('product.related')}</h2>
+          </div>
           <div className="grid">
             {related.slice(0, 6).map((r) => (
               <ProductCard key={r.id} product={r} />
@@ -228,7 +253,7 @@ export default function ProductDetail() {
           {canRead ? (
             <>
               <span className="grow muted small">{t('product.inLibrary')}</span>
-              <Link to={'/read/' + p.id} className="btn btn-primary" style={{ flex: 2 }}>
+              <Link to={'/read/' + p.id} className="btn btn-primary btn-lg" style={{ flex: 2 }}>
                 {t('product.read')}
               </Link>
             </>
@@ -241,25 +266,29 @@ export default function ProductDetail() {
             </>
           ) : (
             <>
-              <div className="grow">
+              <div className="buy-price">
                 <PriceTag price={p.price} size="md" />
               </div>
-              {inCart ? (
-                <Link to="/cart" className="btn">
-                  {t('product.goToCart')}
-                </Link>
-              ) : (
-                <button type="button" className="btn" onClick={() => cart.add(p)}>
-                  {t('product.addToCart')}
+              <div className="buy-actions">
+                {inCart ? (
+                  <Link to="/cart" className="btn">
+                    <Svg d={CART} />
+                    <span className="lbl">{t('product.goToCart')}</span>
+                  </Link>
+                ) : (
+                  <button type="button" className="btn" onClick={() => cart.add(p)} aria-label={t('product.addToCart')}>
+                    <Svg d={CART} />
+                    <span className="lbl">{t('product.addToCart')}</span>
+                  </button>
+                )}
+                <button type="button" className="btn btn-primary" onClick={buyNow}>
+                  {t('product.buyNow')}
                 </button>
-              )}
-              <button type="button" className="btn btn-primary" onClick={buyNow}>
-                {t('product.buyNow')}
-              </button>
+              </div>
             </>
           )}
         </div>
       </div>
     </div>
   );
-        }
+  }
