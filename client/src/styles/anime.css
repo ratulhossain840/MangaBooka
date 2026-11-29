@@ -13,25 +13,14 @@ html body {
   background: transparent;
 }
 
-/* স্তর ১: ব্যাকগ্রাউন্ড ছবি (ধীরে নড়ে, যেন জীবন্ত) */
+/* স্তর ১: ব্যাকগ্রাউন্ড ছবি (স্থির: নড়ালে ফোন ধীর হয় ও কালো ঝলক আসে) */
 body::before {
   content: '';
   position: fixed;
-  inset: -3%;
+  inset: 0;
   z-index: -3;
   background: #07060f url('/bg/anime-night-m.webp') center bottom / cover no-repeat;
-  transform: translateZ(0);
-  animation: bg-drift 36s ease-in-out infinite alternate;
 }
-@keyframes bg-drift {
-  from {
-    transform: translate3d(-1%, 0, 0) scale(1.02);
-  }
-  to {
-    transform: translate3d(1%, -1.2%, 0) scale(1.06);
-  }
-}
-
 /* স্তর ২: আভা + পড়ার সুবিধার জন্য গাঢ় পর্দা + কিনারায় ঘন ছায়া (vignette) */
 body::after {
   content: '';
@@ -81,7 +70,6 @@ html::before {
   background-size: 360px 400px, 300px 400px, 440px 400px, 260px 400px;
   background-position: 0 0, 90px 60px, 200px 130px, 30px 240px;
   animation: petals 38s linear infinite;
-  will-change: transform;
 }
 @keyframes petals {
   from {
@@ -110,7 +98,6 @@ html::after {
   background-size: 240px 300px, 180px 300px, 320px 300px;
   background-position: 0 0, 60px 110px, 150px 40px;
   animation: motes 52s linear infinite;
-  will-change: transform;
 }
 @keyframes motes {
   from {
@@ -121,20 +108,15 @@ html::after {
   }
 }
 
-/* কম শক্তির ফোনে হালকা: ছোট পর্দায় তারার কণা বন্ধ, ছবি নড়া বন্ধ */
-@media (max-width: 560px) {
+/* ছোট পর্দায় তারার কণা বন্ধ (পাপড়ি থাকে, সেটা শুধু transform, সস্তা) */
+@media (max-width: 899px) {
   html::after {
     display: none;
-  }
-  body::before {
-    animation: none;
-    inset: 0;
   }
 }
 
 /* "Reduce motion" চালু থাকলে সব ভাসমান অ্যানিমেশন বন্ধ */
 @media (prefers-reduced-motion: reduce) {
-  body::before,
   html::before,
   html::after {
     animation: none !important;
@@ -200,4 +182,4 @@ h3 {
   flex: none;
   border-radius: 9px;
   filter: drop-shadow(0 0 10px rgba(180, 76, 255, 0.55));
-  }
+                                              }
