@@ -43,6 +43,7 @@ function page(name) {
   };
 }
 
+const Ambient = lazy(() => import('./components/Ambient.jsx')); // ব্যাকগ্রাউন্ডের পাপড়ি/আলো, দেরিতে লোড
 const Home = page('Home');
 const MangaShop = page('MangaShop');
 const EbookShop = page('EbookShop');
@@ -93,6 +94,11 @@ function Layout() {
 
   return (
     <div className="app">
+      {!reading && (
+        <Suspense fallback={null}>
+          <Ambient />
+        </Suspense>
+      )}
       {!reading && Navbar && <Navbar />}
       <main className={'app-main' + (reading ? ' bare' : '') + (buybar ? ' has-buybar' : '')}>
         <Suspense fallback={<Loading />}>
@@ -183,4 +189,4 @@ export default function App() {
       </AuthProvider>
     </MarketProvider>
   );
-}
+                     }
