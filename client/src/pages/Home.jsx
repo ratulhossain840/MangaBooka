@@ -1,8 +1,9 @@
 // FILE: Home.jsx
 // PATH: client/src/pages/Home.jsx (রিপোতে client/src/pages ফোল্ডারের ভেতরে)
-// কাজ: হোম পেজ: OMNI-MANGA স্টাইলের Hero, Genre স্ট্রিপ, ঘোষণা, ব্যানার, সেকশন (featured / new / trending / sale)।
+// কাজ: হোম পেজ: ঘোষণা, স্বয়ংক্রিয় ব্যানার ক্যারোসেল (ডট সহ), কাচের হিরো (শিরোনাম + মাঙ্গা/ই-বুক টাইল), ইনস্টল বাটন,
+// এবং প্রোডাক্টের সারি: বাছাই করা, নতুন, জনপ্রিয়, অফারে। স্টাইল: styles/home.css
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { catalog } from '../api.js';
 import { useI18n } from '../i18n/index.js';
@@ -10,6 +11,7 @@ import { useMarket } from '../context/MarketContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import InstallButton from '../components/InstallButton.jsx';
 import { SkeletonGrid } from '../components/Skeleton.jsx';
+import '../styles/home.css';
 
 const SECTIONS = [
   ['featured', 'home.featured'],
@@ -18,23 +20,15 @@ const SECTIONS = [
   ['sale', 'home.sale'],
 ];
 
-const GENRES = [
-  { key: 'shonen', label: 'Shonen', to: '/manga?genre=shonen' },
-  { key: 'isekai', label: 'Isekai', to: '/manga?genre=isekai' },
-  { key: 'shojo', label: 'Shojo', to: '/manga?genre=shojo' },
-  { key: 'seinen', label: 'Seinen', to: '/manga?genre=seinen' },
-];
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
 
-const rowStyle = {
-  display: 'grid',
-  gridAutoFlow: 'column',
-  gridAutoColumns: 'calc((100% - 20px) / 3.2)',
-  gap: 10,
-  overflowX: 'auto',
-  scrollSnapType: 'x proximity',
-  paddingBottom: 6,
-  scrollbarWidth: 'none',
-};
+function Arrow() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" {...S} aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 function BannerLink({ to, children }) {
   if (!to) return <div className="banner-in">{children}</div>;
@@ -49,6 +43,78 @@ function BannerLink({ to, children }) {
     <Link to={to} className="banner-in">
       {children}
     </Link>
+  );
+}
+
+// ব্যানার: স্লাইড, নিচে ডট, ৫.৫ সেকেন্ডে নিজে পাল্টায় (আঙুল/মাউস রাখলে থামে; "Reduce motion" থাকলে নিজে পাল্টায় না)
+function Banners({ banners }) {
+  const ref = useRef(null);
+  const hold = useRef(false);
+  const [idx, setIdx] = useState(0);
+
+  const go = useCallback((n) => {
+    const el = ref.current;
+    if (el) el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' });
+  }, []);
+
+  const onScroll = () => {
+    const el = ref.current;
+    if (el && el.clientWidth) setIdx(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  useEffect(() => {
+    if (banners.length < 2) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setInterval(() => {
+      const el = ref.current;
+      if (!el || hold.current || document.hidden || !el.clientWidth) return;
+      go((Math.round(el.scrollLeft / el.clientWidth) + 1) % banners.length);
+    }, 5500);
+    return () => clearInterval(id);
+  }, [banners.length, go]);
+
+  const stop = () => {
+    hold.current = true;
+  };
+  const resume = () => {
+    hold.current = false;
+  };
+
+  return (
+    <div className="banners">
+      <div
+        className="banner-track"
+        ref={ref}
+        onScroll={onScroll}
+        onPointerDown={stop}
+        onPointerUp={resume}
+        onPointerCancel={resume}
+        onMouseEnter={stop}
+        onMouseLeave={resume}
+      >
+        {banners.map((b) => (
+          <div key={b.id} className="banner-slide">
+            <BannerLink to={b.link}>
+              <img src={b.image} alt={b.title || ''} loading="lazy" decoding="async" />
+              {(b.title || b.subtitle || b.cta) && (
+                <div className="banner-cap">
+                  {b.title && <b>{b.title}</b>}
+                  {b.subtitle && <span className="sub">{b.subtitle}</span>}
+                  {b.cta && <span className="banner-cta">{b.cta}</span>}
+                </div>
+              )}
+            </BannerLink>
+          </div>
+        ))}
+      </div>
+      {banners.length > 1 && (
+        <div className="banner-dots" aria-hidden="true">
+          {banners.map((b, i) => (
+            <i key={b.id} className={i === idx ? 'on' : ''} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -76,92 +142,50 @@ export default function Home() {
   const anyItems = data && SECTIONS.some(([k]) => (data[k] || []).length > 0);
 
   return (
-    <div className="stack" style={{ gap: 22 }}>
+    <div className="stack wide-page" style={{ gap: 22 }}>
       {ann && ann.text && (
-        <div className="alert">
-          {ann.link ? (
-            <a href={ann.link} style={{ color: 'inherit' }}>
-              {ann.text}
-            </a>
-          ) : (
-            ann.text
-          )}
+        <div className="announce">
+          <svg width="18" height="18" viewBox="0 0 24 24" {...S} aria-hidden="true">
+            <path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6M18 6a8 8 0 010 12" />
+          </svg>
+          {ann.link ? <a href={ann.link}>{ann.text}</a> : <span>{ann.text}</span>}
         </div>
       )}
 
-      {/* ===== OMNI-style Hero ===== */}
+      {banners.length > 0 && <Banners banners={banners} />}
+
       <section className="hero">
-        <h1 className="hero-title">{t('home.heroTitle') || 'EXPLORE WORLDS'}</h1>
-        <p className="hero-sub">{t('home.heroSub') || 'Your next story awaits.'}</p>
-        <div className="hero-actions">
-          <Link to="/manga" className="btn btn-primary">
-            {t('home.shopManga') || 'Browse Manga'}
+        <div className="hero-copy">
+          <h1 className="grad-text">{t('home.heroTitle')}</h1>
+          <p className="hero-sub">{t('home.heroSub')}</p>
+        </div>
+        <div className="hero-tiles">
+          <Link to="/manga" className="tile manga">
+            <span className="tile-ic">
+              <svg width="24" height="24" viewBox="0 0 24 24" {...S} aria-hidden="true">
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M9 3v18M13 8h4M13 12h4" />
+              </svg>
+            </span>
+            <span className="tile-go">
+              {t('home.shopManga')}
+              <Arrow />
+            </span>
           </Link>
-          <Link to="/ebook" className="btn">
-            {t('home.shopEbook') || 'E-Books'}
+          <Link to="/ebook" className="tile ebook">
+            <span className="tile-ic">
+              <svg width="24" height="24" viewBox="0 0 24 24" {...S} aria-hidden="true">
+                <path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z" />
+                <path d="M4 21.5V4.5M9 7h7" />
+              </svg>
+            </span>
+            <span className="tile-go">
+              {t('home.shopEbook')}
+              <Arrow />
+            </span>
           </Link>
         </div>
       </section>
-
-      {/* Genre strip */}
-      <div className="genre-strip">
-        {GENRES.map((g) => (
-          <Link key={g.key} to={g.to} className="genre-card">
-            <span style={{ fontSize: 22, lineHeight: 1 }}>✦</span>
-            <span>{g.label}</span>
-          </Link>
-        ))}
-      </div>
-
-      {banners.length > 0 && (
-        <div style={{ ...rowStyle, gridAutoColumns: '100%', gap: 12 }}>
-          {banners.map((b) => (
-            <div key={b.id} style={{ scrollSnapAlign: 'start' }}>
-              <BannerLink to={b.link}>
-                <div
-                  style={{
-                    position: 'relative',
-                    borderRadius: 'var(--radius)',
-                    overflow: 'hidden',
-                    aspectRatio: '16 / 8',
-                    background: 'var(--surface-solid)',
-                    border: '1px solid var(--border)',
-                  }}
-                >
-                  <img
-                    src={b.image}
-                    alt={b.title || ''}
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                  {(b.title || b.subtitle || b.cta) && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'flex-end',
-                        gap: 4,
-                        padding: 14,
-                        background: 'linear-gradient(transparent 25%, rgba(0,0,0,.8))',
-                      }}
-                    >
-                      {b.title && <b style={{ fontSize: 18 }}>{b.title}</b>}
-                      {b.subtitle && <span className="small muted">{b.subtitle}</span>}
-                      {b.cta && (
-                        <span className="badge" style={{ alignSelf: 'flex-start' }}>
-                          {b.cta}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </BannerLink>
-            </div>
-          ))}
-        </div>
-      )}
 
       <InstallButton />
 
@@ -181,16 +205,13 @@ export default function Home() {
           const list = data[key] || [];
           if (!list.length) return null;
           return (
-            <section key={key} className="stack" style={{ gap: 10 }}>
-              <div className="section-title">
+            <section key={key} className="stack">
+              <div className="section-head">
                 <h2>{t(label)}</h2>
-                {key === 'trending' && (
-                  <Link to="/manga">{t('common.seeAll') || 'See all'}</Link>
-                )}
               </div>
-              <div style={rowStyle}>
+              <div className="rail">
                 {list.map((p) => (
-                  <div key={p.id} style={{ scrollSnapAlign: 'start' }}>
+                  <div key={p.id}>
                     <ProductCard product={p} />
                   </div>
                 ))}
@@ -200,4 +221,4 @@ export default function Home() {
         })}
     </div>
   );
-    }
+}
