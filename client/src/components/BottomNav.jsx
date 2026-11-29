@@ -1,18 +1,11 @@
 // FILE: BottomNav.jsx
 // PATH: client/src/components/BottomNav.jsx (রিপোতে client/src/components ফোল্ডারের ভেতরে)
-// কাজ: নিচের ফিক্সড বার: হোম, মাঙ্গা, ই-বুক, লাইব্রেরি, প্রোফাইল। App.jsx নিজে বসায় (পড়ার পেজে লুকানো)।
+// কাজ: নিচের ভাসমান কাচের নেভিগেশন (৫টি ট্যাব)। সক্রিয় ট্যাবের আইকনে গ্রেডিয়েন্ট ক্যাপসুল ও আভা আসে।
 
 import { NavLink } from 'react-router-dom';
 import { useI18n } from '../i18n/index.js';
 
-const S = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 2,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-};
-
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
 const ICONS = {
   home: <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />,
   manga: (
@@ -49,18 +42,15 @@ export default function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="Main">
       {TABS.map(([to, icon, label, end]) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) => (isActive ? 'active' : '')}
-        >
-          <svg viewBox="0 0 24 24" {...S} aria-hidden="true">
-            {ICONS[icon]}
-          </svg>
+        <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'active' : '')}>
+          <span className="bn-ic">
+            <svg viewBox="0 0 24 24" {...S} aria-hidden="true">
+              {ICONS[icon]}
+            </svg>
+          </span>
           <span>{t(label)}</span>
         </NavLink>
       ))}
     </nav>
   );
-      }
+                  }
