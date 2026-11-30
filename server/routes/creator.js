@@ -14,6 +14,8 @@ import { cleanProfile, cleanPayout, creatorView } from '../utils/creators.js';
 import { LANGS, S, A, isUrl, rebuildIndex, saveChapter, invalidateAll } from '../utils/productOps.js';
 import { getSettings } from '../utils/cache.js';
 import { rulesOf } from '../utils/pricing.js';
+import { monthKey } from '../utils/ledger.js';
+import { MIN_PAYOUT } from '../utils/creators.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -337,3 +339,106 @@ router.post('/upload', approved, limiter(150, 10), asyncHandler(async (req, res)
 }));
 
 export default router;
+
+// ================= আয়ের ড্যাশবোর্ড =================
+// সব সংখ্যা আসে সরাসরি হিসাবের খাতা (ledger) থেকে — ক্রিয়েটর শুধু নিজের (sellerId == নিজের uid) লাইন দেখে। টাকা "ছোট একক" (পয়সা/সেন্ট)।
+// pending = এখনো পেআউট হয়নি (payoutId নেই), paid = মালিক পেআউট করে দিয়েছেন। ন্যূনতম পেআউট না পৌঁছালে "যোগ্য নয়" দেখায়।
+const LEDGER_CAP = 5000;
+
+async function mySales(uid) {
+  const q = await db.collection('ledger').where('sellerId', '==', uid).limit(LEDGER_CAP).get();
+  const rows = q.docs.map((d) => {
+    const x = d.data();
+    return {
+      orderCode: x.orderCode || '',
+      productId: x.productId,
+      title: x.title || '',
+      currency: x.currency,
+      gross: x.gross || 0,
+      earned: x.creatorShare || 0,
+      month: x.month,
+      paid: !!x.payoutId,
+      at: ms(x.createdAt),
+    };
+  });
+  rows.sort((a, b) => (b.at || 0) - (a.at || 0));
+  return rows;
+}
+
+// পরের ৫ তারিখ (বাংলাদেশ সময়) — মালিক এই তারিখে পেআউট দেন
+function nextPayoutDate(now = new Date()) {
+  const d = new Date(now.getTime() + 6 * 3600 * 1000);
+  let y = d.getUTCFullYear();
+  let m = d.getUTCMonth();
+  if (d.getUTCDate() > 5) m += 1;
+  if (m > 11) {
+    m = 0;
+    y += 1;
+  }
+  return `${y}-${String(m + 1).padStart(2, '0')}-05`;
+}
+
+function lastMonths(n) {
+  const out = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now.getTime() + 6 * 3600 * 1000);
+    d.setUTCDate(1);
+    d.setUTCMonth(d.getUTCMonth() - i);
+    out.push(d.toISOString().slice(0, 7));
+  }
+  return out;
+}
+
+router.get('/stats', approved, asyncHandler(async (req, res) => {
+  const rows = await mySales(req.user.uid);
+  const thisMonth = monthKey();
+  const months = lastMonths(6);
+  const by = {}; // মুদ্রা অনুযায়ী
+  const cur = (c) =>
+    (by[c] ||= { currency: c, total: 0, gross: 0, sales: 0, pending: 0, paid: 0, thisMonth: 0, series: months.map((m) => ({ month: m, earned: 0, sales: 0 })), min: MIN_PAYOUT[c] ? MIN_PAYOUT[c] * 100 : 0 });
+  const top = {};
+  for (const r of rows) {
+    const c = cur(r.currency);
+    c.total += r.earned;
+    c.gross += r.gross;
+    c.sales += 1;
+    if (r.paid) c.paid += r.earned;
+    else c.pending += r.earned;
+    if (r.month === thisMonth) c.thisMonth += r.earned;
+    const sm = c.series.find((x) => x.month === r.month);
+    if (sm) {
+      sm.earned += r.earned;
+      sm.sales += 1;
+    }
+    const k = r.productId + '|' + r.currency;
+    const t = (top[k] ||= { productId: r.productId, title: r.title, currency: r.currency, sales: 0, earned: 0 });
+    t.sales += 1;
+    t.earned += r.earned;
+  }
+  for (const c of Object.values(by)) c.eligible = c.min > 0 && c.pending >= c.min;
+
+  const pq = await db.collection('payouts').where('sellerId', '==', req.user.uid).limit(200).get();
+  const payouts = pq.docs
+    .map((d) => {
+      const x = d.data();
+      return { id: d.id, currency: x.currency, amount: x.amount || 0, month: x.month || '', method: x.method || '', status: x.status || 'paid', at: ms(x.paidAt || x.createdAt) };
+    })
+    .sort((a, b) => (b.at || 0) - (a.at || 0));
+
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    currencies: Object.values(by),
+    top: Object.values(top).sort((a, b) => b.earned - a.earned).slice(0, 5),
+    recent: rows.slice(0, 15),
+    payouts,
+    nextPayout: nextPayoutDate(),
+    truncated: rows.length >= LEDGER_CAP,
+  });
+}));
+
+// সব বিক্রির লাইন (CSV ডাউনলোডের জন্য; ফাইল বানায় ব্রাউজার)
+router.get('/sales', approved, asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ rows: await mySales(req.user.uid) });
+}));
