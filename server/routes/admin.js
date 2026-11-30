@@ -181,6 +181,10 @@ router.post('/orders/:id/confirm', asyncHandler(async (req, res) => {
   });
 
   invalidateAll();
+  // ক্রিয়েটরকে নতুন বিক্রির খবর
+  for (const sid of new Set((order.items || []).map((i) => i.sellerId).filter(Boolean))) {
+    pushToUser(sid, { title: 'MangaBooka', body: 'নতুন বিক্রি! New sale 🎉', url: '/creator/dashboard', tag: 'sale-' + ref.id });
+  }
   if (order.userId) pushToUser(order.userId, { title: 'MangaBooka', body: `অর্ডার ${order.orderCode} কনফার্ম হয়েছে ✔ Order confirmed`, url: '/library', tag: 'order-' + ref.id });
   res.json({ ok: true });
 }));
