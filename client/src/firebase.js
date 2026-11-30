@@ -18,6 +18,7 @@ const cfg = {
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID, // ঐচ্ছিক (পুশ নোটিফিকেশনের জন্য)
 };
 
 export const firebaseReady = !!(cfg.apiKey && cfg.authDomain && cfg.projectId && cfg.appId);
@@ -102,4 +103,4 @@ export function authErrorKey(err) {
   )
     return 'auth.errors.wrongCredentials';
   return 'auth.errors.generic';
-  }
+    }
