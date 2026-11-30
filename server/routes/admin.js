@@ -12,6 +12,9 @@ import { seedDemo, removeDemo, bootSeed } from '../scripts/seed.js';
 import { requireAdmin, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { pushToUser } from './notify.js';
 import { creatorView } from '../utils/creators.js';
+import { rebuildIndex, saveChapter } from '../utils/productOps.js';
+import { enqueue as enqueueTranslation } from '../utils/translateQueue.js';
+import { ledgerLines } from '../utils/ledger.js';
 
 const router = Router();
 
@@ -53,15 +56,17 @@ router.get('/imgbb-key', (req, res) => res.json({ key: String(process.env.IMGBB_
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const days = [];
   for (let i = 6; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
-  const [pending, openT, prods, daily, pendC] = await Promise.all([
+  const [pending, openT, prods, daily, pendC, pendP] = await Promise.all([
     db.collection('orders').where('status', '==', 'pending').count().get(),
     db.collection('supportTickets').where('status', '==', 'open').count().get(),
     db.collection('products').count().get(),
     db.getAll(...days.map((d) => db.doc('stats/daily_' + d))),
     db.collection('creators').where('status', '==', 'pending').count().get(),
+    db.collection('products').where('approval', '==', 'review').count().get(),
   ]);
   res.json({
     pendingCreators: pendC.data().count,
+    pendingProducts: pendP.data().count,
     pendingOrders: pending.data().count,
     openTickets: openT.data().count,
     products: prods.data().count,
@@ -156,6 +161,17 @@ router.post('/orders/:id/confirm', asyncHandler(async (req, res) => {
       tx.set(db.doc('products/' + it.productId), { stats: { sold: inc } }, { merge: true });
       if (o.userId) {
         tx.set(db.doc(`users/${o.userId}/library/${it.productId}`), { productId: it.productId, orderId: ref.id, grantedAt: FieldValue.serverTimestamp() }, { merge: true });
+      }
+    }
+    // হিসাবের খাতা: প্রতিটি আইটেমে ক্রিয়েটর ৭০% / মালিক ৩০% (নিজের প্রোডাক্টে মালিক ১০০%) — একই লেনদেনে, তাই কনফার্ম ও হিসাব কখনো আলাদা হয় না
+    for (const line of ledgerLines(ref.id, o)) {
+      tx.create(db.doc('ledger/' + line.id), { ...line.data, createdAt: FieldValue.serverTimestamp() });
+      if (line.data.sellerId) {
+        tx.set(
+          db.doc('creators/' + line.data.sellerId),
+          { earned: { [line.data.currency]: FieldValue.increment(line.data.creatorShare) }, salesCount: FieldValue.increment(1) },
+          { merge: true }
+        );
       }
     }
     tx.set(db.doc('stats/daily_' + dayKey()), { orders: inc, revenue: { [o.currency]: money } }, { merge: true });
@@ -348,7 +364,7 @@ router.get('/products', asyncHandler(async (req, res) => {
     .map((d) => {
       const p = d.data();
       return {
-        id: d.id, type: p.type, slug: p.slug, status: p.status, coverUrl: p.coverUrl || '', category: p.category || '',
+        id: d.id, type: p.type, slug: p.slug, status: p.status, approval: p.approval || 'approved', sellerId: p.sellerId || null, sourceLang: p.sourceLang || 'bn', coverUrl: p.coverUrl || '', category: p.category || '',
         featured: !!p.featured, sortOrder: p.sortOrder ?? 0, priceBDT: p.priceBDT ?? null, priceUSD: p.priceUSD ?? null,
         discount: p.discount || null, title: p.i18n?.bn?.title || p.i18n?.en?.title || '', stats: p.stats || {},
         chapterCount: p.chapterCount || 0, updatedAt: ms(p.updatedAt),
@@ -402,63 +418,76 @@ router.put('/products/:id', asyncHandler(async (req, res) => {
   res.json({ ok: true, warnings });
 }));
 
+// ================= ক্রিয়েটরের প্রোডাক্ট অনুমোদন =================
+// ক্রিয়েটর "জমা দিলে" approval = 'review'। আপনি দেখে অনুমোদন (approve) বা কারণসহ বাতিল (reject) করেন।
+// অনুমোদন হলেই প্রোডাক্ট দোকানে আসে। চাইলে একসাথে অন্য ভাষায় অনুবাদও শুরু হয় (Gemini কী থাকলে)।
+router.get('/product-reviews', asyncHandler(async (req, res) => {
+  const snap = await db.collection('products').where('approval', '==', 'review').limit(100).get();
+  const docs = snap.docs;
+  const sellerIds = [...new Set(docs.map((d) => d.data().sellerId).filter(Boolean))];
+  const sellers = sellerIds.length ? await db.getAll(...sellerIds.map((id) => db.doc('creators/' + id))) : [];
+  const names = Object.fromEntries(sellers.map((s) => [s.id, s.exists ? s.data().penName : '']));
+  const items = docs
+    .map((d) => {
+      const p = d.data();
+      const src = p.sourceLang || 'bn';
+      const t = (p.i18n && p.i18n[src]) || {};
+      return {
+        id: d.id, type: p.type, sourceLang: src, sellerId: p.sellerId || null, sellerName: names[p.sellerId] || '',
+        coverUrl: p.coverUrl || '', title: t.title || '', headline: t.headline || '', description: (t.description || '').slice(0, 600),
+        priceBDT: p.priceBDT ?? null, priceUSD: p.priceUSD ?? null, chapterCount: p.chapterCount || 0, pageCount: p.pageCount || 0,
+        submittedAt: ms(p.submittedAt),
+      };
+    })
+    .sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
+  res.json({ items });
+}));
+
+router.post('/products/:id/approve', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const ref = db.doc('products/' + req.params.id);
+  let p = null;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw httpError(404, 'প্রোডাক্ট নেই');
+    p = s.data();
+    if (p.approval !== 'review') throw httpError(409, 'এই প্রোডাক্ট এখন অনুমোদনের অপেক্ষায় নেই');
+    tx.update(ref, { approval: 'approved', status: 'published', rejectReason: null, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: req.user?.uid || null, updatedAt: FieldValue.serverTimestamp() });
+  });
+  invalidateAll();
+  const warnings = [];
+  if (req.body?.translate !== false) {
+    try {
+      await enqueueTranslation({ productId: req.params.id, by: req.user?.uid || null });
+    } catch (e) {
+      warnings.push('অনুবাদ শুরু হয়নি: ' + String(e.message || e).slice(0, 120));
+    }
+  }
+  if (p.sellerId) pushToUser(p.sellerId, { title: 'MangaBooka', body: 'Your product is approved and live ✔', url: '/creator/products', tag: 'prod-' + req.params.id });
+  res.json({ ok: true, warnings });
+}));
+
+router.post('/products/:id/reject', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const reason = S(req.body?.reason, 300);
+  if (!reason) throw httpError(400, 'কারণ লিখুন (ক্রিয়েটর দেখবে)');
+  const ref = db.doc('products/' + req.params.id);
+  let p = null;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw httpError(404, 'প্রোডাক্ট নেই');
+    p = s.data();
+    if (p.approval !== 'review') throw httpError(409, 'এই প্রোডাক্ট এখন অনুমোদনের অপেক্ষায় নেই');
+    tx.update(ref, { approval: 'rejected', status: 'draft', rejectReason: reason, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: req.user?.uid || null, updatedAt: FieldValue.serverTimestamp() });
+  });
+  invalidateAll();
+  if (p.sellerId) pushToUser(p.sellerId, { title: 'MangaBooka', body: 'Product not approved: ' + reason, url: '/creator/products', tag: 'prod-' + req.params.id });
+  res.json({ ok: true });
+}));
+
 // ================= চ্যাপ্টার =================
 // মাঙ্গা: { number, title:{bn,..}, pages:[ছবির লিংক...] }
 // ই-বুক: { number, title:{bn,..}, texts:{ bn:[পেজ টেক্সট...], en:[...] } }
-function chapterPages(c) {
-  if (Array.isArray(c.pages)) return c.pages.length;
-  if (c.texts && typeof c.texts === 'object') return Math.max(0, ...Object.values(c.texts).map((a) => (Array.isArray(a) ? a.length : 0)));
-  return 0;
-}
-
-async function rebuildIndex(pid) {
-  const snap = await db.collection(`products/${pid}/chapters`).get();
-  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.number || 0) - (b.number || 0));
-  let pageCount = 0;
-  let wordCount = 0;
-  const idx = list.map((c) => {
-    const pc = chapterPages(c);
-    pageCount += pc;
-    if (c.texts) {
-      const arr = c.texts.bn || c.texts.en || Object.values(c.texts)[0] || [];
-      wordCount += arr.join(' ').split(/\s+/).filter(Boolean).length;
-    }
-    return { id: c.id, number: c.number || 0, title: c.title || {}, pageCount: pc };
-  });
-  await db.doc('products/' + pid).update({ chapterIndex: idx, chapterCount: idx.length, pageCount, wordCount, updatedAt: FieldValue.serverTimestamp() });
-  invalidateAll();
-}
-
-async function saveChapter(pid, cid, b) {
-  const ps = await db.doc('products/' + pid).get();
-  if (!ps.exists) throw httpError(404, 'প্রোডাক্ট নেই');
-  const doc = { updatedAt: FieldValue.serverTimestamp() };
-  if (b.number !== undefined) doc.number = Number(b.number) || 0;
-  if (b.title !== undefined) {
-    const t = {};
-    for (const l of LANGS) if (b.title?.[l]) t[l] = S(b.title[l], 200);
-    doc.title = t;
-  }
-  if (ps.data().type === 'manga') {
-    if (b.pages !== undefined) {
-      if (!Array.isArray(b.pages) || b.pages.length > 500 || !b.pages.every(isUrl)) throw httpError(400, 'pages ছবির লিংকের তালিকা হতে হবে (সর্বোচ্চ ৫০০)');
-      doc.pages = b.pages;
-    }
-  } else if (b.texts !== undefined) {
-    const t = {};
-    for (const l of LANGS) {
-      const arr = b.texts?.[l];
-      if (arr === undefined) continue;
-      if (!Array.isArray(arr) || arr.length > 1000 || !arr.every((x) => typeof x === 'string' && x.length <= 20000)) throw httpError(400, `texts.${l} পেজের তালিকা হতে হবে`);
-      t[l] = arr;
-    }
-    doc.texts = t;
-  }
-  if (Buffer.byteLength(JSON.stringify(doc)) > 900000) throw httpError(413, 'চ্যাপ্টার খুব বড় (১MB সীমা), দুই ভাগ করুন');
-  await db.doc(`products/${pid}/chapters/${cid}`).set(doc, { merge: true });
-  await rebuildIndex(pid);
-}
-
 router.get('/products/:id/chapters', asyncHandler(async (req, res) => {
   if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
   const s = await db.doc('products/' + req.params.id).get();
