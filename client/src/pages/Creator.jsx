@@ -2,7 +2,7 @@
 // PATH: client/src/pages/Creator.jsx (রিপোতে client/src/pages ফোল্ডারের ভেতরে — নতুন ফাইল)
 // কাজ: ক্রিয়েটর হওয়ার আবেদন + অবস্থা (/creator). লগইন না থাকলে লগইনের কথা বলে; আবেদন না থাকলে ফর্ম; অপেক্ষায় থাকলে স্ট্যাটাস;
 // বাতিল হলে কারণ ও আবার আবেদন; অনুমোদিত হলে প্রোফাইল ও পেআউট তথ্য বদলের ফর্ম। সব দেশের জন্য: দেশ বাছলে পেআউট পদ্ধতি নিজে ঠিক হয়
-// (বাংলাদেশ: bKash/Nagad/USDT, অন্য সব দেশ: USDT BEP20/ERC20)। ভাষা ৬টির যেকোনোটি। ক্রিয়েটর ড্যাশবোর্ড (আয় দেখা) পরের ব্যাচে এই পেজে যোগ হবে।
+// (বাংলাদেশ: bKash/Nagad/USDT, অন্য সব দেশ: USDT BEP20/ERC20)। ভাষা ৬টির যেকোনোটি। আয়ের ড্যাশবোর্ড আলাদা পেজে (/creator/dashboard), এখান থেকে লিঙ্ক।
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -264,9 +264,14 @@ export default function Creator() {
           </div>
 
           {c.status === 'approved' && (
-            <Link to="/creator/products" className="btn btn-primary btn-lg">
-              {t('creator.prod.myProducts')}
-            </Link>
+            <div className="stack">
+              <Link to="/creator/dashboard" className="btn btn-primary btn-lg">
+                {t('creator.dash.title')}
+              </Link>
+              <Link to="/creator/products" className="btn btn-lg">
+                {t('creator.prod.myProducts')}
+              </Link>
+            </div>
           )}
 
           {c.status === 'rejected' && !reapply && (
