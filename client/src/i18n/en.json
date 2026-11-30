@@ -560,7 +560,7 @@
       "priceUSDHint": "Shown to buyers in other countries. Minimum $3.",
       "youEarn": "You earn {amount} per sale (70%)",
       "chaptersTitle": "Chapters",
-      "noChapters": "No chapters yet. Chapter upload is coming in the next update.",
+      "noChapters": "No chapters yet. Tap \"New chapter\".",
       "pagesN": "{n} pages",
       "checklist": "Before you submit",
       "check": {
@@ -573,7 +573,26 @@
       "saved": "Saved",
       "submit": "Submit for review",
       "submitted": "Submitted for review",
-      "afterCreate": "After saving you can add chapters and submit for review."
+      "afterCreate": "After saving you can add chapters and submit for review.",
+      "ch": {
+        "saved": "Chapter saved",
+        "number": "Chapter no.",
+        "title": "Chapter title",
+        "uploadingN": "Uploading {done}/{total}…",
+        "addPages": "Choose page images",
+        "pagesHint": "Pick many images at once. They are ordered by file name (1, 2, 10…). Reorder later with ↑↓.",
+        "failedN": "{n} image(s) failed to upload, please try again",
+        "noPages": "No pages yet",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "removePage": "Remove page",
+        "text": "Chapter text",
+        "textHint": "Paste the full text here. Leave a blank line between paragraphs; pages are split automatically.",
+        "save": "Save chapter",
+        "add": "New chapter",
+        "edit": "Edit",
+        "confirmDelete": "Delete this chapter?"
+      }
     }
   }
   }
