@@ -7,6 +7,7 @@
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/index.js';
 import NotFound from './NotFound.jsx';
+import '../styles/account.css';
 
 const PAGES = ['howto', 'about', 'faq', 'terms', 'privacy', 'refund', 'contact'];
 const PATHS = { howto: '/how-to', about: '/about', faq: '/faq', terms: '/terms', privacy: '/privacy', refund: '/refund', contact: '/contact' };
@@ -20,7 +21,7 @@ export default function StaticPages({ page }) {
   let body;
   if (page === 'howto') {
     body = (
-      <ol className="stack" style={{ margin: 0, paddingLeft: 22, gap: 10 }}>
+      <ol className="info-steps">
         {asList(t(key + '.steps')).map((s, i) => (
           <li key={i}>{s}</li>
         ))}
@@ -30,18 +31,16 @@ export default function StaticPages({ page }) {
     body = (
       <div className="stack">
         {asList(t(key + '.items')).map((it, i) => (
-          <details key={i} className="panel">
-            <summary style={{ fontWeight: 600, cursor: 'pointer' }}>{it.q}</summary>
-            <p className="muted" style={{ marginTop: 8 }}>
-              {it.a}
-            </p>
+          <details key={i} className="faq-item">
+            <summary>{it.q}</summary>
+            <p className="muted">{it.a}</p>
           </details>
         ))}
       </div>
     );
   } else if (page === 'terms' || page === 'privacy' || page === 'refund') {
     body = (
-      <ul className="stack" style={{ margin: 0, paddingLeft: 20, gap: 10 }}>
+      <ul className="info-list">
         {asList(t(key + '.items')).map((s, i) => (
           <li key={i}>{s}</li>
         ))}
@@ -61,8 +60,8 @@ export default function StaticPages({ page }) {
   }
 
   return (
-    <div className="stack" style={{ gap: 18 }}>
-      <h1>{t(key + '.title')}</h1>
+    <div className="info">
+      <h1 className="grad-text">{t(key + '.title')}</h1>
       {body}
       <div className="divider" />
       <div className="row wrap">
@@ -74,4 +73,4 @@ export default function StaticPages({ page }) {
       </div>
     </div>
   );
-}
+              }
