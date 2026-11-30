@@ -11,6 +11,7 @@ import { checkEnv } from '../scripts/checkEnv.js';
 import { seedDemo, removeDemo, bootSeed } from '../scripts/seed.js';
 import { requireAdmin, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { pushToUser } from './notify.js';
+import { creatorView } from '../utils/creators.js';
 
 const router = Router();
 
@@ -52,13 +53,15 @@ router.get('/imgbb-key', (req, res) => res.json({ key: String(process.env.IMGBB_
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const days = [];
   for (let i = 6; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
-  const [pending, openT, prods, daily] = await Promise.all([
+  const [pending, openT, prods, daily, pendC] = await Promise.all([
     db.collection('orders').where('status', '==', 'pending').count().get(),
     db.collection('supportTickets').where('status', '==', 'open').count().get(),
     db.collection('products').count().get(),
     db.getAll(...days.map((d) => db.doc('stats/daily_' + d))),
+    db.collection('creators').where('status', '==', 'pending').count().get(),
   ]);
   res.json({
+    pendingCreators: pendC.data().count,
     pendingOrders: pending.data().count,
     openTickets: openT.data().count,
     products: prods.data().count,
@@ -184,6 +187,62 @@ router.post('/orders/:id/reject', asyncHandler(async (req, res) => {
   if (order.userId) pushToUser(order.userId, { title: 'MangaBooka', body: `অর্ডার ${order.orderCode} বাতিল: ${reason}`, url: '/orders', tag: 'order-' + ref.id });
   res.json({ ok: true });
 }));
+
+// ================= ক্রিয়েটর (আবেদন দেখা, অনুমোদন, বাতিল, বন্ধ) =================
+const CREATOR_STATUSES = ['pending', 'approved', 'rejected', 'suspended'];
+
+router.get('/creators', asyncHandler(async (req, res) => {
+  const status = String(req.query.status || '');
+  let q = db.collection('creators');
+  if (CREATOR_STATUSES.includes(status)) q = q.where('status', '==', status);
+  let snap;
+  try {
+    snap = await q.orderBy('createdAt', 'desc').limit(200).get();
+  } catch (e) {
+    console.warn('[admin] creators orderBy ব্যর্থ (ইনডেক্স তৈরি হয়নি?):', e && e.message);
+    snap = await q.limit(200).get();
+  }
+  const items = snap.docs.map((d) => creatorView(d.id, d.data())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  res.json({ items });
+}));
+
+router.get('/creators/pending-count', asyncHandler(async (req, res) => {
+  const c = await db.collection('creators').where('status', '==', 'pending').count().get();
+  res.json({ count: c.data().count });
+}));
+
+// status বদল: pending|rejected|suspended -> approved; pending|approved -> rejected/suspended
+async function setCreatorStatus(req, res, next, to, { needReason = false } = {}) {
+  if (!ID.test(req.params.uid)) throw httpError(400, 'ভুল আইডি');
+  const reason = S(req.body?.reason, 300);
+  if (needReason && !reason) throw httpError(400, 'কারণ লিখুন (ক্রিয়েটর দেখবে)');
+  const ref = db.doc('creators/' + req.params.uid);
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw httpError(404, 'ক্রিয়েটর নেই');
+    const cur = s.data().status;
+    if (cur === to) throw httpError(409, 'আগে থেকেই এই অবস্থায় আছে');
+    if (to === 'rejected' && cur === 'approved') throw httpError(409, 'অনুমোদিত ক্রিয়েটরকে "বন্ধ" করুন, বাতিল নয়');
+    tx.update(ref, {
+      status: to,
+      rejectReason: to === 'approved' ? null : reason || null,
+      reviewedAt: FieldValue.serverTimestamp(),
+      reviewedBy: req.user?.uid || null,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+  });
+  const body = {
+    approved: 'আপনার ক্রিয়েটর আবেদন অনুমোদিত হয়েছে ✔ You are now a creator',
+    rejected: 'আপনার ক্রিয়েটর আবেদন বাতিল: ' + reason,
+    suspended: 'আপনার ক্রিয়েটর অ্যাকাউন্ট বন্ধ করা হয়েছে',
+  }[to];
+  pushToUser(req.params.uid, { title: 'MangaBooka', body, url: '/creator', tag: 'creator-' + req.params.uid });
+  res.json({ ok: true });
+}
+
+router.post('/creators/:uid/approve', asyncHandler((req, res, next) => setCreatorStatus(req, res, next, 'approved')));
+router.post('/creators/:uid/reject', asyncHandler((req, res, next) => setCreatorStatus(req, res, next, 'rejected', { needReason: true })));
+router.post('/creators/:uid/suspend', asyncHandler((req, res, next) => setCreatorStatus(req, res, next, 'suspended', { needReason: true })));
 
 // ================= প্রোডাক্ট =================
 const TYPES = ['manga', 'ebook'];
