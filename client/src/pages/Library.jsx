@@ -9,11 +9,12 @@ import { content, orders } from '../api.js';
 import { useI18n } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { SkeletonGrid } from '../components/Skeleton.jsx';
+import '../styles/account.css';
 
 function Cover({ it }) {
   const { t, fmtNumber } = useI18n();
   return (
-    <div className="pcard">
+    <div className="pcard lib-card">
       <Link to={'/read/' + it.productId} className="pcard-cover">
         {it.coverUrl && <img src={it.coverUrl} alt="" loading="lazy" />}
       </Link>
@@ -90,10 +91,17 @@ export default function Library() {
   }
 
   return (
-    <div className="stack" style={{ gap: 16 }}>
-      <h1>{t('library.title')}</h1>
+    <div className="stack wide-page" style={{ gap: 16 }}>
+      <div className="lib-head">
+        <h1 className="grad-text">{t('library.title')}</h1>
+        {items.length > 0 && <span className="lib-count">{items.length}</span>}
+      </div>
 
-      {!loggedIn && ready && <div className="alert small">{t('library.loginHint')} · <Link to="/login?next=/library">{t('auth.login')}</Link></div>}
+      {!loggedIn && ready && (
+        <div className="alert small">
+          {t('library.loginHint')} · <Link to="/login?next=/library">{t('auth.login')}</Link>
+        </div>
+      )}
 
       {loading && <SkeletonGrid count={3} />}
       {err && !loading && (
@@ -109,6 +117,9 @@ export default function Library() {
         <div className="empty">
           <b>{t('library.empty')}</b>
           <span>{t('library.emptySub')}</span>
+          <Link to="/manga" className="btn btn-primary">
+            {t('nav.manga')}
+          </Link>
         </div>
       )}
 
@@ -124,7 +135,7 @@ export default function Library() {
         <section className="stack">
           <h2>{t('library.waiting')}</h2>
           {waiting.map((o) => (
-            <div key={o.orderCode} className="panel stack" style={{ gap: 6 }}>
+            <div key={o.orderCode} className="wait-card">
               <b style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}>{o.orderCode}</b>
               {(o.items || []).map((i) => (
                 <span key={i.productId} className="small">
@@ -140,16 +151,18 @@ export default function Library() {
         </section>
       )}
 
-      <form className="panel stack" onSubmit={openWithCode}>
+      <form className="open-code" onSubmit={openWithCode}>
         <b>{t('library.guestTitle')}</b>
         <span className="muted small">{t('library.guestSub')}</span>
-        <div className="field">
-          <label htmlFor="lc">{t('library.orderCode')}</label>
-          <input id="lc" className="input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" placeholder="MB-XXXXXX" required />
-        </div>
-        <div className="field">
-          <label htmlFor="ls">{t('library.secret')}</label>
-          <input id="ls" className="input" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="off" required />
+        <div className="two">
+          <div className="field">
+            <label htmlFor="lc">{t('library.orderCode')}</label>
+            <input id="lc" className="input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" placeholder="MB-XXXXXX" required />
+          </div>
+          <div className="field">
+            <label htmlFor="ls">{t('library.secret')}</label>
+            <input id="ls" className="input" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="off" required />
+          </div>
         </div>
         {formErr && <span className="error-text">{formErr}</span>}
         <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -158,4 +171,4 @@ export default function Library() {
       </form>
     </div>
   );
-}
+                                                           }
