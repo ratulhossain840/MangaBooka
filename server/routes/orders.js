@@ -206,7 +206,14 @@ router.post('/screenshot', limiter(8, 10), asyncHandler(async (req, res) => {
 
 // ---------- নিজের অর্ডার ----------
 router.get('/mine', requireAuth, asyncHandler(async (req, res) => {
-  const q = await db.collection('orders').where('userId', '==', req.user.uid).limit(100).get();
+  const base = db.collection('orders').where('userId', '==', req.user.uid);
+  let q;
+  try {
+    q = await base.orderBy('createdAt', 'desc').limit(100).get(); // সবচেয়ে নতুন ১০০টি
+  } catch (e) {
+    console.warn('[orders] mine orderBy ব্যর্থ (ইনডেক্স তৈরি হয়নি?):', e && e.message);
+    q = await base.limit(100).get();
+  }
   const list = q.docs.map((d) => view(d.id, d.data())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   res.set('Cache-Control', 'no-store');
   res.json({ items: list });
