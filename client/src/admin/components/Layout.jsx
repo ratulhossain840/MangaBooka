@@ -40,6 +40,7 @@ const TABS = [
   ['/support', 'সাপোর্ট', 'support'],
 ];
 const MORE = [
+  ['/creators', 'ক্রিয়েটর'],
   ['/offers', 'অফার ও ছাড়'],
   ['/links', 'লিংক ও বিজ্ঞাপন'],
   ['/settings', 'সেটিংস'],
@@ -58,7 +59,7 @@ const CSS = `
 `;
 
 export default function Layout({ user, onLogout }) {
-  const [counts, setCounts] = useState({ orders: 0, tickets: 0 });
+  const [counts, setCounts] = useState({ orders: 0, tickets: 0, creators: 0 });
   const [more, setMore] = useState(false);
   const loc = useLocation();
 
@@ -67,7 +68,7 @@ export default function Layout({ user, onLogout }) {
     const pull = () =>
       adm
         .get('/dashboard')
-        .then((d) => live && setCounts({ orders: d.pendingOrders || 0, tickets: d.openTickets || 0 }))
+        .then((d) => live && setCounts({ orders: d.pendingOrders || 0, tickets: d.openTickets || 0, creators: d.pendingCreators || 0 }))
         .catch(() => {});
     pull();
     const id = setInterval(pull, 60000);
@@ -117,6 +118,7 @@ export default function Layout({ user, onLogout }) {
             {ICON.more}
           </svg>
           <span>আরও</span>
+          {counts.creators > 0 && <b className="adm-badge">{counts.creators}</b>}
         </button>
       </nav>
 
@@ -126,6 +128,7 @@ export default function Layout({ user, onLogout }) {
             {MORE.map(([to, label]) => (
               <NavLink key={to} to={to}>
                 {label}
+                {to === '/creators' && counts.creators > 0 ? ' (' + counts.creators + ')' : ''}
               </NavLink>
             ))}
           </div>
