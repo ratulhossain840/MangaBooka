@@ -436,5 +436,50 @@
       "title": "Contacto",
       "body": "¿Necesitas ayuda? Abre Soporte desde el menú. Respondemos dentro de la app."
     }
+  },
+  "creator": {
+    "title": "Creador",
+    "cta": "Hazte creador",
+    "ctaSub": "Vende tus propios mangas y ebooks",
+    "ctaOpen": "Zona de creador",
+    "loginFirst": "Primero inicia sesión o regístrate y luego solicita ser creador.",
+    "applyTitle": "Hazte creador",
+    "applySub": "Vende tus propios mangas y ebooks en MangaBooka. Los compradores pagan a MangaBooka; tú recibes el 70 % de cada venta y MangaBooka se queda con el 30 %. Los pagos se envían el día 5 de cada mes. Cada producto se revisa antes de publicarse.",
+    "profileTitle": "Tu perfil de creador",
+    "penName": "Nombre de creador",
+    "penNameHint": "Se muestra públicamente en tus productos",
+    "country": "Tu país",
+    "contentLang": "Idioma en el que escribes",
+    "contentLangHint": "Tus productos se escriben en este idioma. Los lectores reciben traducción automática.",
+    "bio": "Sobre ti",
+    "payoutTitle": "¿Cómo te pagamos?",
+    "pickCountryFirst": "Elige primero tu país.",
+    "mobileLabel": "Número de {method}",
+    "mobileInvalid": "Introduce un número móvil válido (01XXXXXXXXX)",
+    "walletLabel": "Dirección de billetera USDT",
+    "walletHint": "Usa tu propia billetera en la red {network}. Una red o dirección incorrecta significa dinero perdido.",
+    "walletInvalid": "Introduce una dirección válida (empieza por 0x, 42 caracteres)",
+    "payoutWarn": "Revisa bien tus datos de pago. El dinero enviado a un número o dirección incorrectos no se puede recuperar.",
+    "payoutRule": "Pago el día 5 de cada mes. Pago mínimo: {amount}.",
+    "agree": "Acepto: los compradores pagan a MangaBooka, recibo el 70 % de cada venta, los pagos se envían el día 5 de cada mes, no hay reembolsos y cada producto necesita aprobación antes de publicarse.",
+    "agreeNeeded": "Acepta los términos para continuar.",
+    "submit": "Enviar solicitud",
+    "saveChanges": "Guardar cambios",
+    "sent": "Solicitud enviada",
+    "saved": "Guardado",
+    "status": {
+      "pending": "En revisión",
+      "approved": "Aprobado",
+      "rejected": "No aprobado",
+      "suspended": "Suspendido"
+    },
+    "statusHelp": {
+      "pending": "Estamos revisando tu solicitud. Te avisaremos cuando se decida.",
+      "approved": "Tu solicitud fue aprobada. Puedes actualizar tu perfil y datos de pago abajo.",
+      "rejected": "Tu solicitud no fue aprobada. Puedes corregir los datos y volver a solicitar.",
+      "suspended": "Tu cuenta de creador está suspendida. Contacta con soporte."
+    },
+    "reason": "Motivo",
+    "reapply": "Solicitar de nuevo"
   }
-  }
+}
