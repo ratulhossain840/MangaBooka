@@ -1,15 +1,19 @@
 // FILE: creator.js
 // PATH: server/routes/creator.js (রিপোতে server/routes ফোল্ডারের ভেতরে — নতুন ফাইল)
-// কাজ: ক্রিয়েটরের নিজের API (লগইন লাগবে):
+// কাজ: ক্রিয়েটরের নিজের API (লগইন লাগবে). ত্রুটির বার্তা কোড (ক্লায়েন্ট নিজের ভাষায় অনুবাদ করে):
 //   GET  /api/creator/me      নিজের আবেদন/প্রোফাইল (না থাকলে creator: null)
 //   POST /api/creator/apply   ক্রিয়েটর হওয়ার আবেদন (শর্তে সম্মতিসহ). বাতিল হলে আবার আবেদন করা যায়
 //   PUT  /api/creator/me      প্রোফাইল ও পেআউট তথ্য বদল (অনুমোদিত বা অপেক্ষায় থাকলে)
+//   প্রোডাক্ট (শুধু অনুমোদিত ক্রিয়েটর): GET/POST /products, GET/PUT /products/:id, POST /products/:id/submit, অধ্যায় /products/:id/chapters..., ছবি আপলোড POST /upload
 // অনুমোদন/বাতিল শুধু মালিক অ্যাডমিন প্যানেল থেকে করে (admin.js)। পেআউট বদলের প্রতিটি ইতিহাস জমা থাকে (হিসাবের জন্য)।
 
 import { Router } from 'express';
 import { db, FieldValue } from '../firebaseAdmin.js';
 import { requireAuth, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { cleanProfile, cleanPayout, creatorView } from '../utils/creators.js';
+import { LANGS, S, A, isUrl, rebuildIndex, saveChapter, invalidateAll } from '../utils/productOps.js';
+import { getSettings } from '../utils/cache.js';
+import { rulesOf } from '../utils/pricing.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -28,14 +32,14 @@ router.get('/me', asyncHandler(async (req, res) => {
 
 router.post('/apply', limiter(8, 10), asyncHandler(async (req, res) => {
   const b = req.body || {};
-  if (b.agree !== true) throw httpError(400, 'শর্তে সম্মতি দিতে হবে');
+  if (b.agree !== true) throw httpError(400, 'agree_required');
   const profile = cleanProfile(b);
   const payout = cleanPayout(b.payout, profile.country);
   const ref = refOf(req.user.uid);
 
   await db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
-    if (s.exists && s.data().status !== 'rejected') throw httpError(409, 'আপনার আবেদন আগেই জমা আছে');
+    if (s.exists && s.data().status !== 'rejected') throw httpError(409, 'already_applied');
     tx.set(
       ref,
       {
@@ -62,9 +66,9 @@ router.put('/me', limiter(20, 10), asyncHandler(async (req, res) => {
   let newPayout = null;
   await db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
-    if (!s.exists) throw httpError(404, 'আগে আবেদন করুন');
+    if (!s.exists) throw httpError(404, 'creator_not_found');
     const c = s.data();
-    if (c.status === 'suspended') throw httpError(403, 'আপনার ক্রিয়েটর অ্যাকাউন্ট বন্ধ আছে');
+    if (c.status === 'suspended') throw httpError(403, 'creator_suspended');
     const upd = cleanProfile(b, { partial: true });
     const country = upd.country || c.country;
     if (b.payout !== undefined || upd.country) {
@@ -77,6 +81,259 @@ router.put('/me', limiter(20, 10), asyncHandler(async (req, res) => {
   if (newPayout) await logPayout(req.user.uid, newPayout);
   const s = await ref.get();
   res.json({ creator: creatorView(s.id, s.data()) });
+}));
+
+// ================= ক্রিয়েটরের প্রোডাক্ট =================
+// নিয়ম: শুধু অনুমোদিত ক্রিয়েটর। নিজের প্রোডাক্টই দেখা/বদলানো যায়। লেখা শুধু প্রোডাক্টের মূল ভাষায় (sourceLang); বাকি ভাষা অনুবাদে আসে।
+// প্রোডাক্ট বানালে approval = 'draft' → "জমা দিন" চাপলে 'review' → মালিক অনুমোদন করলে 'approved' (তখনই দোকানে আসে) বা 'rejected' (কারণসহ)।
+// অনুমোদিত প্রোডাক্ট বদলালে আবার 'review'-এ ফিরে যায় এবং মালিক আবার অনুমোদন না করা পর্যন্ত দোকানে লুকানো থাকে। (কনটেন্ট বদলের ঝুঁকি আটকাতে)
+const approved = asyncHandler(async (req, res, next) => {
+  const s = await refOf(req.user.uid).get();
+  if (!s.exists) throw httpError(403, 'creator_not_found');
+  if (s.data().status === 'suspended') throw httpError(403, 'creator_suspended');
+  if (s.data().status !== 'approved') throw httpError(403, 'creator_not_approved');
+  req.creator = { uid: req.user.uid, ...s.data() };
+  next();
+});
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+const ms = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : null);
+
+function slugFor(title) {
+  const base = String(title || '')
+    .normalize('NFKD')
+    .replace(/[^\x00-\x7F]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/g, '');
+  return (base || 'item') + '-' + Math.random().toString(36).slice(2, 7);
+}
+
+function cleanPrice(v, cur, minUSD) {
+  if (v === null || v === '' || v === undefined) return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) throw httpError(400, cur === 'BDT' ? 'price_bdt_invalid' : 'price_usd_invalid');
+  if (cur === 'BDT') {
+    if (!Number.isInteger(n) || n < 1 || n > 100000) throw httpError(400, 'price_bdt_invalid');
+    return n;
+  }
+  const c = Math.round(n * 100) / 100;
+  if (Math.abs(c - n) > 1e-9 || c < minUSD || c > 1000) throw httpError(400, 'price_usd_invalid');
+  return c;
+}
+
+function cleanText(x) {
+  if (!x || typeof x !== 'object') return null;
+  return {
+    title: S(x.title, 200),
+    headline: S(x.headline, 300),
+    caption: S(x.caption, 500),
+    description: S(x.description, 10000),
+    bullets: A(x.bullets, 20, 300),
+    toc: A(x.toc, 200, 200),
+  };
+}
+
+const productView = (id, p) => {
+  const src = p.sourceLang || 'bn';
+  return {
+    id,
+    type: p.type,
+    sourceLang: src,
+    approval: p.approval || 'draft',
+    rejectReason: p.rejectReason || null,
+    coverUrl: p.coverUrl || '',
+    category: p.category || '',
+    priceBDT: p.priceBDT ?? null,
+    priceUSD: p.priceUSD ?? null,
+    text: (p.i18n && p.i18n[src]) || { title: '', headline: '', caption: '', description: '', bullets: [], toc: [] },
+    chapters: (p.chapterIndex || []).map((c) => ({ id: c.id, number: c.number || 0, title: (c.title && c.title[src]) || '', pageCount: c.pageCount || 0 })),
+    chapterCount: p.chapterCount || 0,
+    pageCount: p.pageCount || 0,
+    sold: (p.stats && p.stats.sold) || 0,
+    submittedAt: ms(p.submittedAt),
+    updatedAt: ms(p.updatedAt),
+  };
+};
+
+async function ownProduct(req) {
+  if (!ID.test(req.params.id)) throw httpError(400, 'product_not_found');
+  const ref = db.doc('products/' + req.params.id);
+  const s = await ref.get();
+  if (!s.exists || s.data().sellerId !== req.user.uid) throw httpError(404, 'product_not_found');
+  return { ref, p: s.data() };
+}
+
+// অনুমোদিত/জমা দেওয়া প্রোডাক্ট বদলালে আবার পর্যালোচনায় ফেরে (আর দোকান থেকে লুকায়)
+const backToDraftIfLive = (p) => (p.approval === 'approved' || p.approval === 'review' ? { approval: 'draft', status: 'draft' } : {});
+
+router.get('/products', approved, asyncHandler(async (req, res) => {
+  const snap = await db.collection('products').where('sellerId', '==', req.user.uid).limit(200).get();
+  const items = snap.docs.map((d) => productView(d.id, d.data())).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  res.json({ items });
+}));
+
+router.post('/products', approved, limiter(30, 10), asyncHandler(async (req, res) => {
+  const b = req.body || {};
+  if (!['manga', 'ebook'].includes(b.type)) throw httpError(400, 'type_invalid');
+  const src = LANGS.includes(b.sourceLang) ? b.sourceLang : req.creator.contentLang;
+  const text = cleanText(b.text) || {};
+  if (!text.title || text.title.length < 2) throw httpError(400, 'title_required');
+  const ref = db.collection('products').doc();
+  let slug = slugFor(text.title);
+  const dup = await db.collection('products').where('slug', '==', slug).limit(1).get();
+  if (!dup.empty) slug = slugFor(text.title);
+  await ref.set({
+    type: b.type,
+    slug,
+    sellerId: req.user.uid,
+    sourceLang: src,
+    approval: 'draft',
+    status: 'draft',
+    coverUrl: '',
+    category: '',
+    featured: false,
+    sortOrder: 100,
+    priceBDT: null,
+    priceUSD: null,
+    discount: null,
+    textLangs: [],
+    formats: [],
+    chapterIndex: [],
+    chapterCount: 0,
+    pageCount: 0,
+    wordCount: 0,
+    i18n: { [src]: text },
+    stats: { sold: 0, likes: 0, dislikes: 0 },
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  res.status(201).json({ id: ref.id });
+}));
+
+router.get('/products/:id', approved, asyncHandler(async (req, res) => {
+  const { ref, p } = await ownProduct(req);
+  res.json({ product: productView(ref.id, p) });
+}));
+
+router.put('/products/:id', approved, limiter(60, 10), asyncHandler(async (req, res) => {
+  const { ref, p } = await ownProduct(req);
+  const b = req.body || {};
+  const upd = {};
+  const rules = rulesOf(await getSettings());
+  if (b.coverUrl !== undefined) {
+    if (b.coverUrl && !isUrl(b.coverUrl)) throw httpError(400, 'cover_invalid');
+    upd.coverUrl = b.coverUrl || '';
+  }
+  if (b.category !== undefined) upd.category = S(b.category, 60);
+  if (b.priceBDT !== undefined) upd.priceBDT = cleanPrice(b.priceBDT, 'BDT', rules.minPayableUSD);
+  if (b.priceUSD !== undefined) upd.priceUSD = cleanPrice(b.priceUSD, 'USD', rules.minPayableUSD);
+  if (b.text !== undefined) {
+    const t = cleanText(b.text);
+    if (!t) throw httpError(400, 'title_required');
+    upd[`i18n.${p.sourceLang || 'bn'}`] = t;
+  }
+  if (!Object.keys(upd).length) return res.json({ product: productView(ref.id, p) });
+  Object.assign(upd, backToDraftIfLive(p), { updatedAt: FieldValue.serverTimestamp() });
+  await ref.update(upd);
+  invalidateAll();
+  const s = await ref.get();
+  res.json({ product: productView(ref.id, s.data()) });
+}));
+
+router.post('/products/:id/submit', approved, asyncHandler(async (req, res) => {
+  const { ref, p } = await ownProduct(req);
+  const src = p.sourceLang || 'bn';
+  const t = (p.i18n && p.i18n[src]) || {};
+  if (p.approval === 'review') throw httpError(409, 'already_in_review');
+  if (p.approval === 'approved') throw httpError(409, 'already_live');
+  if (!t.title || t.title.length < 2) throw httpError(400, 'title_required');
+  if (!p.coverUrl) throw httpError(400, 'cover_required');
+  if (p.priceBDT == null && p.priceUSD == null) throw httpError(400, 'price_required');
+  if (!(p.chapterCount > 0)) throw httpError(400, 'no_chapters');
+  await ref.update({ approval: 'review', rejectReason: null, submittedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  res.json({ ok: true });
+}));
+
+// ---- অধ্যায় ----
+router.get('/products/:id/chapters/:cid', approved, asyncHandler(async (req, res) => {
+  const { ref, p } = await ownProduct(req);
+  if (!ID.test(req.params.cid)) throw httpError(400, 'chapter_not_found');
+  const s = await ref.collection('chapters').doc(req.params.cid).get();
+  if (!s.exists) throw httpError(404, 'chapter_not_found');
+  const src = p.sourceLang || 'bn';
+  const c = s.data();
+  res.json({ id: s.id, number: c.number || 0, title: (c.title && c.title[src]) || '', pages: c.pages || [], texts: (c.texts && c.texts[src]) || [] });
+}));
+
+async function writeChapter(req, cid) {
+  const { ref, p } = await ownProduct(req);
+  const src = p.sourceLang || 'bn';
+  const b = req.body || {};
+  const body = {};
+  if (b.number !== undefined) body.number = b.number;
+  if (b.title !== undefined) body.title = { [src]: b.title };
+  if (b.pages !== undefined) body.pages = b.pages;
+  if (b.texts !== undefined) body.texts = { [src]: b.texts };
+  await saveChapter(ref.id, cid, body, [src]);
+  const back = backToDraftIfLive(p);
+  if (Object.keys(back).length) {
+    await ref.update(back);
+    invalidateAll();
+  }
+}
+
+router.post('/products/:id/chapters', approved, limiter(120, 10), asyncHandler(async (req, res) => {
+  const cid = db.collection('_ids').doc().id;
+  await writeChapter(req, cid);
+  res.status(201).json({ id: cid });
+}));
+router.put('/products/:id/chapters/:cid', approved, limiter(120, 10), asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.cid)) throw httpError(400, 'chapter_not_found');
+  await writeChapter(req, req.params.cid);
+  res.json({ ok: true });
+}));
+router.delete('/products/:id/chapters/:cid', approved, asyncHandler(async (req, res) => {
+  const { ref, p } = await ownProduct(req);
+  if (!ID.test(req.params.cid)) throw httpError(400, 'chapter_not_found');
+  await ref.collection('chapters').doc(req.params.cid).delete();
+  await rebuildIndex(ref.id);
+  const back = backToDraftIfLive(p);
+  if (Object.keys(back).length) {
+    await ref.update(back);
+    invalidateAll();
+  }
+  res.json({ ok: true });
+}));
+
+// ---- ছবি আপলোড (কভার ও মাঙ্গার পেজ). imgbb কী সার্ভারেই থাকে, ব্রাউজারে যায় না ----
+// body: { image: "<base64, data: প্রিফিক্স ছাড়া>" } -> { url }। ক্লায়েন্ট আগে ছবি ছোট করে পাঠায়।
+router.post('/upload', approved, limiter(150, 10), asyncHandler(async (req, res) => {
+  const key = String(process.env.IMGBB_KEY || '').trim().replace(/^["']+|["']+$/g, '');
+  if (!key) throw httpError(503, 'upload_off');
+  const image = String(req.body?.image || '').replace(/^data:image\/[a-z+.-]+;base64,/i, '');
+  if (!image || image.length > 3_500_000 || !/^[A-Za-z0-9+/=]+$/.test(image)) throw httpError(400, 'image_invalid');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ image }),
+      signal: ctl.signal,
+    });
+    const json = await r.json().catch(() => null);
+    if (!r.ok || !json || !json.success) throw new Error('imgbb ' + r.status);
+    const url = json.data && (json.data.display_url || json.data.url);
+    if (!url) throw new Error('imgbb no url');
+    res.json({ url });
+  } catch (e) {
+    console.error('[creator upload]', e && e.message);
+    throw httpError(502, 'upload_failed');
+  } finally {
+    clearTimeout(timer);
+  }
 }));
 
 export default router;
