@@ -1,0 +1,234 @@
+/* FILE: account.css */
+/* PATH: client/src/styles/account.css (রিপোতে client/src/styles ফোল্ডারের ভেতরে — নতুন ফাইল) */
+/* কাজ: অ্যাকাউন্টের পেজ: লগইন/রেজিস্টার কার্ড, লাইব্রেরি, প্রোফাইল, আমার অর্ডার। Login/Register/Library/Profile/MyOrders এই ফাইল নিজে import করে। */
+
+/* ---------- লগইন / রেজিস্টার ---------- */
+.auth {
+  max-width: 440px;
+  margin: 8px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding-top: 6px;
+}
+.auth-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--grad);
+  box-shadow: 0 10px 30px rgba(124, 77, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.auth-logo svg {
+  color: #fff;
+}
+.auth-brand h1 {
+  font-size: clamp(26px, 6.5vw, 32px);
+}
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: var(--radius-l);
+  background: var(--glass-hi);
+  border: 1px solid var(--border-hi);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.auth-alt {
+  text-align: center;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.auth-alt a {
+  font-weight: 700;
+}
+
+/* ---------- লাইব্রেরি ---------- */
+.lib-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lib-count {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.lib-card .btn {
+  width: 100%;
+}
+.wait-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+}
+.open-code {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: var(--radius-l);
+  background: var(--glass);
+  border: 1px dashed var(--border-hi);
+}
+@media (min-width: 640px) {
+  .open-code .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+/* ---------- প্রোফাইল ---------- */
+.pf-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: var(--radius-l);
+  background: var(--glass-hi);
+  border: 1px solid var(--border-hi);
+  box-shadow: var(--shadow-s), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.pf-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--grad);
+  box-shadow: 0 6px 20px rgba(124, 77, 255, 0.5);
+}
+.pf-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pf-info b {
+  overflow-wrap: anywhere;
+}
+.pf-guest {
+  flex-direction: column;
+  align-items: stretch;
+}
+.pf-guest .row .btn {
+  flex: 1;
+}
+.link-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 16px;
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--t);
+}
+.link-row:last-child {
+  border-bottom: 0;
+}
+.link-row .grow {
+  min-width: 0;
+}
+.link-row svg {
+  flex: none;
+  color: var(--text-3);
+}
+.link-row .l-ic {
+  color: var(--accent-2, #b44cff);
+}
+@media (hover: hover) {
+  .link-row:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+.link-row:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- আমার অর্ডার ---------- */
+.ord {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c, var(--accent));
+}
+.ord-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ord-code {
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  overflow-wrap: anywhere;
+}
+.ord-st {
+  flex: none;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--c, var(--accent));
+}
+.ord-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.ord-item a:not(.btn) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.ord-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ord-foot b {
+  color: var(--text);
+  font-size: 16px;
+  }
