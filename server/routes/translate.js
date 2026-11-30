@@ -78,16 +78,17 @@ router.get(
     const ps = await ref.get();
     if (!ps.exists) throw httpError(404, 'প্রোডাক্ট নেই');
     const p = ps.data();
+    const src = p.sourceLang || 'bn'; // মূল ভাষা
     const isEbook = p.type === 'ebook';
     let chapters = [];
     if (isEbook) {
       const cs = await ref.collection('chapters').get();
-      chapters = cs.docs.map((d) => d.data()).filter((c) => c.texts && Array.isArray(c.texts.bn) && c.texts.bn.length);
+      chapters = cs.docs.map((d) => d.data()).filter((c) => c.texts && Array.isArray(c.texts[src]) && c.texts[src].length);
     }
-    const langs = LANGS.filter((l) => l !== 'bn').map((l) => ({
+    const langs = LANGS.filter((l) => l !== src).map((l) => ({
       lang: l,
       meta: !!(p.i18n && p.i18n[l] && p.i18n[l].title),
-      chaptersDone: chapters.filter((c) => Array.isArray(c.texts[l]) && c.texts[l].length === c.texts.bn.length).length,
+      chaptersDone: chapters.filter((c) => Array.isArray(c.texts[l]) && c.texts[l].length === c.texts[src].length).length,
       chaptersTotal: chapters.length,
     }));
     res.json({ ok: true, type: p.type, textLangs: p.textLangs || [], langs });
