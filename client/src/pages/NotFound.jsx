@@ -4,14 +4,15 @@
 
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/index.js';
+import '../styles/account.css';
 
 export default function NotFound() {
   const { t } = useI18n();
   return (
-    <div className="empty">
-      <div style={{ fontSize: 48, fontWeight: 800 }}>404</div>
-      <b>{t('errors.pageNotFound')}</b>
-      <Link to="/" className="btn btn-primary">
+    <div className="nf">
+      <div className="nf-code">404</div>
+      <b style={{ fontSize: 20 }}>{t('errors.pageNotFound')}</b>
+      <Link to="/" className="btn btn-primary btn-lg">
         {t('errors.goHome')}
       </Link>
     </div>
