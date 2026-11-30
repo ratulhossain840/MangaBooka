@@ -25,20 +25,23 @@ const lsGet = (k) => {
 };
 
 const CSS = `
-.mr{position:fixed;inset:0;z-index:60;background:#000;color:#eee;display:flex;flex-direction:column}
-.mr-bar{display:flex;align-items:center;gap:6px;padding:calc(var(--safe-top) + 6px) 10px 6px;min-height:52px;background:rgba(18,18,26,.96);transition:transform .2s;position:absolute;left:0;right:0;top:0;z-index:3}
+.mr{position:fixed;top:0;left:0;width:100%;height:100%;z-index:60;background:#05050a;color:#eee;display:flex;flex-direction:column}
+.mr-bar{display:flex;align-items:center;gap:6px;padding:calc(var(--safe-top) + 6px) 10px 8px;min-height:54px;background:linear-gradient(180deg,rgba(14,12,30,.98),rgba(14,12,30,.9));border-bottom:1px solid rgba(180,76,255,.25);transition:transform .22s;position:absolute;left:0;right:0;top:0;z-index:3}
 .mr-bar.hide{transform:translateY(-110%)}
-.mr-btn{min-width:42px;height:42px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:18px;display:grid;place-items:center;padding:0 8px}
+.mr-btn{min-width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:20px;display:grid;place-items:center;padding:0 8px}
+.mr-btn:active{background:rgba(180,76,255,.25)}
 .mr-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
+.mr-prog{position:absolute;left:0;bottom:-1px;height:3px;background:linear-gradient(90deg,#7c4dff,#ff4f8b);box-shadow:0 0 10px rgba(180,76,255,.8);transition:width .3s}
 .mr-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .mr-pages{max-width:820px;margin:0 auto}
-.mr-pages img{width:100%;height:auto;display:block;min-height:240px;background:#111}
+.mr-pages img{width:100%;height:auto;display:block;min-height:240px;background:#0c0b16}
 .mr-end{max-width:820px;margin:0 auto;padding:28px 18px calc(var(--safe-bottom) + 40px);display:flex;gap:10px}
 .mr-end>*{flex:1}
-.mr-sheet-back{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.mr-sheet{width:100%;max-width:680px;max-height:78%;overflow:auto;background:#14141c;border-radius:18px 18px 0 0;padding:16px 18px calc(var(--safe-bottom) + 18px)}
-.mr-ch{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:12px 6px;border-bottom:1px solid #2a2a3b;font-size:15px}
-.mr-ch.on{color:var(--accent);font-weight:700}
+.mr-sheet-back{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.mr-sheet{width:100%;max-width:680px;max-height:78%;overflow:auto;background:#12102a;border:1px solid rgba(180,76,255,.3);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 18px calc(var(--safe-bottom) + 18px)}
+.mr-sheet::before{content:'';display:block;width:42px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+.mr-ch{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;min-height:48px}
+.mr-ch.on{color:#c9b3ff;font-weight:700}
 `;
 
 export default function MangaReader({ index }) {
@@ -102,6 +105,7 @@ export default function MangaReader({ index }) {
         <button type="button" className="mr-btn" onClick={() => setToc(true)} aria-label={t('reader.contents')}>
           ☰
         </button>
+        <span className="mr-prog" style={{ width: (chapters.length ? ((ci + 1) / chapters.length) * 100 : 0) + '%' }} />
       </div>
 
       <div className="mr-scroll" ref={scrollRef} onClick={() => setBar((b) => !b)}>
@@ -157,4 +161,4 @@ export default function MangaReader({ index }) {
       )}
     </div>
   );
-    }
+}
