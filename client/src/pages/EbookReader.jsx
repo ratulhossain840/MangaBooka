@@ -40,23 +40,25 @@ const pickTitle = (obj, lang) => {
 };
 
 const CSS = `
-.rd{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column}
-.rd-bar{display:flex;align-items:center;gap:6px;padding:calc(var(--safe-top) + 6px) 10px 6px;min-height:52px;transition:transform .2s}
-.rd-bar.bottom{padding:6px 10px calc(var(--safe-bottom) + 6px)}
+.rd{position:fixed;top:0;left:0;width:100%;height:100%;z-index:60;display:flex;flex-direction:column}
+.rd-bar{display:flex;align-items:center;gap:6px;padding:calc(var(--safe-top) + 6px) 10px 6px;min-height:54px;transition:transform .22s;position:relative;border-bottom:1px solid rgba(127,127,127,.2)}
+.rd-bar.bottom{padding:6px 10px calc(var(--safe-bottom) + 6px);border-bottom:0;border-top:1px solid rgba(127,127,127,.2)}
 .rd-hide-top{transform:translateY(-110%);position:absolute;left:0;right:0;top:0;z-index:2}
 .rd-hide-bottom{transform:translateY(110%);position:absolute;left:0;right:0;bottom:0;z-index:2}
+.rd-prog{position:absolute;left:0;top:0;height:3px;background:linear-gradient(90deg,#7c4dff,#ff4f8b);transition:width .25s}
 .rd-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.rd-text{max-width:680px;margin:0 auto;padding:22px 22px 60px;white-space:pre-wrap;word-break:break-word;font-family:var(--font-read)}
-.rd-btn{min-width:42px;height:42px;border:0;border-radius:10px;background:transparent;color:inherit;font-size:18px;display:grid;place-items:center;padding:0 8px}
+.rd-text{max-width:680px;margin:0 auto;padding:26px 22px 70px;white-space:pre-wrap;word-break:break-word;font-family:var(--font-read)}
+.rd-btn{min-width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:inherit;font-size:19px;display:grid;place-items:center;padding:0 8px}
 .rd-btn:active{background:rgba(127,127,127,.25)}
 .rd-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
-.rd-sheet-back{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
-.rd-sheet{width:100%;max-width:680px;max-height:80%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(var(--safe-bottom) + 18px)}
-.rd-row{display:flex;align-items:center;gap:10px;margin:12px 0;flex-wrap:wrap}
-.rd-opt{border:1px solid currentColor;opacity:.85;background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font-size:14px}
-.rd-opt.on{opacity:1;font-weight:700;background:rgba(127,127,127,.25)}
-.rd-ch{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:12px 6px;border-bottom:1px solid rgba(127,127,127,.25);font-size:15px}
-.rd-ch.on{font-weight:700}
+.rd-sheet-back{position:absolute;top:0;left:0;width:100%;height:100%;z-index:5;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.rd-sheet{width:100%;max-width:680px;max-height:80%;overflow:auto;border-radius:22px 22px 0 0;padding:10px 18px calc(var(--safe-bottom) + 18px);box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+.rd-sheet::before{content:'';display:block;width:42px;height:4px;border-radius:4px;background:currentColor;opacity:.25;margin:0 auto 12px}
+.rd-row{display:flex;align-items:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+.rd-opt{border:1px solid currentColor;opacity:.8;background:transparent;color:inherit;border-radius:999px;padding:8px 16px;font-size:14px;min-height:40px}
+.rd-opt.on{opacity:1;font-weight:700;background:rgba(124,77,255,.28);border-color:#9b7bff}
+.rd-ch{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;padding:14px 8px;border-bottom:1px solid rgba(127,127,127,.25);font-size:15px;min-height:48px}
+.rd-ch.on{font-weight:700;color:#9b7bff}
 `;
 
 export default function EbookReader({ index }) {
@@ -214,6 +216,7 @@ export default function EbookReader({ index }) {
       <style>{CSS}</style>
 
       <div className={'rd-bar' + (menu ? '' : ' rd-hide-top')} style={{ background: th.bar }}>
+        <span className="rd-prog" style={{ width: (pageCount ? ((pageSafe + 1) / pageCount) * 100 : 0) + '%' }} />
         <Link to="/library" className="rd-btn" aria-label={t('nav.library')} style={{ color: 'inherit' }}>
           ←
         </Link>
@@ -336,4 +339,4 @@ export default function EbookReader({ index }) {
       )}
     </div>
   );
-          }
+  }
