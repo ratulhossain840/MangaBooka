@@ -231,4 +231,86 @@
 }
 .pg-act button:active {
   background: rgba(124, 77, 255, 0.5);
+}
+
+/* ---------- আয়ের ড্যাশবোর্ড ---------- */
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .dash-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.dash-card b {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.dash-main {
+  background: linear-gradient(135deg, rgba(124, 77, 255, 0.28), rgba(255, 105, 180, 0.18));
+  border-color: rgba(124, 77, 255, 0.5);
+}
+.dash-main b {
+  font-size: 22px;
+}
+.dash-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 150px;
+  padding-top: 18px;
+}
+.dash-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.dash-bar i {
+  display: block;
+  width: 100%;
+  max-width: 38px;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--border);
+  transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dash-bar i.on {
+  background: linear-gradient(180deg, #ff69b4, #7c4dff);
+}
+.dash-bar-v {
+  font-size: 11px;
+  font-weight: 700;
+  height: 14px;
+}
+.dash-bar-m {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.dash-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(124, 77, 255, 0.3);
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
   }
