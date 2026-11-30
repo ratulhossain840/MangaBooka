@@ -263,6 +263,12 @@ export default function Creator() {
             )}
           </div>
 
+          {c.status === 'approved' && (
+            <Link to="/creator/products" className="btn btn-primary btn-lg">
+              {t('creator.prod.myProducts')}
+            </Link>
+          )}
+
           {c.status === 'rejected' && !reapply && (
             <button type="button" className="btn btn-primary btn-lg" onClick={() => setReapply(true)}>
               {t('creator.reapply')}
@@ -274,4 +280,4 @@ export default function Creator() {
       )}
     </div>
   );
-                 }
+        }
