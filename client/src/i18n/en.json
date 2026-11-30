@@ -512,6 +512,68 @@
       "suspended": "Your creator account is suspended. Please contact support."
     },
     "reason": "Reason",
-    "reapply": "Apply again"
+    "reapply": "Apply again",
+    "prod": {
+      "myProducts": "My products",
+      "newProduct": "New product",
+      "none": "No products yet",
+      "noneSub": "Create your first manga or ebook and send it for review.",
+      "noCover": "No cover",
+      "chaptersN": "{n} chapters",
+      "soldN": "{n} sold",
+      "status": {
+        "draft": "Draft",
+        "review": "In review",
+        "approved": "Live",
+        "rejected": "Not approved"
+      },
+      "newTitle": "New product",
+      "editTitle": "Edit product",
+      "statusHelp": {
+        "draft": "This is a draft. Fill in the details, add chapters, then submit it for review.",
+        "review": "Submitted. We are reviewing it. It goes live once approved.",
+        "approved": "This product is live in the store.",
+        "rejected": "This product was not approved. Fix it and submit again."
+      },
+      "liveWarn": "This product is live. If you change anything, it goes back to review and is hidden from the store until it is approved again.",
+      "type": "What are you selling?",
+      "typeLocked": "The type and language cannot be changed after creating.",
+      "srcLang": "Language of this product",
+      "srcLangHint": "Write everything in this language. Readers automatically get translations in their own language.",
+      "cover": "Cover image",
+      "uploading": "Uploading…",
+      "changeCover": "Change cover",
+      "uploadCover": "Upload cover",
+      "coverHint": "Portrait image (for example 600×900).",
+      "details": "Details",
+      "title": "Title",
+      "headline": "Short tagline",
+      "headlineHint": "One line shown under the title.",
+      "description": "Description",
+      "bullets": "Highlights",
+      "bulletsHint": "One point per line.",
+      "price": "Price",
+      "priceHint": "You set your own prices. Leave a price empty if you do not want to sell in that market.",
+      "priceBDT": "Price in taka (৳)",
+      "priceBDTHint": "Shown to buyers in Bangladesh.",
+      "priceUSD": "Price in US dollars ($)",
+      "priceUSDHint": "Shown to buyers in other countries. Minimum $3.",
+      "youEarn": "You earn {amount} per sale (70%)",
+      "chaptersTitle": "Chapters",
+      "noChapters": "No chapters yet. Chapter upload is coming in the next update.",
+      "pagesN": "{n} pages",
+      "checklist": "Before you submit",
+      "check": {
+        "title": "Title added",
+        "cover": "Cover added",
+        "price": "At least one valid price",
+        "chapters": "At least one chapter"
+      },
+      "save": "Save",
+      "saved": "Saved",
+      "submit": "Submit for review",
+      "submitted": "Submitted for review",
+      "afterCreate": "After saving you can add chapters and submit for review."
+    }
   }
   }
