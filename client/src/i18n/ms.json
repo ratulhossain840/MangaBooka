@@ -436,5 +436,50 @@
       "title": "Hubungi kami",
       "body": "Perlukan bantuan? Buka Sokongan daripada menu. Kami membalas di dalam aplikasi."
     }
+  },
+  "creator": {
+    "title": "Pencipta",
+    "cta": "Jadi pencipta",
+    "ctaSub": "Jual manga dan e-buku anda sendiri",
+    "ctaOpen": "Ruang pencipta",
+    "loginFirst": "Log masuk atau daftar dahulu, kemudian mohon menjadi pencipta.",
+    "applyTitle": "Jadi pencipta",
+    "applySub": "Jual manga dan e-buku anda sendiri di MangaBooka. Pembeli membayar MangaBooka; anda menerima 70% daripada setiap jualan dan MangaBooka menyimpan 30%. Bayaran dihantar pada 5 setiap bulan. Setiap produk disemak sebelum diterbitkan.",
+    "profileTitle": "Profil pencipta anda",
+    "penName": "Nama pencipta",
+    "penNameHint": "Dipaparkan kepada umum pada produk anda",
+    "country": "Negara anda",
+    "contentLang": "Bahasa penulisan anda",
+    "contentLangHint": "Produk anda ditulis dalam bahasa ini. Pembaca mendapat terjemahan automatik.",
+    "bio": "Tentang anda",
+    "payoutTitle": "Bagaimana kami membayar anda?",
+    "pickCountryFirst": "Pilih negara dahulu.",
+    "mobileLabel": "Nombor {method}",
+    "mobileInvalid": "Masukkan nombor mudah alih yang sah (01XXXXXXXXX)",
+    "walletLabel": "Alamat dompet USDT",
+    "walletHint": "Gunakan dompet anda sendiri pada rangkaian {network}. Rangkaian atau alamat yang salah bermakna wang hilang.",
+    "walletInvalid": "Masukkan alamat dompet yang sah (bermula dengan 0x, 42 aksara)",
+    "payoutWarn": "Semak semula butiran bayaran anda. Wang yang dihantar ke nombor atau alamat yang salah tidak dapat dipulihkan.",
+    "payoutRule": "Dibayar pada 5 setiap bulan. Bayaran minimum: {amount}.",
+    "agree": "Saya setuju: pembeli membayar MangaBooka, saya menerima 70% daripada setiap jualan, bayaran dihantar pada 5 setiap bulan, tiada bayaran balik, dan setiap produk memerlukan kelulusan sebelum diterbitkan.",
+    "agreeNeeded": "Sila terima terma untuk meneruskan.",
+    "submit": "Hantar permohonan",
+    "saveChanges": "Simpan perubahan",
+    "sent": "Permohonan dihantar",
+    "saved": "Disimpan",
+    "status": {
+      "pending": "Sedang disemak",
+      "approved": "Diluluskan",
+      "rejected": "Tidak diluluskan",
+      "suspended": "Digantung"
+    },
+    "statusHelp": {
+      "pending": "Kami sedang menyemak permohonan anda. Anda akan dimaklumkan apabila diputuskan.",
+      "approved": "Permohonan anda diluluskan. Anda boleh mengemas kini profil dan butiran bayaran di bawah.",
+      "rejected": "Permohonan anda tidak diluluskan. Anda boleh membetulkan butiran dan memohon semula.",
+      "suspended": "Akaun pencipta anda digantung. Sila hubungi sokongan."
+    },
+    "reason": "Sebab",
+    "reapply": "Mohon semula"
   }
   }
