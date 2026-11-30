@@ -12,6 +12,7 @@ import { useI18n, LANGS, LANG_NAMES } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { toast } from '../components/Toast.jsx';
 import { uploadCreatorImage } from '../utils/image.js';
+import ChapterManager from '../components/ChapterManager.jsx';
 import '../styles/shop.css';
 import '../styles/account.css';
 import '../styles/creator.css';
@@ -30,7 +31,7 @@ export default function CreatorProduct() {
   const { id } = useParams();
   const isNew = !id;
   const nav = useNavigate();
-  const { t, lang, fmtMoney, errMsg, fmtNumber } = useI18n();
+  const { t, fmtMoney, errMsg } = useI18n();
   const { ready, loggedIn } = useAuth();
   const fileRef = useRef(null);
 
@@ -311,21 +312,7 @@ export default function CreatorProduct() {
         </div>
       </section>
 
-      {!isNew && (
-        <section className="panel stack">
-          <b className="step-head">{t('creator.prod.chaptersTitle')}</b>
-          {prod && prod.chapters.length === 0 && <span className="muted small">{t('creator.prod.noChapters')}</span>}
-          {prod &&
-            prod.chapters.map((c) => (
-              <div key={c.id} className="row between small">
-                <span>
-                  {fmtNumber(c.number)}. {c.title || '—'}
-                </span>
-                <span className="muted">{t('creator.prod.pagesN', { n: fmtNumber(c.pageCount) })}</span>
-              </div>
-            ))}
-        </section>
-      )}
+      {!isNew && prod && <ChapterManager product={prod} onChanged={setProd} />}
 
       {!isNew && (
         <section className="panel stack">
@@ -355,4 +342,4 @@ export default function CreatorProduct() {
       {isNew && <span className="hint">{t('creator.prod.afterCreate')}</span>}
     </div>
   );
-  }
+}
