@@ -436,5 +436,50 @@
       "title": "联系我们",
       "body": "需要帮助？请从菜单打开客服。我们会在应用内回复您。"
     }
+  },
+  "creator": {
+    "title": "创作者",
+    "cta": "成为创作者",
+    "ctaSub": "销售你自己的漫画和电子书",
+    "ctaOpen": "创作者专区",
+    "loginFirst": "请先登录或注册,然后申请成为创作者。",
+    "applyTitle": "成为创作者",
+    "applySub": "在 MangaBooka 销售你自己的漫画和电子书。买家向 MangaBooka 付款;每笔销售你获得 70%,MangaBooka 留存 30%。每月 5 日结算付款。所有作品需审核通过后才会上架。",
+    "profileTitle": "创作者资料",
+    "penName": "创作者名称",
+    "penNameHint": "将公开显示在你的作品上",
+    "country": "你所在的国家/地区",
+    "contentLang": "创作使用的语言",
+    "contentLangHint": "你的作品以该语言撰写,读者可获得自动翻译。",
+    "bio": "自我介绍",
+    "payoutTitle": "我们如何向你付款?",
+    "pickCountryFirst": "请先选择国家/地区。",
+    "mobileLabel": "{method} 号码",
+    "mobileInvalid": "请输入有效的手机号码(01XXXXXXXXX)",
+    "walletLabel": "USDT 钱包地址",
+    "walletHint": "请使用你自己在 {network} 网络上的钱包。网络或地址错误会导致资金丢失。",
+    "walletInvalid": "请输入有效的钱包地址(以 0x 开头,共 42 个字符)",
+    "payoutWarn": "请仔细核对收款信息。汇到错误号码或地址的款项无法追回。",
+    "payoutRule": "每月 5 日付款。最低付款金额:{amount}。",
+    "agree": "我同意:买家向 MangaBooka 付款,我获得每笔销售的 70%,每月 5 日付款,不支持退款,且每件作品上架前都需审核。",
+    "agreeNeeded": "请同意条款后继续。",
+    "submit": "提交申请",
+    "saveChanges": "保存更改",
+    "sent": "申请已提交",
+    "saved": "已保存",
+    "status": {
+      "pending": "审核中",
+      "approved": "已通过",
+      "rejected": "未通过",
+      "suspended": "已停用"
+    },
+    "statusHelp": {
+      "pending": "我们正在审核你的申请,有结果会通知你。",
+      "approved": "你的申请已通过。你可以在下方更新资料和收款信息。",
+      "rejected": "你的申请未通过。请修改信息后重新申请。",
+      "suspended": "你的创作者账号已被停用,请联系客服。"
+    },
+    "reason": "原因",
+    "reapply": "重新申请"
   }
-    }
+  }
