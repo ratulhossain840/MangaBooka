@@ -511,6 +511,68 @@
       "suspended": "クリエイターアカウントは停止中です。サポートにご連絡ください。"
     },
     "reason": "理由",
-    "reapply": "もう一度申し込む"
+    "reapply": "もう一度申し込む",
+    "prod": {
+      "myProducts": "私の作品",
+      "newProduct": "新しい作品",
+      "none": "まだ作品がありません",
+      "noneSub": "最初のマンガや電子書籍を作成して審査に提出しましょう。",
+      "noCover": "カバーなし",
+      "chaptersN": "{n}章",
+      "soldN": "{n}件販売",
+      "status": {
+        "draft": "下書き",
+        "review": "審査中",
+        "approved": "公開中",
+        "rejected": "不承認"
+      },
+      "newTitle": "新しい作品",
+      "editTitle": "作品を編集",
+      "statusHelp": {
+        "draft": "下書きです。詳細を入力し、章を追加してから審査に提出してください。",
+        "review": "提出済みです。審査中で、承認されると公開されます。",
+        "approved": "この作品はストアで公開中です。",
+        "rejected": "この作品は承認されませんでした。修正して再提出してください。"
+      },
+      "liveWarn": "この作品は公開中です。変更すると再審査となり、再承認されるまでストアに表示されません。",
+      "type": "何を販売しますか?",
+      "typeLocked": "作成後は種類と言語を変更できません。",
+      "srcLang": "この作品の言語",
+      "srcLangHint": "すべてこの言語で書いてください。読者には自動で各自の言語の翻訳が提供されます。",
+      "cover": "カバー画像",
+      "uploading": "アップロード中…",
+      "changeCover": "カバーを変更",
+      "uploadCover": "カバーをアップロード",
+      "coverHint": "縦長の画像(例:600×900)。",
+      "details": "詳細",
+      "title": "タイトル",
+      "headline": "キャッチコピー",
+      "headlineHint": "タイトルの下に表示される1行です。",
+      "description": "説明",
+      "bullets": "ポイント",
+      "bulletsHint": "1行に1項目。",
+      "price": "価格",
+      "priceHint": "価格は自分で決められます。販売しない市場の価格は空欄にしてください。",
+      "priceBDT": "タカでの価格(৳)",
+      "priceBDTHint": "バングラデシュの購入者に表示されます。",
+      "priceUSD": "米ドルでの価格($)",
+      "priceUSDHint": "その他の国の購入者に表示されます。最低$3。",
+      "youEarn": "1件の販売であなたの受取額は{amount}(70%)",
+      "chaptersTitle": "章",
+      "noChapters": "まだ章がありません。章のアップロードは次のアップデートで追加されます。",
+      "pagesN": "{n}ページ",
+      "checklist": "提出前の確認",
+      "check": {
+        "title": "タイトルを入力",
+        "cover": "カバーを追加",
+        "price": "有効な価格が1つ以上",
+        "chapters": "章が1つ以上"
+      },
+      "save": "保存",
+      "saved": "保存しました",
+      "submit": "審査に提出",
+      "submitted": "審査に提出しました",
+      "afterCreate": "保存後に章を追加して審査に提出できます。"
+    }
   }
   }
