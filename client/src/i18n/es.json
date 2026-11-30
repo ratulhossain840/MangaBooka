@@ -361,7 +361,38 @@
       "not_found": "No encontrado",
       "not_available_in_market": "No disponible en tu región",
       "server_error": "Problema en el servidor. Inténtalo de nuevo en un rato.",
-      "invalid_value": "Valor no válido"
+      "invalid_value": "Valor no válido",
+      "payout_required": "Introduce tus datos de pago",
+      "payout_method_invalid": "Elige un método de pago válido",
+      "payout_bd_only": "bKash y Nagad son solo para Bangladés. Elige USDT.",
+      "mobile_invalid": "Introduce un número móvil válido (01XXXXXXXXX)",
+      "wallet_invalid": "Introduce una dirección USDT válida (empieza por 0x, 42 caracteres)",
+      "pen_name_short": "El nombre de creador debe tener al menos 2 caracteres",
+      "country_required": "Elige tu país",
+      "lang_required": "Elige el idioma en el que escribes",
+      "agree_required": "Acepta los términos",
+      "already_applied": "Ya has enviado una solicitud",
+      "creator_not_found": "Primero solicita ser creador",
+      "creator_suspended": "Tu cuenta de creador está suspendida",
+      "creator_not_approved": "Tu cuenta de creador aún no está aprobada",
+      "product_not_found": "Producto no encontrado",
+      "pages_invalid": "Las imágenes de página no son válidas (máximo 500 por capítulo)",
+      "texts_invalid": "El texto del capítulo no es válido",
+      "chapter_too_big": "Este capítulo es demasiado grande. Divídelo en dos.",
+      "chapter_not_found": "Capítulo no encontrado",
+      "price_bdt_invalid": "Introduce el precio en taka como número entero (1 a 100000)",
+      "price_usd_invalid": "Introduce el precio en dólares con hasta 2 decimales (mínimo $3)",
+      "title_required": "Escribe un título",
+      "cover_required": "Añade una imagen de portada",
+      "price_required": "Define al menos un precio (taka o dólar)",
+      "no_chapters": "Añade al menos un capítulo",
+      "already_in_review": "Este producto ya está en revisión",
+      "already_live": "Este producto ya está publicado",
+      "type_invalid": "Elige manga o ebook",
+      "cover_invalid": "El enlace de la portada no es válido",
+      "upload_off": "La subida de imágenes está desactivada por ahora",
+      "upload_failed": "No se pudo subir la imagen. Inténtalo de nuevo.",
+      "image_invalid": "La imagen no es válida o es demasiado grande"
     }
   },
   "pages": {
@@ -482,4 +513,4 @@
     "reason": "Motivo",
     "reapply": "Solicitar de nuevo"
   }
-}
+  }
