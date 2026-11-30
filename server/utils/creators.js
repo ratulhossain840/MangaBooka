@@ -1,5 +1,6 @@
 // FILE: creators.js
 // PATH: server/utils/creators.js (রিপোতে server/utils ফোল্ডারের ভেতরে — নতুন ফাইল)
+// দ্রষ্টব্য: ত্রুটির বার্তা এখন কোড (যেমন mobile_invalid) — ক্লায়েন্ট নিজের ভাষায় অনুবাদ করে দেখায় (errors.codes.*)।
 // কাজ: ক্রিয়েটরের তথ্য যাচাই ও পরিষ্কার করা (সব দেশের জন্য): নাম, দেশ, ভাষা, পেআউট (bKash/Nagad/USDT)। creator.js ও admin.js দুটোই এটা ব্যবহার করে।
 // নিয়ম: bKash/Nagad শুধু বাংলাদেশের ক্রিয়েটরের জন্য; বাকি সব দেশ (এবং চাইলে বাংলাদেশও) USDT (BEP20 বা ERC20)।
 // ন্যূনতম পেআউট: বাংলাদেশ ৳১৩০০, অন্য সব দেশ $১০ (টাকা পাঠানোর ধাপে M5-এ ব্যবহার হবে)।
@@ -27,17 +28,17 @@ export const cleanWallet = (v) => {
 
 // payout: { method, account } -> পরিষ্কার মান বা ত্রুটি
 export function cleanPayout(p, country) {
-  if (!p || typeof p !== 'object') throw httpError(400, 'পেআউটের তথ্য দিন');
+  if (!p || typeof p !== 'object') throw httpError(400, 'payout_required');
   const method = String(p.method || '');
-  if (!PAYOUT_METHODS.includes(method)) throw httpError(400, 'পেআউট পদ্ধতি ঠিক নয়');
-  if ((method === 'bkash' || method === 'nagad') && country !== 'BD') throw httpError(400, 'bKash/Nagad শুধু বাংলাদেশের জন্য। অন্য দেশে USDT বেছে নিন');
+  if (!PAYOUT_METHODS.includes(method)) throw httpError(400, 'payout_method_invalid');
+  if ((method === 'bkash' || method === 'nagad') && country !== 'BD') throw httpError(400, 'payout_bd_only');
   let account;
   if (method === 'bkash' || method === 'nagad') {
     account = cleanMobile(p.account);
-    if (!account) throw httpError(400, 'মোবাইল নম্বর ঠিক নয় (যেমন 01XXXXXXXXX)');
+    if (!account) throw httpError(400, 'mobile_invalid');
   } else {
     account = cleanWallet(p.account);
-    if (!account) throw httpError(400, 'USDT ঠিকানা ঠিক নয় (0x দিয়ে শুরু, মোট ৪২ অক্ষর)');
+    if (!account) throw httpError(400, 'wallet_invalid');
   }
   return { method, account };
 }
@@ -48,17 +49,17 @@ export function cleanProfile(b, { partial = false } = {}) {
   const has = (k) => b[k] !== undefined;
   if (!partial || has('penName')) {
     const n = S(b.penName, 40);
-    if (n.length < 2) throw httpError(400, 'ক্রিয়েটরের নাম কমপক্ষে ২ অক্ষর দিন');
+    if (n.length < 2) throw httpError(400, 'pen_name_short');
     o.penName = n;
   }
   if (!partial || has('country')) {
     const c = String(b.country || '').toUpperCase();
-    if (!/^[A-Z]{2}$/.test(c)) throw httpError(400, 'দেশ বেছে নিন');
+    if (!/^[A-Z]{2}$/.test(c)) throw httpError(400, 'country_required');
     o.country = c;
   }
   if (!partial || has('contentLang')) {
     const l = String(b.contentLang || '').toLowerCase();
-    if (!LANGS.includes(l)) throw httpError(400, 'কনটেন্টের ভাষা বেছে নিন');
+    if (!LANGS.includes(l)) throw httpError(400, 'lang_required');
     o.contentLang = l;
   }
   if (!partial || has('bio')) o.bio = S(b.bio, 300);
