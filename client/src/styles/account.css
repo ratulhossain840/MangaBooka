@@ -231,4 +231,178 @@
 .ord-foot b {
   color: var(--text);
   font-size: 16px;
+}
+
+/* ---------- তথ্যের পেজ (StaticPages) ও 404 ---------- */
+.info {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.info-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  counter-reset: s;
+}
+.info-steps li {
+  counter-increment: s;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.info-steps li::before {
+  content: counter(s);
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--grad);
+}
+.info-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.info-list li {
+  position: relative;
+  padding: 14px 16px 14px 38px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+.info-list li::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 21px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: 0 0 10px rgba(180, 76, 255, 0.7);
+}
+.faq-item {
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: '+';
+  flex: none;
+  font-size: 22px;
+  color: var(--pink);
+  transition: transform var(--t) var(--ease);
+}
+.faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq-item p {
+  margin: 0;
+  padding: 0 16px 16px;
+}
+.nf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 56px 16px;
+}
+.nf-code {
+  font-size: clamp(72px, 24vw, 128px);
+  font-weight: 900;
+  line-height: 1;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(124, 77, 255, 0.5));
+}
+
+/* ---------- সাপোর্ট ---------- */
+.sup {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.msg.user {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: linear-gradient(135deg, rgba(109, 74, 255, 0.5), rgba(180, 76, 255, 0.35));
+  border-color: var(--border-hi);
+}
+.msg.team {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+}
+.tk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 16px;
+  text-align: left;
+  color: var(--text);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c, var(--accent));
+}
+.tk-row .t {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tk-row b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   }
