@@ -30,7 +30,8 @@ const ms = (t) => (t && typeof t.toMillis === 'function' ? t.toMillis() : null);
 const S = (v, n) => String(v ?? '').trim().slice(0, n);
 const A = (v, max, n) => (Array.isArray(v) ? v.slice(0, max).map((x) => S(x, n)).filter(Boolean) : []);
 const isUrl = (u) => typeof u === 'string' && /^https?:\/\//i.test(u) && u.length <= 500;
-const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+// দিনের হিসাব বাংলাদেশ সময়ে (UTC+6): রাত ১২টায় দিন বদলায়, নইলে সকালের বিক্রি আগের দিনে যেত
+const dayKey = (d = new Date()) => new Date(d.getTime() + 6 * 3600 * 1000).toISOString().slice(0, 10);
 
 // cache.js এর সব invalidate* ফাংশন ডাকে (ক্যাটালগ ও সেটিংস ক্যাশ নতুন হয়)
 function invalidateAll() {
@@ -107,7 +108,14 @@ router.get('/orders', asyncHandler(async (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 200);
   let q = db.collection('orders');
   if (['pending', 'confirmed', 'rejected'].includes(status)) q = q.where('status', '==', status);
-  const snap = await q.limit(limit).get();
+  let snap;
+  try {
+    // নতুন অর্ডার আগে (সবচেয়ে নতুন ১০০/২০০টি); ইনডেক্স না থাকলে নিচের পুরোনো উপায়ে চলে
+    snap = await q.orderBy('createdAt', 'desc').limit(limit).get();
+  } catch (e) {
+    console.warn('[admin] orders orderBy ব্যর্থ (ইনডেক্স তৈরি হয়নি?):', e && e.message);
+    snap = await q.limit(limit).get();
+  }
   const items = snap.docs.map((d) => orderRow(d.id, d.data())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   res.json({ items });
 }));
@@ -124,11 +132,16 @@ router.post('/orders/:id/confirm', asyncHandler(async (req, res) => {
   if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
   const ref = db.doc('orders/' + req.params.id);
   let order = null;
+  // সব কিছু একই লেনদেনে (transaction): কনফার্ম + লাইব্রেরি + বিক্রির সংখ্যা + আয়ের হিসাব।
+  // মাঝপথে সার্ভার বন্ধ হলেও হয় সবটা হবে, নয়তো কিছুই না — হিসাবে গোলমাল থাকবে না।
   await db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
     if (!s.exists) throw httpError(404, 'অর্ডার নেই');
-    if (s.data().status !== 'pending') throw httpError(409, 'এই অর্ডার আগেই প্রক্রিয়া হয়েছে');
-    order = s.data();
+    const o = s.data();
+    if (o.status !== 'pending') throw httpError(409, 'এই অর্ডার আগেই প্রক্রিয়া হয়েছে');
+    order = o;
+    const inc = FieldValue.increment(1);
+    const money = FieldValue.increment(o.total);
     tx.update(ref, {
       status: 'confirmed',
       confirmedAt: FieldValue.serverTimestamp(),
@@ -136,21 +149,18 @@ router.post('/orders/:id/confirm', asyncHandler(async (req, res) => {
       adminNote: S(req.body?.note, 300) || null,
       rejectReason: null,
     });
+    for (const it of o.items || []) {
+      tx.set(db.doc('products/' + it.productId), { stats: { sold: inc } }, { merge: true });
+      if (o.userId) {
+        tx.set(db.doc(`users/${o.userId}/library/${it.productId}`), { productId: it.productId, orderId: ref.id, grantedAt: FieldValue.serverTimestamp() }, { merge: true });
+      }
+    }
+    tx.set(db.doc('stats/daily_' + dayKey()), { orders: inc, revenue: { [o.currency]: money } }, { merge: true });
+    if (o.utmKey) {
+      tx.set(db.doc('campaigns/' + o.utmKey), { orders: inc, revenue: { [o.currency]: money } }, { merge: true });
+    }
   });
 
-  const inc = FieldValue.increment(1);
-  const batch = db.batch();
-  for (const it of order.items || []) {
-    batch.set(db.doc('products/' + it.productId), { stats: { sold: inc } }, { merge: true });
-    if (order.userId) {
-      batch.set(db.doc(`users/${order.userId}/library/${it.productId}`), { productId: it.productId, orderId: ref.id, grantedAt: FieldValue.serverTimestamp() }, { merge: true });
-    }
-  }
-  batch.set(db.doc('stats/daily_' + dayKey()), { orders: inc, revenue: { [order.currency]: FieldValue.increment(order.total) } }, { merge: true });
-  if (order.utmKey) {
-    batch.set(db.doc('campaigns/' + order.utmKey), { orders: inc, revenue: { [order.currency]: FieldValue.increment(order.total) } }, { merge: true });
-  }
-  await batch.commit();
   invalidateAll();
   if (order.userId) pushToUser(order.userId, { title: 'MangaBooka', body: `অর্ডার ${order.orderCode} কনফার্ম হয়েছে ✔ Order confirmed`, url: '/library', tag: 'order-' + ref.id });
   res.json({ ok: true });
