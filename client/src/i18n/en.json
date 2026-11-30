@@ -437,5 +437,50 @@
       "title": "Contact",
       "body": "Need help? Open Support from the menu. We reply inside the app."
     }
+  },
+  "creator": {
+    "title": "Creator",
+    "cta": "Become a creator",
+    "ctaSub": "Sell your own manga and ebooks",
+    "ctaOpen": "Creator area",
+    "loginFirst": "Log in or sign up first, then apply to become a creator.",
+    "applyTitle": "Become a creator",
+    "applySub": "Sell your own manga and ebooks on MangaBooka. Buyers pay MangaBooka; you receive 70% of every sale and MangaBooka keeps 30%. Payouts are sent on the 5th of every month. Every product is reviewed before it goes live.",
+    "profileTitle": "Your creator profile",
+    "penName": "Creator name",
+    "penNameHint": "Shown publicly on your products",
+    "country": "Your country",
+    "contentLang": "Language you write in",
+    "contentLangHint": "Your products are written in this language. Readers get automatic translations.",
+    "bio": "About you",
+    "payoutTitle": "How should we pay you?",
+    "pickCountryFirst": "Choose your country first.",
+    "mobileLabel": "{method} number",
+    "mobileInvalid": "Enter a valid mobile number (01XXXXXXXXX)",
+    "walletLabel": "USDT wallet address",
+    "walletHint": "Use your own wallet on the {network} network. A wrong network or address means lost money.",
+    "walletInvalid": "Enter a valid wallet address (starts with 0x, 42 characters)",
+    "payoutWarn": "Double-check your payout details. Money sent to a wrong number or address cannot be recovered.",
+    "payoutRule": "Paid on the 5th of every month. Minimum payout: {amount}.",
+    "agree": "I agree: buyers pay MangaBooka, I receive 70% of each sale, payouts are sent on the 5th of each month, there are no refunds, and every product needs approval before it goes live.",
+    "agreeNeeded": "Please accept the terms to continue.",
+    "submit": "Send application",
+    "saveChanges": "Save changes",
+    "sent": "Application sent",
+    "saved": "Saved",
+    "status": {
+      "pending": "Under review",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "suspended": "Suspended"
+    },
+    "statusHelp": {
+      "pending": "We are reviewing your application. You will be notified when it is decided.",
+      "approved": "Your application is approved. You can update your profile and payout details below.",
+      "rejected": "Your application was not approved. You can fix the details and apply again.",
+      "suspended": "Your creator account is suspended. Please contact support."
+    },
+    "reason": "Reason",
+    "reapply": "Apply again"
   }
   }
