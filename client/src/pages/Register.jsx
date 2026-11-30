@@ -7,6 +7,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { safeNext } from './Login.jsx';
+import '../styles/account.css';
 
 export default function Register() {
   const { t } = useI18n();
@@ -42,33 +43,38 @@ export default function Register() {
   }
 
   return (
-    <form className="stack" onSubmit={submit} style={{ gap: 16 }}>
-      <h1>{t('auth.register')}</h1>
-      <p className="muted small">{t('auth.optionalNote')}</p>
-      {!firebaseReady && <div className="alert warn">{t('auth.errors.notConfigured')}</div>}
-
-      <div className="field">
-        <label htmlFor="email">{t('auth.email')}</label>
-        <input id="email" className="input" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+    <div className="auth">
+      <div className="auth-brand">
+        <div className="auth-logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg></div>
+        <h1 className="grad-text">{t('auth.register')}</h1>
+        <p className="muted small">{t('auth.optionalNote')}</p>
       </div>
-      <div className="field">
-        <label htmlFor="pw">{t('auth.password')}</label>
-        <input id="pw" className="input" type="password" autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
-      </div>
-      <div className="field">
-        <label htmlFor="pw2">{t('auth.confirmPassword')}</label>
-        <input id="pw2" className="input" type="password" autoComplete="new-password" minLength={6} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-      </div>
+      <form className="auth-card" onSubmit={submit}>
+        {!firebaseReady && <div className="alert warn">{t('auth.errors.notConfigured')}</div>}
 
-      {err && <div className="error-text">{err}</div>}
+        <div className="field">
+          <label htmlFor="email">{t('auth.email')}</label>
+          <input id="email" className="input" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </div>
+        <div className="field">
+          <label htmlFor="pw">{t('auth.password')}</label>
+          <input id="pw" className="input" type="password" autoComplete="new-password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </div>
+        <div className="field">
+          <label htmlFor="pw2">{t('auth.confirmPassword')}</label>
+          <input id="pw2" className="input" type="password" autoComplete="new-password" minLength={6} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+        </div>
 
-      <button type="submit" className="btn btn-primary btn-block" disabled={busy || !firebaseReady}>
-        {busy ? t('common.loading') : t('auth.register')}
-      </button>
-      <p className="center muted">
+        {err && <div className="alert danger small">{err}</div>}
+
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy || !firebaseReady}>
+          {busy ? t('common.loading') : t('auth.register')}
+        </button>
+      </form>
+      <p className="auth-alt">
         {t('auth.haveAccount')}{' '}
         <Link to={'/login' + (next !== '/' ? '?next=' + encodeURIComponent(next) : '')}>{t('auth.login')}</Link>
       </p>
-    </form>
+    </div>
   );
-      }
+}
