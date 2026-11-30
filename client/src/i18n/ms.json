@@ -361,7 +361,38 @@
       "not_found": "Tidak ditemui",
       "not_available_in_market": "Tidak tersedia di kawasan anda",
       "server_error": "Masalah pelayan. Sila cuba lagi sebentar nanti.",
-      "invalid_value": "Nilai tidak sah"
+      "invalid_value": "Nilai tidak sah",
+      "payout_required": "Masukkan butiran bayaran",
+      "payout_method_invalid": "Pilih kaedah bayaran yang sah",
+      "payout_bd_only": "bKash dan Nagad hanya untuk Bangladesh. Pilih USDT.",
+      "mobile_invalid": "Masukkan nombor mudah alih yang sah (01XXXXXXXXX)",
+      "wallet_invalid": "Masukkan alamat USDT yang sah (bermula dengan 0x, 42 aksara)",
+      "pen_name_short": "Nama pencipta mesti sekurang-kurangnya 2 aksara",
+      "country_required": "Pilih negara anda",
+      "lang_required": "Pilih bahasa penulisan anda",
+      "agree_required": "Sila terima terma",
+      "already_applied": "Anda sudah memohon",
+      "creator_not_found": "Sila mohon menjadi pencipta dahulu",
+      "creator_suspended": "Akaun pencipta anda digantung",
+      "creator_not_approved": "Akaun pencipta anda belum diluluskan",
+      "product_not_found": "Produk tidak dijumpai",
+      "pages_invalid": "Imej halaman tidak sah (maksimum 500 setiap bab)",
+      "texts_invalid": "Teks bab tidak sah",
+      "chapter_too_big": "Bab ini terlalu besar. Pecahkan kepada dua bab.",
+      "chapter_not_found": "Bab tidak dijumpai",
+      "price_bdt_invalid": "Masukkan harga taka sebagai nombor bulat (1 hingga 100000)",
+      "price_usd_invalid": "Masukkan harga dolar dengan sehingga 2 perpuluhan (minimum $3)",
+      "title_required": "Masukkan tajuk",
+      "cover_required": "Tambah imej muka depan",
+      "price_required": "Tetapkan sekurang-kurangnya satu harga (taka atau dolar)",
+      "no_chapters": "Tambah sekurang-kurangnya satu bab",
+      "already_in_review": "Produk ini sudah dalam semakan",
+      "already_live": "Produk ini sudah diterbitkan",
+      "type_invalid": "Pilih manga atau e-buku",
+      "cover_invalid": "Pautan muka depan tidak sah",
+      "upload_off": "Muat naik imej dimatikan buat masa ini",
+      "upload_failed": "Muat naik imej gagal. Cuba lagi.",
+      "image_invalid": "Imej tidak sah atau terlalu besar"
     }
   },
   "pages": {
@@ -482,4 +513,4 @@
     "reason": "Sebab",
     "reapply": "Mohon semula"
   }
-  }
+}
