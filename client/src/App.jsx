@@ -59,6 +59,7 @@ const Profile = page('Profile');
 const Support = page('Support');
 const Creator = page('Creator');
 const CreatorProducts = page('CreatorProducts');
+const CreatorDashboard = page('CreatorDashboard');
 const CreatorProduct = page('CreatorProduct');
 const StaticPages = page('StaticPages');
 const NotFound = page('NotFound');
@@ -176,6 +177,7 @@ export default function App() {
                 <Route path="profile" element={<Profile />} />
                 <Route path="support" element={<Support />} />
                 <Route path="creator" element={<Creator />} />
+                <Route path="creator/dashboard" element={<CreatorDashboard />} />
                 <Route path="creator/products" element={<CreatorProducts />} />
                 <Route path="creator/products/new" element={<CreatorProduct />} />
                 <Route path="creator/products/:id" element={<CreatorProduct />} />
@@ -196,4 +198,4 @@ export default function App() {
       </AuthProvider>
     </MarketProvider>
   );
-}
+      }
