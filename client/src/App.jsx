@@ -57,6 +57,7 @@ const Register = page('Register');
 const Library = page('Library');
 const Profile = page('Profile');
 const Support = page('Support');
+const Creator = page('Creator');
 const StaticPages = page('StaticPages');
 const NotFound = page('NotFound');
 const EbookReader = page('EbookReader');
@@ -172,6 +173,7 @@ export default function App() {
                 <Route path="library" element={<Library />} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="support" element={<Support />} />
+                <Route path="creator" element={<Creator />} />
                 <Route path="how-to" element={<StaticPages page="howto" />} />
                 <Route path="about" element={<StaticPages page="about" />} />
                 <Route path="faq" element={<StaticPages page="faq" />} />
@@ -189,4 +191,4 @@ export default function App() {
       </AuthProvider>
     </MarketProvider>
   );
-                     }
+  }
