@@ -10,18 +10,17 @@ import { guest, orders } from '../api.js';
 import { useI18n } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { toast } from '../components/Toast.jsx';
+import '../styles/account.css';
 
 const STATUS_COLOR = { pending: 'var(--warn)', confirmed: 'var(--ok)', rejected: 'var(--danger)' };
 
 function OrderCard({ o, onClaim }) {
   const { t, fmtMoney, fmtDate } = useI18n();
   return (
-    <div className="panel stack">
-      <div className="row between">
-        <b style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}>{o.orderCode}</b>
-        <span className="badge" style={{ background: STATUS_COLOR[o.status] || 'var(--accent)' }}>
-          {t('order.status.' + o.status)}
-        </span>
+    <div className="ord" style={{ '--c': STATUS_COLOR[o.status] || 'var(--accent)' }}>
+      <div className="ord-head">
+        <span className="ord-code">{o.orderCode}</span>
+        <span className="ord-st">{t('order.status.' + o.status)}</span>
       </div>
       <span className="muted small">{t('order.statusHelp.' + o.status)}</span>
       {o.status === 'rejected' && o.rejectReason && (
@@ -30,25 +29,27 @@ function OrderCard({ o, onClaim }) {
         </div>
       )}
 
-      {(o.items || []).map((i) => (
-        <div key={i.productId} className="row between">
-          {i.slug ? <Link to={'/p/' + i.slug}>{i.title || i.productId}</Link> : <span>{i.title || i.productId}</span>}
-          {o.status === 'confirmed' && (
-            <Link to={'/read/' + i.productId} className="btn btn-sm btn-primary">
-              {t('order.readNow')}
-            </Link>
-          )}
-        </div>
-      ))}
+      <div>
+        {(o.items || []).map((i) => (
+          <div key={i.productId} className="ord-item">
+            {i.slug ? <Link to={'/p/' + i.slug}>{i.title || i.productId}</Link> : <span>{i.title || i.productId}</span>}
+            {o.status === 'confirmed' && (
+              <Link to={'/read/' + i.productId} className="btn btn-sm btn-primary">
+                {t('order.readNow')}
+              </Link>
+            )}
+          </div>
+        ))}
+      </div>
 
       {(o.total != null || o.createdAt) && (
-        <div className="row between small muted">
+        <div className="ord-foot">
           <span>{o.createdAt ? fmtDate(o.createdAt, true) : ''}</span>
-          {o.total != null && o.currency && <b style={{ color: 'var(--text)' }}>{fmtMoney(o.total, o.currency)}</b>}
+          {o.total != null && o.currency && <b>{fmtMoney(o.total, o.currency)}</b>}
         </div>
       )}
       {o.method && (
-        <span className="small muted">
+        <span className="small muted" style={{ overflowWrap: 'anywhere' }}>
           {t('checkout.method.' + o.method)}
           {o.trxId ? ' · ' + o.trxId : ''}
         </span>
@@ -132,7 +133,7 @@ export default function MyOrders() {
 
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <h1>{t('order.myOrders')}</h1>
+      <h1 className="grad-text">{t('order.myOrders')}</h1>
 
       {!loggedIn && ready && (
         <div className="alert small">
@@ -164,7 +165,7 @@ export default function MyOrders() {
         <OrderCard key={o.orderCode} o={o} onClaim={loggedIn ? claim : null} />
       ))}
 
-      <form className="panel stack" onSubmit={track}>
+      <form className="open-code" onSubmit={track}>
         <b>{t('order.trackTitle')}</b>
         <div className="field">
           <label htmlFor="oc">{t('library.orderCode')}</label>
@@ -182,4 +183,4 @@ export default function MyOrders() {
       </form>
     </div>
   );
-                }
+            }
