@@ -327,7 +327,8 @@
     "desc": "添加到主屏幕，像应用一样快速打开。",
     "button": "安装应用",
     "ios": "在 iPhone 上：点击分享按钮，然后选择“添加到主屏幕”。",
-    "installed": "应用已安装"
+    "installed": "应用已安装",
+    "manual": "点击 Chrome 右上角的 ⋮ 菜单,然后选择“安装应用”或“添加到主屏幕”。"
   },
   "market": {
     "country": "国家",
@@ -559,7 +560,7 @@
       "priceUSDHint": "向其他国家买家显示。最低 $3。",
       "youEarn": "每笔销售你获得 {amount}(70%)",
       "chaptersTitle": "章节",
-      "noChapters": "还没有章节。章节上传将在下次更新中推出。",
+      "noChapters": "还没有章节。点击“新建章节”。",
       "pagesN": "{n} 页",
       "checklist": "提交前检查",
       "check": {
@@ -572,7 +573,26 @@
       "saved": "已保存",
       "submit": "提交审核",
       "submitted": "已提交审核",
-      "afterCreate": "保存后即可添加章节并提交审核。"
+      "afterCreate": "保存后即可添加章节并提交审核。",
+      "ch": {
+        "saved": "章节已保存",
+        "number": "章节编号",
+        "title": "章节标题",
+        "uploadingN": "正在上传 {done}/{total}…",
+        "addPages": "选择页面图片",
+        "pagesHint": "可一次选择多张图片,按文件名顺序排列(1、2、10…),之后可用 ↑↓ 调整顺序。",
+        "failedN": "{n} 张图片上传失败,请重试",
+        "noPages": "还没有页面",
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "removePage": "移除页面",
+        "text": "章节正文",
+        "textHint": "在此粘贴全文。段落之间留一个空行,页面会自动分页。",
+        "save": "保存章节",
+        "add": "新建章节",
+        "edit": "编辑",
+        "confirmDelete": "确定删除此章节吗?"
+      }
     }
   }
   }
