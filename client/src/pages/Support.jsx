@@ -8,6 +8,8 @@ import { guest, support } from '../api.js';
 import { useI18n } from '../i18n/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { toast } from '../components/Toast.jsx';
+import '../styles/shop.css';
+import '../styles/account.css';
 
 const STATUS_COLOR = { open: 'var(--warn)', answered: 'var(--ok)', closed: 'var(--text-3)' };
 
@@ -58,7 +60,7 @@ function Thread({ id, onBack }) {
   }
 
   return (
-    <div className="stack">
+    <div className="sup">
       <button type="button" className="btn btn-sm btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={onBack}>
         ← {t('common.back')}
       </button>
@@ -71,11 +73,7 @@ function Thread({ id, onBack }) {
       {tk.orderCode && <span className="muted small">{tk.orderCode}</span>}
 
       {tk.messages.map((m, i) => (
-        <div
-          key={i}
-          className="panel stack"
-          style={{ gap: 4, alignSelf: m.from === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%', borderColor: m.from === 'user' ? 'var(--accent)' : 'var(--border)' }}
-        >
+        <div key={i} className={'msg ' + (m.from === 'user' ? 'user' : 'team')}>
           <span className="small muted">
             {m.from === 'user' ? t('support.you') : t('support.team')} · {fmtDate(m.at, true)}
           </span>
@@ -161,11 +159,11 @@ export default function Support() {
   }
 
   return (
-    <div className="stack" style={{ gap: 16 }}>
-      <h1>{t('support.title')}</h1>
+    <div className="sup">
+      <h1 className="grad-text">{t('support.title')}</h1>
       <p className="muted">{t('support.intro')}</p>
 
-      <form className="panel stack" onSubmit={submit}>
+      <form className="glow-panel stack" onSubmit={submit}>
         <b>{t('support.newTicket')}</b>
         <div className="field">
           <label htmlFor="ss">{t('support.subject')}</label>
@@ -201,9 +199,9 @@ export default function Support() {
         )}
         {!loading && list.length === 0 && <div className="empty" style={{ padding: 24 }}>{t('support.empty')}</div>}
         {list.map((tk) => (
-          <button key={tk.id} type="button" className="panel row between" style={{ textAlign: 'left' }} onClick={() => setOpenId(tk.id)}>
-            <span className="stack grow" style={{ gap: 2, minWidth: 0 }}>
-              <b style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{tk.subject}</b>
+          <button key={tk.id} type="button" className="tk-row" style={{ '--c': STATUS_COLOR[tk.status] || 'var(--accent)' }} onClick={() => setOpenId(tk.id)}>
+            <span className="t">
+              <b>{tk.subject}</b>
               <span className="muted small">{tk.updatedAt ? fmtDate(tk.updatedAt, true) : ''}</span>
             </span>
             <span className="badge" style={{ background: STATUS_COLOR[tk.status] || 'var(--accent)' }}>
@@ -214,4 +212,4 @@ export default function Support() {
       </section>
     </div>
   );
-                  }
+      }
