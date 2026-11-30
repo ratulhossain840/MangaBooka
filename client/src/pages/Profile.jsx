@@ -22,7 +22,6 @@ const INFO = [
   ['/about', 'pages.about.title'],
   ['/terms', 'pages.terms.title'],
   ['/privacy', 'pages.privacy.title'],
-  ['/refund', 'pages.refund.title'],
   ['/contact', 'pages.contact.title'],
 ];
 
@@ -75,6 +74,14 @@ export default function Profile() {
         <PushToggle />
       </section>
 
+      <Link to="/creator" className="pf-card" style={{ color: 'inherit' }}>
+        <div className="pf-info">
+          <b>{t('creator.cta')}</b>
+          <span className="muted small">{t('creator.ctaSub')}</span>
+        </div>
+        {CH}
+      </Link>
+
       <div className="link-list">
         <Link to="/orders" className="link-row">
           <span className="grow">{t('nav.orders')}</span>
@@ -101,4 +108,4 @@ export default function Profile() {
       <LanguagePicker open={pick} onClose={() => setPick(false)} />
     </div>
   );
-            }
+          }
