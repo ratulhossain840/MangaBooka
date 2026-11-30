@@ -171,3 +171,64 @@
     position: static;
   }
 }
+
+/* ---------- অধ্যায় ---------- */
+.ch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.pg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 560px) {
+  .pg-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.pg {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.pg img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+.pg-n {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(7, 6, 15, 0.85);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.pg-act {
+  display: flex;
+}
+.pg-act button {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  background: rgba(7, 6, 15, 0.9);
+  color: var(--text);
+  font-size: 15px;
+}
+.pg-act button:disabled {
+  opacity: 0.3;
+}
+.pg-act button:active {
+  background: rgba(124, 77, 255, 0.5);
+  }
