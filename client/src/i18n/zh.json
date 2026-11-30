@@ -511,6 +511,68 @@
       "suspended": "你的创作者账号已被停用,请联系客服。"
     },
     "reason": "原因",
-    "reapply": "重新申请"
+    "reapply": "重新申请",
+    "prod": {
+      "myProducts": "我的作品",
+      "newProduct": "新建作品",
+      "none": "还没有作品",
+      "noneSub": "创建你的第一部漫画或电子书并提交审核。",
+      "noCover": "无封面",
+      "chaptersN": "{n} 章",
+      "soldN": "已售 {n}",
+      "status": {
+        "draft": "草稿",
+        "review": "审核中",
+        "approved": "已上架",
+        "rejected": "未通过"
+      },
+      "newTitle": "新建作品",
+      "editTitle": "编辑作品",
+      "statusHelp": {
+        "draft": "这是草稿。请填写信息、添加章节,然后提交审核。",
+        "review": "已提交,正在审核。通过后即上架。",
+        "approved": "该作品已在商店上架。",
+        "rejected": "该作品未通过审核。请修改后重新提交。"
+      },
+      "liveWarn": "该作品已上架。如有任何修改,将重新进入审核,并在再次通过前从商店隐藏。",
+      "type": "你要销售什么?",
+      "typeLocked": "创建后无法更改类型和语言。",
+      "srcLang": "该作品的语言",
+      "srcLangHint": "请全部使用该语言撰写。读者会自动获得自己语言的翻译。",
+      "cover": "封面图片",
+      "uploading": "上传中…",
+      "changeCover": "更换封面",
+      "uploadCover": "上传封面",
+      "coverHint": "竖版图片(例如 600×900)。",
+      "details": "详情",
+      "title": "标题",
+      "headline": "一句话简介",
+      "headlineHint": "显示在标题下方的一行文字。",
+      "description": "简介",
+      "bullets": "亮点",
+      "bulletsHint": "每行一条。",
+      "price": "价格",
+      "priceHint": "价格由你自己设定。不想在某个市场销售,请将该价格留空。",
+      "priceBDT": "塔卡价格(৳)",
+      "priceBDTHint": "向孟加拉国买家显示。",
+      "priceUSD": "美元价格($)",
+      "priceUSDHint": "向其他国家买家显示。最低 $3。",
+      "youEarn": "每笔销售你获得 {amount}(70%)",
+      "chaptersTitle": "章节",
+      "noChapters": "还没有章节。章节上传将在下次更新中推出。",
+      "pagesN": "{n} 页",
+      "checklist": "提交前检查",
+      "check": {
+        "title": "已填写标题",
+        "cover": "已添加封面",
+        "price": "至少一个有效价格",
+        "chapters": "至少一个章节"
+      },
+      "save": "保存",
+      "saved": "已保存",
+      "submit": "提交审核",
+      "submitted": "已提交审核",
+      "afterCreate": "保存后即可添加章节并提交审核。"
+    }
   }
   }
