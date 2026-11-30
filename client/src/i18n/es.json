@@ -511,6 +511,68 @@
       "suspended": "Tu cuenta de creador está suspendida. Contacta con soporte."
     },
     "reason": "Motivo",
-    "reapply": "Solicitar de nuevo"
+    "reapply": "Solicitar de nuevo",
+    "prod": {
+      "myProducts": "Mis productos",
+      "newProduct": "Nuevo producto",
+      "none": "Aún no hay productos",
+      "noneSub": "Crea tu primer manga o ebook y envíalo a revisión.",
+      "noCover": "Sin portada",
+      "chaptersN": "{n} capítulos",
+      "soldN": "{n} vendidos",
+      "status": {
+        "draft": "Borrador",
+        "review": "En revisión",
+        "approved": "Publicado",
+        "rejected": "No aprobado"
+      },
+      "newTitle": "Nuevo producto",
+      "editTitle": "Editar producto",
+      "statusHelp": {
+        "draft": "Es un borrador. Completa los datos, añade capítulos y envíalo a revisión.",
+        "review": "Enviado. Lo estamos revisando. Se publicará cuando se apruebe.",
+        "approved": "Este producto está publicado en la tienda.",
+        "rejected": "Este producto no fue aprobado. Corrígelo y envíalo de nuevo."
+      },
+      "liveWarn": "Este producto está publicado. Si cambias algo, vuelve a revisión y se oculta de la tienda hasta que se apruebe de nuevo.",
+      "type": "¿Qué vas a vender?",
+      "typeLocked": "El tipo y el idioma no se pueden cambiar tras crear el producto.",
+      "srcLang": "Idioma de este producto",
+      "srcLangHint": "Escribe todo en este idioma. Los lectores reciben traducciones automáticas en su idioma.",
+      "cover": "Imagen de portada",
+      "uploading": "Subiendo…",
+      "changeCover": "Cambiar portada",
+      "uploadCover": "Subir portada",
+      "coverHint": "Imagen vertical (por ejemplo 600×900).",
+      "details": "Detalles",
+      "title": "Título",
+      "headline": "Lema corto",
+      "headlineHint": "Una línea que se muestra bajo el título.",
+      "description": "Descripción",
+      "bullets": "Puntos destacados",
+      "bulletsHint": "Un punto por línea.",
+      "price": "Precio",
+      "priceHint": "Tú fijas tus precios. Deja un precio vacío si no quieres vender en ese mercado.",
+      "priceBDT": "Precio en taka (৳)",
+      "priceBDTHint": "Se muestra a compradores de Bangladés.",
+      "priceUSD": "Precio en dólares ($)",
+      "priceUSDHint": "Se muestra a compradores de otros países. Mínimo $3.",
+      "youEarn": "Ganas {amount} por venta (70 %)",
+      "chaptersTitle": "Capítulos",
+      "noChapters": "Aún no hay capítulos. La subida de capítulos llegará en la próxima actualización.",
+      "pagesN": "{n} páginas",
+      "checklist": "Antes de enviar",
+      "check": {
+        "title": "Título añadido",
+        "cover": "Portada añadida",
+        "price": "Al menos un precio válido",
+        "chapters": "Al menos un capítulo"
+      },
+      "save": "Guardar",
+      "saved": "Guardado",
+      "submit": "Enviar a revisión",
+      "submitted": "Enviado a revisión",
+      "afterCreate": "Tras guardar podrás añadir capítulos y enviarlo a revisión."
+    }
   }
   }
