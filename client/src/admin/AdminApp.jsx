@@ -44,12 +44,14 @@ const LinksAds = page('LinksAds');
 const Settings = page('Settings');
 const TranslateStatus = page('TranslateStatus');
 const Creators = page('Creators');
+const Reviews = page('Reviews');
 
 const NAV = [
   ['/', 'ড্যাশবোর্ড', true],
   ['/orders', 'অর্ডার'],
   ['/products', 'প্রোডাক্ট'],
   ['/support', 'সাপোর্ট'],
+  ['/reviews', 'প্রোডাক্ট অনুমোদন'],
   ['/creators', 'ক্রিয়েটর'],
   ['/offers', 'অফার'],
   ['/links', 'লিংক ও বিজ্ঞাপন'],
@@ -170,6 +172,7 @@ function Gate() {
         <Route path="products" element={<Products />} />
         <Route path="products/new" element={<ProductForm />} />
         <Route path="products/:id" element={<ProductForm />} />
+        <Route path="reviews" element={<Reviews />} />
         <Route path="creators" element={<Creators />} />
         <Route path="offers" element={<Offers />} />
         <Route path="links" element={<LinksAds />} />
@@ -189,4 +192,4 @@ export default function AdminApp() {
       </BrowserRouter>
     </AuthProvider>
   );
-                             }
+  }
