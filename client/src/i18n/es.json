@@ -327,7 +327,8 @@
     "desc": "Agrégala a tu pantalla de inicio para una experiencia más rápida, como una app.",
     "button": "Instalar app",
     "ios": "En iPhone: toca el botón Compartir y elige Añadir a pantalla de inicio.",
-    "installed": "App instalada"
+    "installed": "App instalada",
+    "manual": "Toca el menú ⋮ arriba a la derecha en Chrome y elige «Instalar app» o «Añadir a pantalla de inicio»."
   },
   "market": {
     "country": "País",
@@ -559,7 +560,7 @@
       "priceUSDHint": "Se muestra a compradores de otros países. Mínimo $3.",
       "youEarn": "Ganas {amount} por venta (70 %)",
       "chaptersTitle": "Capítulos",
-      "noChapters": "Aún no hay capítulos. La subida de capítulos llegará en la próxima actualización.",
+      "noChapters": "Aún no hay capítulos. Pulsa «Nuevo capítulo».",
       "pagesN": "{n} páginas",
       "checklist": "Antes de enviar",
       "check": {
@@ -572,7 +573,26 @@
       "saved": "Guardado",
       "submit": "Enviar a revisión",
       "submitted": "Enviado a revisión",
-      "afterCreate": "Tras guardar podrás añadir capítulos y enviarlo a revisión."
+      "afterCreate": "Tras guardar podrás añadir capítulos y enviarlo a revisión.",
+      "ch": {
+        "saved": "Capítulo guardado",
+        "number": "N.º de capítulo",
+        "title": "Título del capítulo",
+        "uploadingN": "Subiendo {done}/{total}…",
+        "addPages": "Elegir imágenes de páginas",
+        "pagesHint": "Elige muchas imágenes a la vez. Se ordenan por nombre de archivo (1, 2, 10…). Reordena después con ↑↓.",
+        "failedN": "No se pudieron subir {n} imagen(es), inténtalo de nuevo",
+        "noPages": "Aún no hay páginas",
+        "moveUp": "Subir",
+        "moveDown": "Bajar",
+        "removePage": "Quitar página",
+        "text": "Texto del capítulo",
+        "textHint": "Pega aquí el texto completo. Deja una línea en blanco entre párrafos; las páginas se dividen solas.",
+        "save": "Guardar capítulo",
+        "add": "Nuevo capítulo",
+        "edit": "Editar",
+        "confirmDelete": "¿Eliminar este capítulo?"
+      }
     }
   }
   }
