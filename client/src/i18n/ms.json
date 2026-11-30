@@ -511,6 +511,68 @@
       "suspended": "Akaun pencipta anda digantung. Sila hubungi sokongan."
     },
     "reason": "Sebab",
-    "reapply": "Mohon semula"
+    "reapply": "Mohon semula",
+    "prod": {
+      "myProducts": "Produk saya",
+      "newProduct": "Produk baharu",
+      "none": "Belum ada produk",
+      "noneSub": "Cipta manga atau e-buku pertama anda dan hantar untuk semakan.",
+      "noCover": "Tiada muka depan",
+      "chaptersN": "{n} bab",
+      "soldN": "{n} terjual",
+      "status": {
+        "draft": "Draf",
+        "review": "Dalam semakan",
+        "approved": "Diterbitkan",
+        "rejected": "Tidak diluluskan"
+      },
+      "newTitle": "Produk baharu",
+      "editTitle": "Sunting produk",
+      "statusHelp": {
+        "draft": "Ini draf. Isi butiran, tambah bab, kemudian hantar untuk semakan.",
+        "review": "Dihantar. Kami sedang menyemaknya. Ia diterbitkan setelah diluluskan.",
+        "approved": "Produk ini diterbitkan di kedai.",
+        "rejected": "Produk ini tidak diluluskan. Betulkan dan hantar semula."
+      },
+      "liveWarn": "Produk ini sudah diterbitkan. Jika anda mengubah apa-apa, ia kembali ke semakan dan disembunyikan dari kedai sehingga diluluskan semula.",
+      "type": "Apa yang anda jual?",
+      "typeLocked": "Jenis dan bahasa tidak boleh diubah selepas dicipta.",
+      "srcLang": "Bahasa produk ini",
+      "srcLangHint": "Tulis semuanya dalam bahasa ini. Pembaca mendapat terjemahan automatik dalam bahasa mereka.",
+      "cover": "Imej muka depan",
+      "uploading": "Memuat naik…",
+      "changeCover": "Tukar muka depan",
+      "uploadCover": "Muat naik muka depan",
+      "coverHint": "Imej potret (contohnya 600×900).",
+      "details": "Butiran",
+      "title": "Tajuk",
+      "headline": "Slogan pendek",
+      "headlineHint": "Satu baris yang dipaparkan di bawah tajuk.",
+      "description": "Penerangan",
+      "bullets": "Ciri utama",
+      "bulletsHint": "Satu perkara setiap baris.",
+      "price": "Harga",
+      "priceHint": "Anda menetapkan harga sendiri. Kosongkan harga jika tidak mahu menjual di pasaran itu.",
+      "priceBDT": "Harga dalam taka (৳)",
+      "priceBDTHint": "Dipaparkan kepada pembeli di Bangladesh.",
+      "priceUSD": "Harga dalam dolar AS ($)",
+      "priceUSDHint": "Dipaparkan kepada pembeli di negara lain. Minimum $3.",
+      "youEarn": "Anda menerima {amount} setiap jualan (70%)",
+      "chaptersTitle": "Bab",
+      "noChapters": "Belum ada bab. Muat naik bab akan datang dalam kemas kini seterusnya.",
+      "pagesN": "{n} halaman",
+      "checklist": "Sebelum menghantar",
+      "check": {
+        "title": "Tajuk ditambah",
+        "cover": "Muka depan ditambah",
+        "price": "Sekurang-kurangnya satu harga sah",
+        "chapters": "Sekurang-kurangnya satu bab"
+      },
+      "save": "Simpan",
+      "saved": "Disimpan",
+      "submit": "Hantar untuk semakan",
+      "submitted": "Dihantar untuk semakan",
+      "afterCreate": "Selepas disimpan, anda boleh menambah bab dan menghantar untuk semakan."
+    }
   }
-}
+    }
