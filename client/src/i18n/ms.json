@@ -327,7 +327,8 @@
     "desc": "Tambah ke skrin utama untuk pengalaman yang lebih pantas seperti aplikasi.",
     "button": "Pasang aplikasi",
     "ios": "Pada iPhone: ketik butang Kongsi, kemudian pilih Add to Home Screen.",
-    "installed": "Aplikasi telah dipasang"
+    "installed": "Aplikasi telah dipasang",
+    "manual": "Ketik menu ⋮ di bahagian atas kanan Chrome, kemudian pilih \"Pasang aplikasi\" atau \"Tambah ke skrin utama\"."
   },
   "market": {
     "country": "Negara",
@@ -559,7 +560,7 @@
       "priceUSDHint": "Dipaparkan kepada pembeli di negara lain. Minimum $3.",
       "youEarn": "Anda menerima {amount} setiap jualan (70%)",
       "chaptersTitle": "Bab",
-      "noChapters": "Belum ada bab. Muat naik bab akan datang dalam kemas kini seterusnya.",
+      "noChapters": "Belum ada bab. Tekan \"Bab baharu\".",
       "pagesN": "{n} halaman",
       "checklist": "Sebelum menghantar",
       "check": {
@@ -572,7 +573,26 @@
       "saved": "Disimpan",
       "submit": "Hantar untuk semakan",
       "submitted": "Dihantar untuk semakan",
-      "afterCreate": "Selepas disimpan, anda boleh menambah bab dan menghantar untuk semakan."
+      "afterCreate": "Selepas disimpan, anda boleh menambah bab dan menghantar untuk semakan.",
+      "ch": {
+        "saved": "Bab disimpan",
+        "number": "No. bab",
+        "title": "Tajuk bab",
+        "uploadingN": "Memuat naik {done}/{total}…",
+        "addPages": "Pilih imej halaman",
+        "pagesHint": "Pilih banyak imej sekali gus. Ia disusun mengikut nama fail (1, 2, 10…). Susun semula kemudian dengan ↑↓.",
+        "failedN": "{n} imej gagal dimuat naik, sila cuba lagi",
+        "noPages": "Belum ada halaman",
+        "moveUp": "Naik",
+        "moveDown": "Turun",
+        "removePage": "Buang halaman",
+        "text": "Teks bab",
+        "textHint": "Tampal teks penuh di sini. Tinggalkan satu baris kosong antara perenggan; halaman dipecah secara automatik.",
+        "save": "Simpan bab",
+        "add": "Bab baharu",
+        "edit": "Sunting",
+        "confirmDelete": "Padam bab ini?"
+      }
     }
   }
-    }
+  }
