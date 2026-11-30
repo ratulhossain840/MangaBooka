@@ -1,0 +1,173 @@
+/* FILE: creator.css */
+/* PATH: client/src/styles/creator.css (রিপোতে client/src/styles ফোল্ডারের ভেতরে — নতুন ফাইল) */
+/* কাজ: ক্রিয়েটরের এলাকা: প্রোডাক্টের তালিকা কার্ড, প্রোডাক্ট ফর্ম (ধরন বাছাই, কভার আপলোড, দাম, চেকলিস্ট)। */
+
+.cr {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* প্রোডাক্টের তালিকা */
+.cp-item {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--c, var(--accent));
+}
+.cp-cover {
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.cp-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cp-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cp-info b {
+  overflow-wrap: anywhere;
+}
+
+/* ধরন বাছাই (মাঙ্গা / ই-বুক) */
+.type-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.type-pick button {
+  min-height: 74px;
+  border-radius: 16px;
+  border: 1px solid var(--border-hi);
+  background: var(--glass);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color var(--t), background var(--t);
+}
+.type-pick button.on {
+  border-color: transparent;
+  background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, var(--grad) border-box;
+  border: 2px solid transparent;
+  box-shadow: 0 0 22px rgba(124, 77, 255, 0.35);
+}
+.type-pick button:disabled {
+  opacity: 0.55;
+}
+
+/* কভার আপলোড */
+.cover-up {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.cover-box {
+  flex: none;
+  width: 120px;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px dashed var(--border-hi);
+  color: var(--text-3);
+  font-size: 12px;
+  text-align: center;
+}
+.cover-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* দামের দুটি ঘর */
+.price-grid {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 560px) {
+  .price-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.earn {
+  font-size: 13px;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* জমা দেওয়ার চেকলিস্ট */
+.check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.check li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.check li::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-hi);
+}
+.check li.ok::before {
+  border-color: var(--ok);
+  background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center / 70% no-repeat;
+}
+.check li.ok {
+  color: var(--text-2);
+}
+.cr-save {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 8px);
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+}
+.cr-save .btn {
+  flex: 1;
+}
+@media (min-width: 900px) {
+  .cr-save {
+    position: static;
+  }
+}
