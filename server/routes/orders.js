@@ -135,6 +135,7 @@ router.post('/', limiter(10, 10), optionalAuth, asyncHandler(async (req, res) =>
       coverUrl: p.coverUrl || '',
       price: fp.final,
       basePrice: fp.base,
+      sellerId: p.sellerId || null, // ক্রিয়েটরের প্রোডাক্ট হলে তার আইডি (কেনার মুহূর্তেই জমা, পরে বদলায় না)
     };
   });
   total = market === 'BD' ? Math.round(total) : Math.round(total * 100) / 100;
