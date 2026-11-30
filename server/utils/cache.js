@@ -50,7 +50,8 @@ const CATALOG_TTL = 30 * 60 * 1000;
 export async function getCatalog() {
   return remember('catalog', CATALOG_TTL, async () => {
     const snap = await db.collection('products').where('status', '==', 'published').get();
-    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    // ক্রিয়েটরের প্রোডাক্ট মালিকের অনুমোদন (approval = 'approved') না পাওয়া পর্যন্ত দোকানে আসে না; মালিকের নিজের প্রোডাক্টে approval নেই = অনুমোদিত
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => !p.approval || p.approval === 'approved');
     const byId = new Map();
     const bySlug = new Map();
     for (const p of list) {
@@ -93,4 +94,4 @@ export async function getSettings() {
 }
 export function invalidateSettings() {
   cacheDel('settings');
-                  }
+      }
