@@ -43,8 +43,8 @@ export async function enqueue({ productId, langs, force = false, by = null }) {
   const ps = await db.doc('products/' + productId).get();
   if (!ps.exists) throw fail(404, 'প্রোডাক্ট নেই');
 
-  const want = [...new Set((langs && langs.length ? langs : LANGS).filter((l) => LANGS.includes(l) && l !== 'bn'))];
-  if (!want.length) throw fail(400, 'অনুবাদের ভাষা বাছুন (বাংলা বাদে)');
+  const want = [...new Set((langs && langs.length ? langs : LANGS).filter((l) => LANGS.includes(l) && l !== (ps.data().sourceLang || 'bn')))];
+  if (!want.length) throw fail(400, 'অনুবাদের ভাষা বাছুন (মূল ভাষা বাদে)');
 
   const running = await db.collection(JOBS).where('productId', '==', productId).get();
   if (running.docs.some((d) => ACTIVE.includes(d.data().status))) throw fail(409, 'এই প্রোডাক্টের অনুবাদ আগে থেকেই চলছে');
@@ -139,12 +139,13 @@ async function runJob(id) {
     const ps = await pref.get();
     if (!ps.exists) throw fail(404, 'প্রোডাক্ট মুছে গেছে');
     const p = ps.data();
-    if (!(p.i18n && p.i18n.bn && p.i18n.bn.title)) throw fail(400, 'আগে বাংলা নাম ও বিবরণ সেভ করুন');
+    const src = p.sourceLang || 'bn'; // মূল ভাষা (ক্রিয়েটর যে ভাষায় লেখে); পুরোনো প্রোডাক্টে বাংলা
+    if (!(p.i18n && p.i18n[src] && p.i18n[src].title)) throw fail(400, 'আগে মূল ভাষার নাম ও বিবরণ সেভ করুন');
     const isEbook = p.type === 'ebook';
 
     const chSnap = await pref.collection('chapters').get();
     const chapters = chSnap.docs.map((d) => ({ id: d.id, ref: d.ref, ...d.data() })).sort(byNumber);
-    const textCh = isEbook ? chapters.filter((c) => c.texts && Array.isArray(c.texts.bn) && c.texts.bn.length) : [];
+    const textCh = isEbook ? chapters.filter((c) => c.texts && Array.isArray(c.texts[src]) && c.texts[src].length) : [];
 
     const total = job.langs.length * (1 + textCh.length);
     let done = 0;
@@ -175,12 +176,12 @@ async function runJob(id) {
     // বইয়ের নাম, বিবরণ, বুলেট, সূচি ও অধ্যায়ের নাম
     const translateMeta = async (lang) => {
       if (!force && p.i18n[lang] && p.i18n[lang].title) return;
-      const bn = p.i18n.bn;
+      const bn = p.i18n[src];
       const bullets = bn.bullets || [];
       const toc = bn.toc || [];
-      const titles = chapters.map((c) => (c.title && c.title.bn) || '');
+      const titles = chapters.map((c) => (c.title && c.title[src]) || '');
       const flat = [bn.title, bn.headline || '', bn.caption || '', bn.description || '', ...bullets, ...toc, ...titles];
-      const out = await translateStrings(flat, lang, { context: `${p.type === 'manga' ? 'manga' : 'ebook'} store listing` });
+      const out = await translateStrings(flat, lang, { from: src, context: `${p.type === 'manga' ? 'manga' : 'ebook'} store listing` });
 
       let i = 4;
       const bl = out.slice(i, i + bullets.length);
@@ -195,7 +196,7 @@ async function runJob(id) {
         return k >= 0 && ct[k] ? { ...x, title: { ...(x.title || {}), [lang]: ct[k] } } : x;
       });
       const upd = { [`i18n.${lang}`]: obj, chapterIndex: idxNew, updatedAt: ts() };
-      if (!isEbook) upd.textLangs = FieldValue.arrayUnion('bn', lang); // মাঙ্গায় শুধু তথ্য অনূদিত হয়
+      if (!isEbook) upd.textLangs = FieldValue.arrayUnion(src, lang); // মাঙ্গায় শুধু তথ্য অনূদিত হয়
       await pref.update(upd);
 
       const batch = db.batch();
@@ -211,9 +212,9 @@ async function runJob(id) {
 
     // ই-বুকের একটি অধ্যায়ের সব পেজ
     const translateChapter = async (c, lang) => {
-      const bnPages = c.texts.bn;
+      const bnPages = c.texts[src];
       if (!force && Array.isArray(c.texts[lang]) && c.texts[lang].length === bnPages.length) return;
-      const out = await translateStrings(bnPages, lang, { context: (c.title && c.title.bn) || '' });
+      const out = await translateStrings(bnPages, lang, { from: src, context: (c.title && c.title[src]) || '' });
       await c.ref.set({ texts: { [lang]: out }, updatedAt: ts() }, { merge: true });
       c.texts[lang] = out;
     };
@@ -236,7 +237,7 @@ async function runJob(id) {
         if (r === 'fail') ok = false;
       }
       if (ok && isEbook) {
-        await pref.update({ textLangs: FieldValue.arrayUnion('bn', lang), updatedAt: ts() });
+        await pref.update({ textLangs: FieldValue.arrayUnion(src, lang), updatedAt: ts() });
         invalidateCatalog();
       }
     }
@@ -252,4 +253,4 @@ async function runJob(id) {
       updatedAt: ts(),
     });
   }
-    }
+                                                                          }
