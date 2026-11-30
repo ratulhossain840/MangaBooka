@@ -12,7 +12,8 @@ const router = Router();
 router.use(withContext);
 
 const clean = (v, n = 40) => String(v || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, n);
-export const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+// admin.js এর সাথে একই নিয়ম: বাংলাদেশ সময়ে (UTC+6) দিন গোনা
+export const dayKey = (d = new Date()) => new Date(d.getTime() + 6 * 3600 * 1000).toISOString().slice(0, 10);
 
 // body: { utm_source?, utm_medium?, utm_campaign?, productSlug? }
 router.post('/visit', limiter(30, 1), asyncHandler(async (req, res) => {
