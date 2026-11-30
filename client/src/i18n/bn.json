@@ -362,7 +362,38 @@
       "not_found": "পাওয়া যায়নি",
       "not_available_in_market": "আপনার এলাকায় পাওয়া যাচ্ছে না",
       "server_error": "সার্ভারে সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করুন।",
-      "invalid_value": "মান ঠিক নয়"
+      "invalid_value": "মান ঠিক নয়",
+      "payout_required": "পেআউটের তথ্য দিন",
+      "payout_method_invalid": "সঠিক পেআউট পদ্ধতি বাছুন",
+      "payout_bd_only": "bKash ও Nagad শুধু বাংলাদেশের জন্য। USDT বাছুন।",
+      "mobile_invalid": "সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)",
+      "wallet_invalid": "সঠিক USDT ঠিকানা দিন (0x দিয়ে শুরু, ৪২ অক্ষর)",
+      "pen_name_short": "ক্রিয়েটরের নাম কমপক্ষে ২ অক্ষর হতে হবে",
+      "country_required": "আপনার দেশ বাছুন",
+      "lang_required": "যে ভাষায় লেখেন তা বাছুন",
+      "agree_required": "শর্তে সম্মতি দিন",
+      "already_applied": "আপনি আগেই আবেদন করেছেন",
+      "creator_not_found": "আগে ক্রিয়েটর হওয়ার আবেদন করুন",
+      "creator_suspended": "আপনার ক্রিয়েটর অ্যাকাউন্ট বন্ধ আছে",
+      "creator_not_approved": "আপনার ক্রিয়েটর অ্যাকাউন্ট এখনো অনুমোদিত হয়নি",
+      "product_not_found": "প্রোডাক্ট পাওয়া যায়নি",
+      "pages_invalid": "পেজের ছবি ঠিক নয় (প্রতি অধ্যায়ে সর্বোচ্চ ৫০০)",
+      "texts_invalid": "অধ্যায়ের লেখা ঠিক নয়",
+      "chapter_too_big": "অধ্যায়টি খুব বড়। দুই ভাগ করুন।",
+      "chapter_not_found": "অধ্যায় পাওয়া যায়নি",
+      "price_bdt_invalid": "টাকার দাম পূর্ণসংখ্যায় দিন (১ থেকে ১,০০,০০০)",
+      "price_usd_invalid": "ডলারের দাম সর্বোচ্চ ২ দশমিকসহ দিন (ন্যূনতম $৩)",
+      "title_required": "নাম লিখুন",
+      "cover_required": "কভার ছবি দিন",
+      "price_required": "অন্তত একটি দাম (টাকা বা ডলার) দিন",
+      "no_chapters": "অন্তত একটি অধ্যায় যোগ করুন",
+      "already_in_review": "এই প্রোডাক্ট আগেই যাচাইয়ে আছে",
+      "already_live": "এই প্রোডাক্ট আগেই প্রকাশিত",
+      "type_invalid": "মাঙ্গা বা ই-বুক বাছুন",
+      "cover_invalid": "কভারের লিংক ঠিক নয়",
+      "upload_off": "এখন ছবি আপলোড বন্ধ আছে",
+      "upload_failed": "ছবি আপলোড হয়নি। আবার চেষ্টা করুন।",
+      "image_invalid": "ছবিটি ঠিক নয় বা অনেক বড়"
     }
   },
   "pages": {
@@ -483,4 +514,4 @@
     "reason": "কারণ",
     "reapply": "আবার আবেদন করুন"
   }
-  }
+}
