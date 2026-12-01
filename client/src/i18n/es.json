@@ -593,6 +593,29 @@
         "edit": "Editar",
         "confirmDelete": "¿Eliminar este capítulo?"
       }
+    },
+    "dash": {
+      "title": "Mis ganancias",
+      "in": "Ganancias en {cur}",
+      "total": "Total ganado (tu 70 %)",
+      "thisMonth": "Este mes",
+      "pending": "Pendiente de pago",
+      "paid": "Pagado",
+      "salesN": "{n} ventas",
+      "eligible": "Tu saldo superó el mínimo. Se te pagará el {date}.",
+      "notEligible": "El pago mínimo es {min}. Faltan {left} para cumplirlo. Próxima fecha de pago: {date}.",
+      "chart": "Ganancias de los últimos 6 meses",
+      "emptyTitle": "Aún no hay ventas",
+      "emptyText": "Cuando tus obras sean aprobadas y se vendan, tus ganancias aparecerán aquí.",
+      "top": "Más vendidos",
+      "recent": "Ventas recientes",
+      "csv": "Descargar CSV",
+      "paidTag": "Pagado",
+      "pendingTag": "Pendiente",
+      "truncated": "Aquí solo se cuentan las últimas 5000 ventas.",
+      "history": "Historial de pagos",
+      "noPayouts": "Aún no hay pagos.",
+      "rule": "Los pagos se hacen el día 5 de cada mes. No hay reembolsos. Ganas exactamente el 70 % de cada venta."
     }
   }
   }
