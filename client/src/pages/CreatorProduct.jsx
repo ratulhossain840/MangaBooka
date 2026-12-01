@@ -3,6 +3,8 @@
 // কাজ: ক্রিয়েটরের প্রোডাক্ট বানানো ও বদলানো (/creator/products/new এবং /creator/products/:id)।
 // ধরন (মাঙ্গা/ই-বুক) ও লেখার ভাষা প্রথমবারেই ঠিক হয়, পরে বদলায় না। কভার আপলোড, নাম/বিবরণ, টাকা ও ডলারের দাম (ক্রিয়েটর নিজে ঠিক করে)।
 // দামের নিচে দেখায় সে প্রতি বিক্রিতে কত পাবে (৭০%)। শেষে চেকলিস্ট মিললে "যাচাইয়ের জন্য জমা দিন"। অধ্যায়/পেজ আপলোড পরের ব্যাচে (M3c) এই পেজে যোগ হবে।
+// নির্মাতা (লেখক/আর্টিস্ট/প্রকাশক), জেনার (সর্বোচ্চ ৩), ট্যাগ, কনটেন্ট রেটিং, প্রকাশের অবস্থা, কপিরাইট ঘোষণা (না দিলে জমা যায় না), প্রিভিউ।
+// অটো-সেভ: শুধু "খসড়া/বাতিল" অবস্থার প্রোডাক্টে (লেখা থামার ৪ সেকেন্ড পর)। অনুমোদিত/যাচাইয়ে থাকা প্রোডাক্টে নিজে নিজে সেভ হয় না — সেভ করলে সেটা দোকান থেকে সরে যায়।
 // অনুমোদিত প্রোডাক্ট বদলালে আবার যাচাইয়ে যায় — এটা পেজে সতর্কতা হিসেবে দেখানো হয়।
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,6 +21,11 @@ import '../styles/creator.css';
 
 const COLOR = { draft: 'var(--text-3)', review: 'var(--warn)', approved: 'var(--ok)', rejected: 'var(--danger)' };
 const MIN_USD = 3;
+const GENRES = {
+  manga: ['action', 'adventure', 'romance', 'fantasy', 'comedy', 'drama', 'horror', 'mystery', 'scifi', 'sports', 'slice_of_life', 'historical'],
+  ebook: ['business', 'self_dev', 'education', 'tech', 'health', 'religion', 'fiction', 'nonfiction', 'kids', 'romance', 'fantasy', 'mystery', 'scifi', 'historical'],
+};
+const EMPTY = { type: 'manga', sourceLang: 'en', title: '', headline: '', description: '', bullets: '', priceBDT: '', priceUSD: '', coverUrl: '', author: '', artist: '', publisher: '', genres: [], tags: '', contentRating: 'all', publicationStatus: 'ongoing', rights: false };
 
 // ক্রিয়েটরের অংশ (৭০%) — সার্ভারের মতোই: ছোট এককে পূর্ণসংখ্যা, নিচের দিকে গোল
 const earn = (price) => {
@@ -39,7 +46,11 @@ export default function CreatorProduct() {
   const [loadErr, setLoadErr] = useState(null);
   const [me, setMe] = useState(null); // ক্রিয়েটরের প্রোফাইল (মূল ভাষার ডিফল্টের জন্য)
   const [prod, setProd] = useState(null); // সার্ভারের সর্বশেষ কপি
-  const [f, setF] = useState({ type: 'manga', sourceLang: 'en', title: '', headline: '', description: '', bullets: '', priceBDT: '', priceUSD: '', coverUrl: '' });
+  const [f, setF] = useState(EMPTY);
+  const lastSaved = useRef('');
+  const saveRef = useRef(null);
+  const [savedAt, setSavedAt] = useState(null);
+  const [preview, setPreview] = useState(false);
   const [coverState, setCoverState] = useState('idle'); // idle | uploading | failed
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -47,7 +58,7 @@ export default function CreatorProduct() {
 
   const fill = useCallback((p) => {
     setProd(p);
-    setF({
+    const next = {
       type: p.type,
       sourceLang: p.sourceLang,
       title: p.text.title || '',
@@ -57,7 +68,17 @@ export default function CreatorProduct() {
       priceBDT: p.priceBDT == null ? '' : String(p.priceBDT),
       priceUSD: p.priceUSD == null ? '' : String(p.priceUSD),
       coverUrl: p.coverUrl || '',
-    });
+      author: p.meta.author,
+      artist: p.meta.artist,
+      publisher: p.meta.publisher,
+      genres: p.meta.genres || [],
+      tags: (p.meta.tags || []).join(', '),
+      contentRating: p.meta.contentRating,
+      publicationStatus: p.meta.publicationStatus,
+      rights: !!p.meta.rights,
+    };
+    lastSaved.current = JSON.stringify(next);
+    setF(next);
   }, []);
 
   useEffect(() => {
@@ -82,6 +103,14 @@ export default function CreatorProduct() {
       live = false;
     };
   }, [ready, loggedIn, id, isNew, fill]);
+
+  // অটো-সেভ (শুধু খসড়া/বাতিল অবস্থায়, লেখা থামার ৪ সেকেন্ড পর)
+  useEffect(() => {
+    if (isNew || !prod || !(prod.approval === 'draft' || prod.approval === 'rejected')) return undefined;
+    if (JSON.stringify(f) === lastSaved.current) return undefined;
+    const tm = setTimeout(() => saveRef.current && saveRef.current({ quiet: true, auto: true }), 4000);
+    return () => clearTimeout(tm);
+  }, [f, prod, isNew]);
 
   if (!ready) return null;
   if (!loggedIn) {
@@ -125,6 +154,8 @@ export default function CreatorProduct() {
     ['cover', !!f.coverUrl],
     ['price', hasPrice && bdtOk && usdOk],
     ['chapters', chapters > 0],
+    ['genre', f.genres.length > 0],
+    ['rights', f.rights],
   ];
   const canSubmit = !isNew && checks.every(([, ok]) => ok) && approval !== 'review' && approval !== 'approved';
 
@@ -134,6 +165,19 @@ export default function CreatorProduct() {
     description: f.description.trim(),
     bullets: f.bullets.split('\n').map((s) => s.trim()).filter(Boolean),
   });
+
+  const metaBody = () => ({
+    author: f.author.trim(),
+    artist: f.artist.trim(),
+    publisher: f.publisher.trim(),
+    genres: f.genres,
+    tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean),
+    contentRating: f.contentRating,
+    publicationStatus: f.publicationStatus,
+    rights: f.rights,
+  });
+  const toggleGenre = (g) =>
+    setF((x) => ({ ...x, genres: x.genres.includes(g) ? x.genres.filter((y) => y !== g) : x.genres.length >= 3 ? x.genres : [...x.genres, g] }));
 
   async function pickCover(e) {
     const file = e.target.files && e.target.files[0];
@@ -150,18 +194,19 @@ export default function CreatorProduct() {
   }
 
   // সেভ (নতুন হলে বানায়, থাকলে বদলায়). সফল হলে সর্বশেষ প্রোডাক্ট ফেরত দেয়
-  async function save({ quiet = false } = {}) {
-    setTouched(true);
-    setErr('');
+  async function save({ quiet = false, auto = false } = {}) {
+    if (!auto) setTouched(true);
+    if (!auto) setErr('');
     if (!titleOk || !bdtOk || !usdOk) return null;
-    setBusy(true);
+    if (!auto) setBusy(true);
+    const snapshot = JSON.stringify(f);
     try {
       if (isNew) {
         const r = await api.post('/api/creator/products', { type: f.type, sourceLang: f.sourceLang, text: textBody() }, { auth: 'required' });
         // নতুন প্রোডাক্টে বাকি তথ্য (কভার/দাম) সাথে সাথে জমা
         const r2 = await api.put(
           '/api/creator/products/' + r.id,
-          { coverUrl: f.coverUrl, priceBDT: f.priceBDT === '' ? null : bdtVal, priceUSD: f.priceUSD === '' ? null : usdVal, text: textBody() },
+          { coverUrl: f.coverUrl, priceBDT: f.priceBDT === '' ? null : bdtVal, priceUSD: f.priceUSD === '' ? null : usdVal, text: textBody(), meta: metaBody() },
           { auth: 'required' }
         );
         if (!quiet) toast(t('creator.prod.saved'), 'ok');
@@ -170,17 +215,25 @@ export default function CreatorProduct() {
       }
       const r = await api.put(
         '/api/creator/products/' + id,
-        { coverUrl: f.coverUrl, priceBDT: f.priceBDT === '' ? null : bdtVal, priceUSD: f.priceUSD === '' ? null : usdVal, text: textBody() },
+        { coverUrl: f.coverUrl, priceBDT: f.priceBDT === '' ? null : bdtVal, priceUSD: f.priceUSD === '' ? null : usdVal, text: textBody(), meta: metaBody() },
         { auth: 'required' }
       );
+      if (auto) {
+        // লিখতে থাকা অবস্থায় ফর্ম বদলাই না (কার্সর লাফাবে); শুধু সর্বশেষ সেভের চিহ্ন রাখি
+        setProd(r.product);
+        lastSaved.current = snapshot;
+        setSavedAt(Date.now());
+        return r.product;
+      }
       fill(r.product);
+      setSavedAt(Date.now());
       if (!quiet) toast(t('creator.prod.saved'), 'ok');
       return r.product;
     } catch (ex) {
-      setErr(errMsg(ex));
+      if (!auto) setErr(errMsg(ex));
       return null;
     } finally {
-      setBusy(false);
+      if (!auto) setBusy(false);
     }
   }
 
@@ -200,6 +253,7 @@ export default function CreatorProduct() {
     }
   }
 
+  saveRef.current = save;
   const eb = earn(bdtVal);
   const eu = earn(usdVal);
   const locked = !isNew;
@@ -292,6 +346,67 @@ export default function CreatorProduct() {
       </section>
 
       <section className="panel stack">
+        <b className="step-head">{t('creator.prod.meta.title')}</b>
+        <div className="field">
+          <label htmlFor="mau">{t('creator.prod.meta.author')}</label>
+          <input id="mau" className="input" value={f.author} onChange={set('author')} maxLength={80} />
+        </div>
+        <div className="field">
+          <label htmlFor="mar">
+            {t(f.type === 'manga' ? 'creator.prod.meta.artist' : 'creator.prod.meta.coAuthor')} ({t('common.optional')})
+          </label>
+          <input id="mar" className="input" value={f.artist} onChange={set('artist')} maxLength={80} />
+          {f.type === 'manga' && <span className="hint">{t('creator.prod.meta.artistHint')}</span>}
+        </div>
+        <div className="field">
+          <label htmlFor="mpu">
+            {t('creator.prod.meta.publisher')} ({t('common.optional')})
+          </label>
+          <input id="mpu" className="input" value={f.publisher} onChange={set('publisher')} maxLength={80} />
+        </div>
+        <div className="field">
+          <label>{t('creator.prod.meta.genres')}</label>
+          <div className="chips">
+            {GENRES[f.type].map((g) => (
+              <button key={g} type="button" className={'chip' + (f.genres.includes(g) ? ' active' : '')} onClick={() => toggleGenre(g)} aria-pressed={f.genres.includes(g)}>
+                {t('creator.genre.' + g)}
+              </button>
+            ))}
+          </div>
+          <span className="hint">{t('creator.prod.meta.genresHint')}</span>
+        </div>
+        <div className="field">
+          <label htmlFor="mtg">
+            {t('creator.prod.meta.tags')} ({t('common.optional')})
+          </label>
+          <input id="mtg" className="input" value={f.tags} onChange={set('tags')} maxLength={200} placeholder="magic, school, dragon" />
+          <span className="hint">{t('creator.prod.meta.tagsHint')}</span>
+        </div>
+        <div className="field">
+          <label>{t('creator.prod.meta.rating')}</label>
+          <div className="type-pick">
+            {['all', 'teen', 'mature'].map((r) => (
+              <button key={r} type="button" className={f.contentRating === r ? 'on' : ''} onClick={() => setF((x) => ({ ...x, contentRating: r }))} aria-pressed={f.contentRating === r}>
+                <span>{t('creator.prod.meta.rating_' + r)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {f.type === 'manga' && (
+          <div className="field">
+            <label>{t('creator.prod.meta.pubStatus')}</label>
+            <div className="type-pick">
+              {['ongoing', 'completed'].map((r) => (
+                <button key={r} type="button" className={f.publicationStatus === r ? 'on' : ''} onClick={() => setF((x) => ({ ...x, publicationStatus: r }))} aria-pressed={f.publicationStatus === r}>
+                  <span>{t('creator.prod.meta.pub_' + r)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="panel stack">
         <b className="step-head">{t('creator.prod.price')}</b>
         <span className="hint">{t('creator.prod.priceHint')}</span>
         <div className="price-grid">
@@ -312,6 +427,15 @@ export default function CreatorProduct() {
         </div>
       </section>
 
+      <section className="panel stack">
+        <b className="step-head">{t('creator.prod.meta.rightsTitle')}</b>
+        <span className="small">{t('creator.prod.meta.rightsText')}</span>
+        <label className="row" style={{ gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
+          <input type="checkbox" checked={f.rights} onChange={(e) => setF((x) => ({ ...x, rights: e.target.checked }))} style={{ width: 22, height: 22, marginTop: 2, flex: 'none' }} />
+          <span className="small">{t('creator.prod.meta.rightsCheck')}</span>
+        </label>
+      </section>
+
       {!isNew && prod && <ChapterManager product={prod} onChanged={setProd} />}
 
       {!isNew && (
@@ -327,9 +451,50 @@ export default function CreatorProduct() {
         </section>
       )}
 
+      {preview && (
+        <section className="panel stack prev">
+          <div className="row between">
+            <b className="step-head">{t('creator.prod.meta.preview')}</b>
+            <button type="button" className="btn btn-sm" onClick={() => setPreview(false)}>
+              {t('creator.prod.meta.previewClose')}
+            </button>
+          </div>
+          <div className="prev-body">
+            <div className="prev-cover">{f.coverUrl ? <img src={f.coverUrl} alt="" /> : <span>{t('creator.prod.noCover')}</span>}</div>
+            <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+              <b style={{ fontSize: 18, overflowWrap: 'anywhere' }}>{f.title || '—'}</b>
+              {f.headline && <span className="muted">{f.headline}</span>}
+              <span className="small">
+                {[f.author, f.artist, f.publisher].filter(Boolean).join(' · ')}
+                {me ? ` · ${me.penName}` : ''}
+              </span>
+              <div className="chips">
+                {f.genres.map((g) => (
+                  <span key={g} className="chip">
+                    {t('creator.genre.' + g)}
+                  </span>
+                ))}
+                <span className="chip">{t('creator.prod.meta.rating_' + f.contentRating)}</span>
+              </div>
+              <b>
+                {[bdtVal !== null && bdtOk ? fmtMoney(bdtVal, 'BDT') : null, usdVal !== null && usdOk ? fmtMoney(usdVal, 'USD') : null].filter(Boolean).join(' / ') || '—'}
+              </b>
+            </div>
+          </div>
+          {f.description && <p className="small" style={{ whiteSpace: 'pre-wrap', margin: 0, overflowWrap: 'anywhere' }}>{f.description}</p>}
+          <span className="hint">{t('creator.prod.meta.previewNote')}</span>
+        </section>
+      )}
+
       {err && <div className="alert danger small">{err}</div>}
 
+      {savedAt && (prod ? prod.approval === 'draft' || prod.approval === 'rejected' : false) && (
+        <span className="hint">{t('creator.prod.meta.autosaved', { time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(new Date(savedAt)) })}</span>
+      )}
       <div className="cr-save">
+        <button type="button" className="btn btn-lg" onClick={() => setPreview((v) => !v)}>
+          {t('creator.prod.meta.preview')}
+        </button>
         <button type="button" className="btn btn-lg" disabled={busy || coverState === 'uploading'} onClick={() => save()}>
           {busy ? t('common.loading') : t('creator.prod.save')}
         </button>
