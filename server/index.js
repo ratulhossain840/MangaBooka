@@ -73,6 +73,7 @@ const routes = [
   ['/api/translate', 'translate.js'],
   ['/api/notify', 'notify.js'],
   ['/api/creator', 'creator.js'],
+  ['/api/creators', 'creators.js'], // পাবলিক ক্রিয়েটর প্রোফাইল
   ['/api/admin', 'admin.js'],
   ['/p', 'share.js'], // প্রোডাক্ট শেয়ার লিংক
   ['/', 'sitemap.js'], // sitemap.xml ও robots.txt
