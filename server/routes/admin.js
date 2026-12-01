@@ -12,6 +12,7 @@ import { seedDemo, removeDemo, bootSeed } from '../scripts/seed.js';
 import { requireAdmin, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { pushToUser } from './notify.js';
 import { creatorView } from '../utils/creators.js';
+import { dropCreatorCache } from '../utils/creatorPublic.js';
 import { rebuildIndex, saveChapter } from '../utils/productOps.js';
 import { enqueue as enqueueTranslation } from '../utils/translateQueue.js';
 import { ledgerLines } from '../utils/ledger.js';
@@ -256,9 +257,21 @@ async function setCreatorStatus(req, res, next, to, { needReason = false } = {})
     rejected: 'আপনার ক্রিয়েটর আবেদন বাতিল: ' + reason,
     suspended: 'আপনার ক্রিয়েটর অ্যাকাউন্ট বন্ধ করা হয়েছে',
   }[to];
+  dropCreatorCache();
   pushToUser(req.params.uid, { title: 'MangaBooka', body, url: '/creator', tag: 'creator-' + req.params.uid });
   res.json({ ok: true });
 }
+
+// ভেরিফাইড ব্যাজ: শুধু মালিক দিতে/সরাতে পারে (body: { verified: true|false })
+router.post('/creators/:uid/verify', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.uid)) throw httpError(400, 'ভুল আইডি');
+  const ref = db.doc('creators/' + req.params.uid);
+  const s = await ref.get();
+  if (!s.exists) throw httpError(404, 'ক্রিয়েটর নেই');
+  await ref.update({ verified: req.body?.verified === true, updatedAt: FieldValue.serverTimestamp() });
+  dropCreatorCache();
+  res.json({ ok: true, verified: req.body?.verified === true });
+}));
 
 router.post('/creators/:uid/approve', asyncHandler((req, res, next) => setCreatorStatus(req, res, next, 'approved')));
 router.post('/creators/:uid/reject', asyncHandler((req, res, next) => setCreatorStatus(req, res, next, 'rejected', { needReason: true })));
