@@ -57,17 +57,19 @@ router.get('/imgbb-key', (req, res) => res.json({ key: String(process.env.IMGBB_
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const days = [];
   for (let i = 6; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
-  const [pending, openT, prods, daily, pendC, pendP] = await Promise.all([
+  const [pending, openT, prods, daily, pendC, pendP, openR] = await Promise.all([
     db.collection('orders').where('status', '==', 'pending').count().get(),
     db.collection('supportTickets').where('status', '==', 'open').count().get(),
     db.collection('products').count().get(),
     db.getAll(...days.map((d) => db.doc('stats/daily_' + d))),
     db.collection('creators').where('status', '==', 'pending').count().get(),
     db.collection('products').where('approval', '==', 'review').count().get(),
+    db.collection('copyrightReports').where('status', '==', 'open').count().get(),
   ]);
   res.json({
     pendingCreators: pendC.data().count,
     pendingProducts: pendP.data().count,
+    openReports: openR.data().count,
     pendingOrders: pending.data().count,
     openTickets: openT.data().count,
     products: prods.data().count,
@@ -510,6 +512,7 @@ router.get('/product-reviews', asyncHandler(async (req, res) => {
         coverUrl: p.coverUrl || '', title: t.title || '', headline: t.headline || '', description: (t.description || '').slice(0, 600),
         priceBDT: p.priceBDT ?? null, priceUSD: p.priceUSD ?? null, chapterCount: p.chapterCount || 0, pageCount: p.pageCount || 0,
         submittedAt: ms(p.submittedAt),
+        credits: p.credits || {}, genres: p.genres || [], tags: p.tags || [], contentRating: p.contentRating || 'all', rights: !!p.rightsConfirmedAt,
       };
     })
     .sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
@@ -525,7 +528,7 @@ router.post('/products/:id/approve', asyncHandler(async (req, res) => {
     if (!s.exists) throw httpError(404, 'প্রোডাক্ট নেই');
     p = s.data();
     if (p.approval !== 'review') throw httpError(409, 'এই প্রোডাক্ট এখন অনুমোদনের অপেক্ষায় নেই');
-    tx.update(ref, { approval: 'approved', status: 'published', rejectReason: null, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: req.user?.uid || null, updatedAt: FieldValue.serverTimestamp() });
+    tx.update(ref, { approval: 'approved', status: 'published', rejectCode: null, rejectReason: null, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: req.user?.uid || null, updatedAt: FieldValue.serverTimestamp() });
   });
   invalidateAll();
   const warnings = [];
@@ -540,10 +543,24 @@ router.post('/products/:id/approve', asyncHandler(async (req, res) => {
   res.json({ ok: true, warnings });
 }));
 
+// বাতিলের কারণ: একটি কোড বাছতে হয় (ক্রিয়েটর নিজের ভাষায় দেখে — বিদেশি ক্রিয়েটরও বোঝে) + চাইলে নোট। "অন্য" বাছলে নোট বাধ্যতামূলক।
+const REJECT_CODES = ['cover_quality', 'content_quality', 'missing_content', 'wrong_info', 'price', 'copyright', 'policy', 'other'];
+const REJECT_EN = {
+  cover_quality: 'Cover image quality', content_quality: 'Content quality', missing_content: 'Missing or incomplete content', wrong_info: 'Wrong or misleading information',
+  price: 'Price problem', copyright: 'Copyright concern', policy: 'Against site policy', other: 'Other',
+};
+function cleanReject(b) {
+  const code = String(b?.code || '');
+  if (!REJECT_CODES.includes(code)) throw httpError(400, 'কারণ বাছুন (ক্রিয়েটর দেখবে)');
+  const note = S(b?.reason, 300);
+  if (code === 'other' && !note) throw httpError(400, '"অন্য" বাছলে কারণ লিখতে হবে');
+  return { code, note };
+}
+
 router.post('/products/:id/reject', asyncHandler(async (req, res) => {
   if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
-  const reason = S(req.body?.reason, 300);
-  if (!reason) throw httpError(400, 'কারণ লিখুন (ক্রিয়েটর দেখবে)');
+  const { code, note } = cleanReject(req.body);
+  const reason = note;
   const ref = db.doc('products/' + req.params.id);
   let p = null;
   await db.runTransaction(async (tx) => {
@@ -551,10 +568,68 @@ router.post('/products/:id/reject', asyncHandler(async (req, res) => {
     if (!s.exists) throw httpError(404, 'প্রোডাক্ট নেই');
     p = s.data();
     if (p.approval !== 'review') throw httpError(409, 'এই প্রোডাক্ট এখন অনুমোদনের অপেক্ষায় নেই');
-    tx.update(ref, { approval: 'rejected', status: 'draft', rejectReason: reason, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: req.user?.uid || null, updatedAt: FieldValue.serverTimestamp() });
+    tx.update(ref, { approval: 'rejected', status: 'draft', rejectCode: code, rejectReason: reason, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: req.user?.uid || null, updatedAt: FieldValue.serverTimestamp() });
   });
   invalidateAll();
-  if (p.sellerId) pushToUser(p.sellerId, { title: 'MangaBooka', body: 'Product not approved: ' + reason, url: '/creator/products', tag: 'prod-' + req.params.id });
+  if (p.sellerId) pushToUser(p.sellerId, { title: 'MangaBooka', body: 'Product not approved: ' + REJECT_EN[code] + (reason ? ' — ' + reason : ''), url: '/creator/products', tag: 'prod-' + req.params.id });
+  res.json({ ok: true });
+}));
+
+// লাইভ প্রোডাক্ট সরানো (কপিরাইট বা নিয়ম ভাঙলে): দোকান থেকে নামে, ক্রিয়েটর কারণ দেখে। ক্রেতারা যারা কিনেছে তাদের লাইব্রেরিতে থাকে।
+async function takedown(pid, code, note, by) {
+  const ref = db.doc('products/' + pid);
+  let p = null;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw httpError(404, 'প্রোডাক্ট নেই');
+    p = s.data();
+    if (!p.sellerId) throw httpError(409, 'এটা আপনার নিজের প্রোডাক্ট, প্রোডাক্ট পেজ থেকে বদলান');
+    tx.update(ref, { approval: 'rejected', status: 'draft', rejectCode: code, rejectReason: note, reviewedAt: FieldValue.serverTimestamp(), reviewedBy: by || null, updatedAt: FieldValue.serverTimestamp() });
+  });
+  invalidateAll();
+  pushToUser(p.sellerId, { title: 'MangaBooka', body: 'Product removed: ' + REJECT_EN[code] + (note ? ' — ' + note : ''), url: '/creator/products', tag: 'prod-' + pid });
+}
+
+router.post('/products/:id/takedown', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const { code, note } = cleanReject(req.body);
+  await takedown(req.params.id, code, note, req.user?.uid);
+  res.json({ ok: true });
+}));
+
+// ================= কপিরাইট রিপোর্ট =================
+const rView = (id, r) => ({
+  id,
+  productId: r.productId,
+  title: r.title || '',
+  sellerId: r.sellerId || null,
+  sellerName: r.sellerName || '',
+  name: r.name,
+  email: r.email,
+  message: r.message,
+  proof: r.proof || '',
+  status: r.status,
+  createdAt: ms(r.createdAt),
+});
+
+router.get('/copyright', asyncHandler(async (req, res) => {
+  const status = ['open', 'actioned', 'dismissed'].includes(req.query.status) ? req.query.status : 'open';
+  const q = await db.collection('copyrightReports').where('status', '==', status).limit(200).get();
+  res.json({ items: q.docs.map((d) => rView(d.id, d.data())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) });
+}));
+
+// action: 'takedown' (প্রোডাক্ট সরান) | 'dismiss' (অভিযোগ ঠিক নয়)
+router.post('/copyright/:id/resolve', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const action = req.body?.action;
+  if (!['takedown', 'dismiss'].includes(action)) throw httpError(400, 'ভুল কাজ');
+  const ref = db.doc('copyrightReports/' + req.params.id);
+  const s = await ref.get();
+  if (!s.exists) throw httpError(404, 'রিপোর্ট নেই');
+  const r = s.data();
+  if (r.status !== 'open') throw httpError(409, 'আগেই সিদ্ধান্ত হয়েছে');
+  if (action === 'takedown') await takedown(r.productId, 'copyright', S(req.body?.reason, 300), req.user?.uid);
+  await ref.update({ status: action === 'takedown' ? 'actioned' : 'dismissed', decidedAt: FieldValue.serverTimestamp(), decidedBy: req.user?.uid || null });
   res.json({ ok: true });
 }));
 
