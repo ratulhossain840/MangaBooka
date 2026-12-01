@@ -133,7 +133,7 @@ export default function ProductDetail() {
     );
   }
 
-  const { related, shareUrl, seller } = state.data;
+  const { related, shareUrl, seller, info } = state.data;
   const inCart = cart.has(p.id);
   const hasToc = Array.isArray(p.toc) && p.toc.length > 0;
   const hasChapters = Array.isArray(p.chapters) && p.chapters.length > 0;
@@ -174,6 +174,28 @@ export default function ProductDetail() {
               <b>{seller.penName}</b>
               {seller.verified && <VerifiedBadge size={16} />}
             </Link>
+          )}
+          {info && (info.credits.author || info.credits.artist || info.credits.publisher) && (
+            <p className="pd-credits small muted">
+              {[
+                info.credits.author && t('creator.prod.meta.byAuthor', { name: info.credits.author }),
+                info.credits.artist && t(p.type === 'manga' ? 'creator.prod.meta.byArtist' : 'creator.prod.meta.byCoAuthor', { name: info.credits.artist }),
+                info.credits.publisher && t('creator.prod.meta.byPublisher', { name: info.credits.publisher }),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          )}
+          {info && (info.genres.length > 0 || info.contentRating !== 'all' || info.publicationStatus) && (
+            <div className="chips">
+              {info.genres.map((g) => (
+                <span key={g} className="chip">
+                  {t('creator.genre.' + g)}
+                </span>
+              ))}
+              {info.contentRating !== 'all' && <span className="chip">{t('creator.prod.meta.rating_' + info.contentRating)}</span>}
+              {p.type === 'manga' && info.publicationStatus && <span className="chip">{t('creator.prod.meta.pub_' + info.publicationStatus)}</span>}
+            </div>
           )}
           {p.headline && <p className="pd-headline">{p.headline}</p>}
           <PriceTag price={p.price} size="lg" countdown />
@@ -300,4 +322,4 @@ export default function ProductDetail() {
       </div>
     </div>
   );
-}
+  }
