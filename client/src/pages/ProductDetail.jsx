@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { catalog, content, guest } from '../api.js';
+import { api, catalog, content, guest } from '../api.js';
 import { useI18n } from '../i18n/index.js';
 import { useMarket } from '../context/MarketContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -35,6 +35,72 @@ const CART = (
     <circle cx="17" cy="20" r="1.3" />
   </>
 );
+
+// কপিরাইট অভিযোগ (যে কেউ জানাতে পারে): নাম, ইমেইল, বিবরণ, মূল কাজের লিংক (ঐচ্ছিক)
+function ReportBox({ productId }) {
+  const { t, errMsg } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ name: '', email: '', message: '', proof: '' });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState(false);
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  async function send(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await api.post('/api/catalog/product/' + productId + '/report', f);
+      setDone(true);
+    } catch (ex) {
+      setErr(errMsg(ex));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (done) return <div className="alert ok small">{t('report.sent')}</div>;
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-sm btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(true)}>
+        {t('report.link')}
+      </button>
+    );
+  }
+  return (
+    <form className="panel stack" onSubmit={send}>
+      <b>{t('report.title')}</b>
+      <span className="muted small">{t('report.hint')}</span>
+      <div className="field">
+        <label htmlFor="rp-n">{t('report.name')}</label>
+        <input id="rp-n" className="input" value={f.name} onChange={set('name')} maxLength={80} autoComplete="name" />
+      </div>
+      <div className="field">
+        <label htmlFor="rp-e">{t('report.email')}</label>
+        <input id="rp-e" className="input" type="email" value={f.email} onChange={set('email')} maxLength={120} autoComplete="email" />
+      </div>
+      <div className="field">
+        <label htmlFor="rp-m">{t('report.message')}</label>
+        <textarea id="rp-m" className="textarea" rows={4} value={f.message} onChange={set('message')} maxLength={2000} />
+      </div>
+      <div className="field">
+        <label htmlFor="rp-p">
+          {t('report.proof')} ({t('common.optional')})
+        </label>
+        <input id="rp-p" className="input" inputMode="url" value={f.proof} onChange={set('proof')} maxLength={400} placeholder="https://…" />
+      </div>
+      {err && <div className="alert danger small">{err}</div>}
+      <div className="row">
+        <button type="submit" className="btn btn-primary grow" disabled={busy || f.name.trim().length < 2 || f.message.trim().length < 20 || !f.email.includes('@')}>
+          {busy ? t('common.loading') : t('report.send')}
+        </button>
+        <button type="button" className="btn" onClick={() => setOpen(false)} disabled={busy}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </form>
+  );
+}
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -266,6 +332,8 @@ export default function ProductDetail() {
         )}
       </div>
 
+      <ReportBox productId={p.id} />
+
       {related && related.length > 0 && (
         <section className="stack">
           <div className="section-head">
@@ -322,4 +390,4 @@ export default function ProductDetail() {
       </div>
     </div>
   );
-  }
+           }
