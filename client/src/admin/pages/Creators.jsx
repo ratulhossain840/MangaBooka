@@ -55,6 +55,20 @@ function CreatorCard({ c, onDone }) {
     }
   }
 
+  async function verify(on) {
+    if (busy) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await adm.post(`/creators/${c.uid}/verify`, { verified: on });
+      onDone();
+    } catch (e) {
+      setErr(admErr(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="panel stack" style={{ gap: 8 }}>
       <div className="row between">
@@ -63,7 +77,11 @@ function CreatorCard({ c, onDone }) {
           {st}
         </span>
       </div>
-      <span className="small muted">{c.email}</span>
+      <span className="small muted">
+        {c.email}
+        {c.username ? ` · @${c.username}` : ''}
+      </span>
+      {c.verified && <span className="small" style={{ color: 'var(--accent)' }}>✔ ভেরিফাইড ব্যাজ দেওয়া আছে</span>}
       <span className="small">
         {countryName(c.country, 'en')} ({c.country}) · লেখার ভাষা: {LANG[c.contentLang] || c.contentLang} · পেআউট মুদ্রা: {c.currency === 'BDT' ? '৳ টাকা' : '$ ডলার'}
       </span>
@@ -95,6 +113,11 @@ function CreatorCard({ c, onDone }) {
           {c.status === 'pending' && (
             <button type="button" className="btn btn-danger grow" onClick={() => setMode('reject')}>
               বাতিল করুন
+            </button>
+          )}
+          {c.status === 'approved' && (
+            <button type="button" className="btn grow" disabled={busy} onClick={() => verify(!c.verified)}>
+              {c.verified ? 'ব্যাজ সরান' : '✔ ভেরিফাইড ব্যাজ দিন'}
             </button>
           )}
           {c.status === 'approved' && (
@@ -176,4 +199,4 @@ export default function Creators() {
       ))}
     </div>
   );
-                                                       }
+      }
