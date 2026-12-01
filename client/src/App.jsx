@@ -62,6 +62,7 @@ const CreatorProducts = page('CreatorProducts');
 const CreatorDashboard = page('CreatorDashboard');
 const CreatorProduct = page('CreatorProduct');
 const CreatorProfile = page('CreatorProfile');
+const CreatorVerify = page('CreatorVerify');
 const StaticPages = page('StaticPages');
 const NotFound = page('NotFound');
 const EbookReader = page('EbookReader');
@@ -182,6 +183,7 @@ export default function App() {
                 <Route path="creator/products" element={<CreatorProducts />} />
                 <Route path="creator/products/new" element={<CreatorProduct />} />
                 <Route path="creator/products/:id" element={<CreatorProduct />} />
+                <Route path="creator/verify" element={<CreatorVerify />} />
                 <Route path="creator/:username" element={<CreatorProfile />} />
                 <Route path="how-to" element={<StaticPages page="howto" />} />
                 <Route path="about" element={<StaticPages page="about" />} />
@@ -200,4 +202,4 @@ export default function App() {
       </AuthProvider>
     </MarketProvider>
   );
-  }
+                      }
