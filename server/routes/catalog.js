@@ -205,6 +205,9 @@ router.get(
     }
 
     // ক্রিয়েটরের প্রোডাক্ট হলে নাম, ছবি ও ভেরিফাইড ব্যাজ (নিজের প্রোডাক্টে null)
+    const info = p.sellerId
+      ? { credits: p.credits || {}, genres: p.genres || [], tags: p.tags || [], contentRating: p.contentRating || 'all', publicationStatus: p.publicationStatus || null }
+      : null;
     const sp = p.sellerId ? await getPublicByUid(p.sellerId) : null;
     const seller = sp ? { username: sp.username, penName: sp.penName, avatar: sp.avatar, verified: sp.verified } : null;
 
@@ -214,6 +217,7 @@ router.get(
       market: req.ctx.market,
       product,
       seller,
+      info,
       related,
       myReaction,
       shareUrl: `${siteUrl}/p/${p.slug}`,
