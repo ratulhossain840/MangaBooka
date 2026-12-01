@@ -14,6 +14,7 @@ import { useCart } from '../context/CartContext.jsx';
 import PriceTag from '../components/PriceTag.jsx';
 import ShareButton from '../components/ShareButton.jsx';
 import ProductCard from '../components/ProductCard.jsx';
+import VerifiedBadge from '../components/VerifiedBadge.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import { toast } from '../components/Toast.jsx';
 import '../styles/shop.css';
@@ -132,7 +133,7 @@ export default function ProductDetail() {
     );
   }
 
-  const { related, shareUrl } = state.data;
+  const { related, shareUrl, seller } = state.data;
   const inCart = cart.has(p.id);
   const hasToc = Array.isArray(p.toc) && p.toc.length > 0;
   const hasChapters = Array.isArray(p.chapters) && p.chapters.length > 0;
@@ -166,6 +167,14 @@ export default function ProductDetail() {
         </div>
         <div className="pd-info">
           <h1>{p.title}</h1>
+          {seller && (
+            <Link to={'/creator/' + seller.username} className="pd-seller">
+              <span className="pd-seller-av">{seller.avatar ? <img src={seller.avatar} alt="" /> : <b>{(seller.penName || '?').charAt(0).toUpperCase()}</b>}</span>
+              <span className="pd-seller-by">{t('creator.pub.by')}</span>
+              <b>{seller.penName}</b>
+              {seller.verified && <VerifiedBadge size={16} />}
+            </Link>
+          )}
           {p.headline && <p className="pd-headline">{p.headline}</p>}
           <PriceTag price={p.price} size="lg" countdown />
           <div className="stats">
@@ -291,4 +300,4 @@ export default function ProductDetail() {
       </div>
     </div>
   );
-  }
+}
