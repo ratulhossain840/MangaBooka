@@ -193,6 +193,7 @@ const productView = (id, p) => {
     sourceLang: src,
     approval: p.approval || 'draft',
     rejectReason: p.rejectReason || null,
+    rejectCode: p.rejectCode || null,
     coverUrl: p.coverUrl || '',
     category: p.category || '',
     priceBDT: p.priceBDT ?? null,
