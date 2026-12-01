@@ -12,7 +12,7 @@ export const PAYOUT_METHODS = ['bkash', 'nagad', 'usdt_bep20', 'usdt_erc20'];
 export const MIN_PAYOUT = { BDT: 1300, USD: 10 };
 
 // ইউজারনেম: ৩–২০ অক্ষর, ছোট হাতের ইংরেজি অক্ষর/সংখ্যা/আন্ডারস্কোর। পাবলিক লিংক: /creator/<username>
-export const RESERVED_USERNAMES = ['products', 'dashboard', 'new', 'admin', 'api', 'help', 'support', 'mangabooka', 'owner', 'official', 'settings', 'login', 'register'];
+export const RESERVED_USERNAMES = ['products', 'dashboard', 'new', 'admin', 'api', 'help', 'support', 'mangabooka', 'owner', 'official', 'settings', 'login', 'register', 'verify'];
 export const cleanUsername = (v) => {
   const u = String(v || '').trim().replace(/^@/, '').toLowerCase();
   if (!/^[a-z0-9_]{3,20}$/.test(u)) throw httpError(400, 'username_invalid');
@@ -26,6 +26,10 @@ const cleanUrl = (v, field) => {
   return u;
 };
 const SOCIAL = ['website', 'instagram', 'x', 'youtube'];
+
+// ভেরিফাইড ব্যাজের এককালীন ফি (ছোট এককে: পয়সা/সেন্ট) — বাংলাদেশ ৳২৬৩, অন্য সব দেশ $৩। ফি-র ১০০% মালিকের।
+export const VERIFY_FEE = { BDT: 26300, USD: 300 };
+export const RESERVED_VERIFY = 'verify';
 
 export const payoutCurrency = (country) => (country === 'BD' ? 'BDT' : 'USD');
 
