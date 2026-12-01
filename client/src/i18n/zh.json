@@ -593,6 +593,29 @@
         "edit": "编辑",
         "confirmDelete": "确定删除此章节吗?"
       }
+    },
+    "dash": {
+      "title": "我的收益",
+      "in": "{cur} 收益",
+      "total": "累计收益(您的 70%)",
+      "thisMonth": "本月",
+      "pending": "待结算",
+      "paid": "已结算",
+      "salesN": "{n} 笔销售",
+      "eligible": "您的余额已达到最低额度,将于 {date} 结算。",
+      "notEligible": "最低提现额为 {min}。还差 {left} 即可达标。下次结算日:{date}。",
+      "chart": "近 6 个月收益",
+      "emptyTitle": "还没有销售",
+      "emptyText": "作品通过审核并售出后,收益会显示在这里。",
+      "top": "热销作品",
+      "recent": "最近销售",
+      "csv": "下载 CSV",
+      "paidTag": "已结算",
+      "pendingTag": "待结算",
+      "truncated": "此处仅统计最近 5000 笔销售。",
+      "history": "结算记录",
+      "noPayouts": "暂无结算记录。",
+      "rule": "每月 5 日结算。不支持退款。您获得每笔销售的 70%。"
     }
   }
   }
