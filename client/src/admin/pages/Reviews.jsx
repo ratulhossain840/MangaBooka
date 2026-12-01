@@ -10,11 +10,24 @@ import HelpHint from '../components/HelpHint.jsx';
 
 const LANG = { bn: 'বাংলা', en: 'English', ja: '日本語', zh: '中文', ms: 'Bahasa Melayu', es: 'Español' };
 const TYPE = { manga: 'মাঙ্গা', ebook: 'ই-বুক' };
+// বাতিলের কারণ (ক্রিয়েটর নিজের ভাষায় দেখবে)
+export const REASONS = [
+  ['cover_quality', 'কভারের ছবি ভালো নয়'],
+  ['content_quality', 'কনটেন্টের মান ভালো নয়'],
+  ['missing_content', 'কনটেন্ট অসম্পূর্ণ'],
+  ['wrong_info', 'ভুল/বিভ্রান্তিকর তথ্য'],
+  ['price', 'দামে সমস্যা'],
+  ['copyright', 'কপিরাইটের সন্দেহ'],
+  ['policy', 'সাইটের নিয়মের বিরুদ্ধে'],
+  ['other', 'অন্য (নিচে লিখুন)'],
+];
+const RATING = { all: 'সবার জন্য', teen: 'কিশোর', mature: 'প্রাপ্তবয়স্ক' };
 const when = (ms) => (ms ? new Date(ms).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 function Card({ x, onDone }) {
   const [mode, setMode] = useState(null); // 'reject'
   const [reason, setReason] = useState('');
+  const [code, setCode] = useState('');
   const [translate, setTranslate] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -22,14 +35,18 @@ function Card({ x, onDone }) {
 
   async function act(kind) {
     if (busy) return;
-    if (kind === 'reject' && !reason.trim()) {
-      setErr('কারণ লিখুন (ক্রিয়েটর দেখবে)');
+    if (kind === 'reject' && !code) {
+      setErr('কারণ বাছুন (ক্রিয়েটর দেখবে)');
+      return;
+    }
+    if (kind === 'reject' && code === 'other' && !reason.trim()) {
+      setErr('"অন্য" বাছলে কারণ লিখুন');
       return;
     }
     setBusy(true);
     setErr('');
     try {
-      const r = await adm.post(`/products/${x.id}/${kind}`, kind === 'reject' ? { reason: reason.trim() } : { translate });
+      const r = await adm.post(`/products/${x.id}/${kind}`, kind === 'reject' ? { code, reason: reason.trim() } : { translate });
       if (r.warnings && r.warnings.length) setNote(r.warnings.join(' '));
       onDone(!(r.warnings && r.warnings.length));
     } catch (e) {
@@ -53,6 +70,15 @@ function Card({ x, onDone }) {
             দাম: {x.priceBDT != null ? '৳' + x.priceBDT : '—'} / {x.priceUSD != null ? '$' + x.priceUSD : '—'} · অধ্যায় {x.chapterCount} · পেজ {x.pageCount}
           </span>
           <span className="small muted">জমা: {when(x.submittedAt)}</span>
+          <span className="small">
+            {[x.credits && x.credits.author, x.credits && x.credits.artist, x.credits && x.credits.publisher].filter(Boolean).join(' · ') || 'লেখক: —'}
+            {' · '}
+            {RATING[x.contentRating] || ''}
+          </span>
+          <span className="small muted">জেনার: {(x.genres || []).join(', ') || '—'}{x.tags && x.tags.length ? ' · ট্যাগ: ' + x.tags.join(', ') : ''}</span>
+          <span className="small" style={{ color: x.rights ? 'var(--ok)' : 'var(--danger)' }}>
+            {x.rights ? '✔ কপিরাইট ঘোষণা দিয়েছে' : '✕ কপিরাইট ঘোষণা নেই'}
+          </span>
         </div>
       </div>
       {x.headline && <b className="small">{x.headline}</b>}
@@ -80,9 +106,16 @@ function Card({ x, onDone }) {
       )}
       {mode === 'reject' && (
         <div className="stack">
-          <input className="input" placeholder="কারণ (ক্রিয়েটর দেখবে, বাধ্যতামূলক)" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
+          <div className="chips">
+            {REASONS.map(([k, label]) => (
+              <button key={k} type="button" className={'chip' + (code === k ? ' active' : '')} onClick={() => setCode(k)} aria-pressed={code === k}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <input className="input" placeholder={code === 'other' ? 'কারণ লিখুন (বাধ্যতামূলক)' : 'চাইলে আরও কিছু লিখুন (ইংরেজিতে হলে ভালো)'} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} />
           <div className="row">
-            <button type="button" className="btn btn-danger grow" disabled={busy} onClick={() => act('reject')}>
+            <button type="button" className="btn btn-danger grow" disabled={busy || !code} onClick={() => act('reject')}>
               {busy ? '…' : 'হ্যাঁ, বাতিল করুন'}
             </button>
             <button type="button" className="btn grow" onClick={() => setMode(null)}>
@@ -140,4 +173,4 @@ export default function Reviews() {
       ))}
     </div>
   );
-      }
+}
