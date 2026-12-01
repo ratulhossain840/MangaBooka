@@ -12,6 +12,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useMarket } from '../context/MarketContext.jsx';
 import { toast } from '../components/Toast.jsx';
 import { countryList } from '../utils/countries.js';
+import { uploadCreatorImage } from '../utils/image.js';
+import VerifiedBadge from '../components/VerifiedBadge.jsx';
 import '../styles/shop.css';
 import '../styles/account.css';
 
@@ -23,7 +25,9 @@ const mobileOk = (v) => /^01[3-9]\d{8}$/.test(String(v || '').replace(/[\s\-()]/
 const walletOk = (v) => /^0x[a-fA-F0-9]{40}$/.test(String(v || '').trim());
 const methodsFor = (country) => (country === 'BD' ? ['bkash', 'nagad', 'usdt_bep20', 'usdt_erc20'] : ['usdt_bep20', 'usdt_erc20']);
 
-function Form({ initial, isApply, onDone }) {
+const c_username = (c) => !!(c && c.username);
+
+function Form({ initial, isApply, onDone, canMedia = false }) {
   const { t, lang, fmtMoney, errMsg } = useI18n();
   const { country: detected } = useMarket();
   const countries = useMemo(() => countryList(lang), [lang]);
@@ -34,6 +38,10 @@ function Form({ initial, isApply, onDone }) {
     country: initial ? initial.country : guess,
     contentLang: initial ? initial.contentLang : LANGS.includes(lang) ? lang : 'en',
     bio: initial ? initial.bio : '',
+    username: initial ? initial.username || '' : '',
+    avatar: initial ? initial.avatar || '' : '',
+    banner: initial ? initial.banner || '' : '',
+    social: { website: '', instagram: '', x: '', youtube: '', ...(initial && initial.social ? initial.social : {}) },
     method: initial && initial.payout ? initial.payout.method : '',
     account: initial && initial.payout ? initial.payout.account : '',
     agree: false,
@@ -48,7 +56,10 @@ function Form({ initial, isApply, onDone }) {
   const isMobile = method === 'bkash' || method === 'nagad';
   const accOk = isMobile ? mobileOk(f.account) : walletOk(f.account);
   const nameOk = f.penName.trim().length >= 2;
-  const valid = nameOk && f.country && method && accOk && (!isApply || f.agree);
+  const userOk = /^[a-z0-9_]{3,20}$/.test(f.username.replace(/^@/, '').toLowerCase());
+  const socialOk = ['website', 'instagram', 'x', 'youtube'].every((k) => !f.social[k] || /^https:\/\/\S{3,300}$/i.test(f.social[k].trim()));
+  const [upBusy, setUpBusy] = useState('');
+  const valid = nameOk && userOk && socialOk && !upBusy && f.country && method && accOk && (!isApply || f.agree);
   const cur = f.country === 'BD' ? 'BDT' : 'USD';
 
   async function submit(e) {
@@ -63,8 +74,14 @@ function Form({ initial, isApply, onDone }) {
         country: f.country,
         contentLang: f.contentLang,
         bio: f.bio.trim(),
+        username: f.username.replace(/^@/, '').trim().toLowerCase(),
         payout: { method, account: f.account.trim() },
       };
+      if (canMedia) {
+        body.avatar = f.avatar;
+        body.banner = f.banner;
+        body.social = Object.fromEntries(Object.entries(f.social).map(([k, v]) => [k, String(v || '').trim()]));
+      }
       const r = isApply
         ? await api.post('/api/creator/apply', { ...body, agree: true }, { auth: 'required' })
         : await api.put('/api/creator/me', body, { auth: 'required' });
@@ -77,6 +94,23 @@ function Form({ initial, isApply, onDone }) {
     }
   }
 
+  async function pickImage(kind, e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setUpBusy(kind);
+    setErr('');
+    try {
+      const r = await uploadCreatorImage(file, kind === 'avatar' ? { max: 600, quality: 0.85 } : { max: 1600, quality: 0.82 });
+      setF((x) => ({ ...x, [kind]: r.url }));
+    } catch (ex) {
+      setErr(errMsg(ex));
+    } finally {
+      setUpBusy('');
+    }
+  }
+  const setSocial = (k) => (e) => setF((x) => ({ ...x, social: { ...x.social, [k]: e.target.value } }));
+
   return (
     <form className="stack" style={{ gap: 14 }} onSubmit={submit}>
       <section className="panel stack">
@@ -86,6 +120,12 @@ function Form({ initial, isApply, onDone }) {
           <input id="cn" className="input" value={f.penName} onChange={set('penName')} maxLength={40} autoComplete="off" />
           <span className="hint">{t('creator.penNameHint')}</span>
           {touched && !nameOk && <span className="error-text">{t('creator.penName')}</span>}
+        </div>
+        <div className="field">
+          <label htmlFor="cu">{t('creator.username')}</label>
+          <input id="cu" className="input" value={f.username} onChange={set('username')} maxLength={21} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="moonstudio" />
+          <span className="hint">{t('creator.usernameHint', { url: '/creator/' + (f.username.replace(/^@/, '').toLowerCase() || 'moonstudio') })}</span>
+          {touched && !userOk && <span className="error-text">{t('errors.codes.username_invalid')}</span>}
         </div>
         <div className="field">
           <label htmlFor="cc">{t('creator.country')}</label>
@@ -117,6 +157,56 @@ function Form({ initial, isApply, onDone }) {
           <textarea id="cb" className="textarea" value={f.bio} onChange={set('bio')} maxLength={300} />
         </div>
       </section>
+
+      {canMedia && (
+        <section className="panel stack">
+          <b className="step-head">{t('creator.publicTitle')}</b>
+          {initial && initial.verified && (
+            <span className="row" style={{ gap: 6, alignItems: 'center' }}>
+              <VerifiedBadge /> <b className="small">{t('creator.verified')}</b>
+            </span>
+          )}
+          <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+            <div className="cprof-av sm">{f.avatar ? <img src={f.avatar} alt="" /> : <span>{(f.penName || '?').trim().charAt(0).toUpperCase()}</span>}</div>
+            <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
+              {upBusy === 'avatar' ? t('common.loading') : t('creator.avatar')}
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage('avatar', e)} disabled={!!upBusy} />
+            </label>
+            {f.avatar && (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setF((x) => ({ ...x, avatar: '' }))}>
+                {t('common.remove')}
+              </button>
+            )}
+          </div>
+          <div className="cprof-banner sm" style={f.banner ? { backgroundImage: `url(${f.banner})` } : undefined} />
+          <div className="row" style={{ gap: 8 }}>
+            <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
+              {upBusy === 'banner' ? t('common.loading') : t('creator.banner')}
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage('banner', e)} disabled={!!upBusy} />
+            </label>
+            {f.banner && (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setF((x) => ({ ...x, banner: '' }))}>
+                {t('common.remove')}
+              </button>
+            )}
+          </div>
+          <span className="hint">{t('creator.bannerHint')}</span>
+          {['website', 'instagram', 'x', 'youtube'].map((k) => (
+            <div className="field" key={k}>
+              <label htmlFor={'so' + k}>
+                {t('creator.social.' + k)} ({t('common.optional')})
+              </label>
+              <input id={'so' + k} className="input" inputMode="url" autoCapitalize="off" spellCheck={false} value={f.social[k]} onChange={setSocial(k)} placeholder="https://…" maxLength={300} />
+            </div>
+          ))}
+          {!socialOk && <span className="error-text">{t('errors.codes.url_invalid')}</span>}
+          {c_username(initial) && (
+            <Link to={'/creator/' + initial.username} className="btn btn-sm">
+              {t('creator.viewPublic')}
+            </Link>
+          )}
+        </section>
+      )}
 
       <section className="panel stack">
         <b className="step-head">{t('creator.payoutTitle')}</b>
@@ -252,7 +342,10 @@ export default function Creator() {
         <>
           <div className="ord" style={{ '--c': STATUS_COLOR[c.status] }}>
             <div className="ord-head">
-              <b>{c.penName}</b>
+              <b className="row" style={{ gap: 6, alignItems: 'center' }}>
+                {c.penName}
+                {c.verified && <VerifiedBadge />}
+              </b>
               <span className="ord-st">{t('creator.status.' + c.status)}</span>
             </div>
             <span className="muted small">{t('creator.statusHelp.' + c.status)}</span>
@@ -280,9 +373,9 @@ export default function Creator() {
             </button>
           )}
           {c.status === 'rejected' && reapply && <Form isApply initial={c} onDone={done} />}
-          {(c.status === 'pending' || c.status === 'approved') && <Form initial={c} onDone={done} />}
+          {(c.status === 'pending' || c.status === 'approved') && <Form initial={c} onDone={done} canMedia={c.status === 'approved'} />}
         </>
       )}
     </div>
   );
-        }
+  }
