@@ -16,7 +16,8 @@ import { LANGS, S, A, isUrl, rebuildIndex, saveChapter, invalidateAll } from '..
 import { getSettings } from '../utils/cache.js';
 import { rulesOf } from '../utils/pricing.js';
 import { monthKey } from '../utils/ledger.js';
-import { MIN_PAYOUT } from '../utils/creators.js';
+import { MIN_PAYOUT, VERIFY_FEE, payoutCurrency } from '../utils/creators.js';
+import crypto from 'crypto';
 
 const router = Router();
 router.use(requireAuth);
@@ -458,4 +459,69 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
 router.get('/sales', approved, asyncHandler(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ rows: await mySales(req.user.uid) });
+}));
+
+// ================= ভেরিফাইড ব্যাজের আবেদন =================
+// ক্রিয়েটর নির্ধারিত ফি (বাংলাদেশ ৳২৬৩ / অন্য দেশ $৩) মালিকের নম্বর/ওয়ালেটে পাঠিয়ে TrxID/TXID জমা দেয়; মালিক যাচাই করে ব্যাজ দেন বা কারণসহ বাতিল করেন।
+// একই TrxID দুইবার চলে না (usedTx — অর্ডারের সাথে একই তালিকা)। ফি ফেরত নেই। ব্যাজ মালিক সরালে ফি ফেরত হয় না।
+const envv = (k) => (process.env[k] || '').trim() || null;
+const shaOf = (x) => crypto.createHash('sha256').update(String(x)).digest('hex');
+
+function payInfo(country) {
+  if (country === 'BD') return { methods: { bkash: envv('PAY_BKASH'), nagad: envv('PAY_NAGAD') }, note: envv('PAY_NOTE_BD') || '' };
+  return { methods: { usdt_bep20: envv('USDT_BEP20_ADDRESS'), usdt_erc20: envv('USDT_ERC20_ADDRESS') }, note: envv('PAY_NOTE_INT') || '' };
+}
+const reqView = (id, r) => ({
+  id,
+  status: r.status,
+  method: r.method,
+  trxId: r.trxId,
+  currency: r.currency,
+  amount: r.amount,
+  rejectReason: r.rejectReason || null,
+  createdAt: ms(r.createdAt),
+});
+
+router.get('/verify', approved, asyncHandler(async (req, res) => {
+  const currency = payoutCurrency(req.creator.country);
+  const q = await db.collection('verifyRequests').where('sellerId', '==', req.user.uid).limit(20).get();
+  const list = q.docs.map((d) => reqView(d.id, d.data())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  res.set('Cache-Control', 'no-store');
+  res.json({ verified: !!req.creator.verified, fee: { currency, amount: VERIFY_FEE[currency] }, ...payInfo(req.creator.country), latest: list[0] || null });
+}));
+
+router.post('/verify', approved, limiter(10, 10), asyncHandler(async (req, res) => {
+  const c = req.creator;
+  if (c.verified) throw httpError(409, 'already_verified');
+  const currency = payoutCurrency(c.country);
+  const info = payInfo(c.country);
+  const method = String(req.body?.method || '');
+  if (!Object.prototype.hasOwnProperty.call(info.methods, method)) throw httpError(400, 'payout_method_invalid');
+  const trxId = String(req.body?.trxId || '').trim();
+  if (trxId.length < 6 || trxId.length > 120 || /\s/.test(trxId)) throw httpError(400, 'trx_invalid');
+  if (c.country !== 'BD' && !/^0x[a-fA-F0-9]{64}$/.test(trxId)) throw httpError(400, 'txid_invalid');
+
+  const open = await db.collection('verifyRequests').where('sellerId', '==', req.user.uid).where('status', '==', 'pending').limit(1).get();
+  if (!open.empty) throw httpError(409, 'verify_pending');
+
+  const ref = db.collection('verifyRequests').doc();
+  await db.runTransaction(async (tx) => {
+    const used = db.doc('usedTx/' + shaOf(trxId.toLowerCase()));
+    if ((await tx.get(used)).exists) throw httpError(409, 'trx_used');
+    tx.set(used, { verifyId: ref.id, createdAt: FieldValue.serverTimestamp() });
+    tx.set(ref, {
+      sellerId: req.user.uid,
+      penName: c.penName,
+      country: c.country,
+      method,
+      trxId,
+      trxKey: shaOf(trxId.toLowerCase()),
+      currency,
+      amount: VERIFY_FEE[currency], // সার্ভার ঠিক করে, ক্লায়েন্ট নয়
+      status: 'pending',
+      rejectReason: null,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  });
+  res.status(201).json({ ok: true, id: ref.id });
 }));
