@@ -273,9 +273,11 @@ export default function CreatorProduct() {
       </Link>
 
       {!isNew && <div className="alert small">{t('creator.prod.statusHelp.' + approval)}</div>}
-      {approval === 'rejected' && prod && prod.rejectReason && (
+      {approval === 'rejected' && prod && (prod.rejectCode || prod.rejectReason) && (
         <div className="alert danger small">
-          {t('creator.reason')}: {prod.rejectReason}
+          {t('creator.reason')}: {prod.rejectCode ? t('creator.reject.' + prod.rejectCode) : ''}
+          {prod.rejectCode && prod.rejectReason ? ' — ' : ''}
+          {prod.rejectReason}
         </div>
       )}
       {approval === 'approved' && <div className="alert warn small">{t('creator.prod.liveWarn')}</div>}
@@ -507,4 +509,4 @@ export default function CreatorProduct() {
       {isNew && <span className="hint">{t('creator.prod.afterCreate')}</span>}
     </div>
   );
-}
+      }
