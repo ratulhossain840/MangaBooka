@@ -11,6 +11,7 @@ import { Router } from 'express';
 import { db, FieldValue } from '../firebaseAdmin.js';
 import { requireAuth, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { cleanProfile, cleanPayout, creatorView } from '../utils/creators.js';
+import { dropCreatorCache } from '../utils/creatorPublic.js';
 import { LANGS, S, A, isUrl, rebuildIndex, saveChapter, invalidateAll } from '../utils/productOps.js';
 import { getSettings } from '../utils/cache.js';
 import { rulesOf } from '../utils/pricing.js';
@@ -24,6 +25,17 @@ const refOf = (uid) => db.doc('creators/' + uid);
 
 async function logPayout(uid, payout) {
   await db.collection(`creators/${uid}/payoutLog`).add({ ...payout, at: FieldValue.serverTimestamp() });
+}
+
+// ইউজারনেম দখল: usernames/{নাম} = { uid }। আগের নাম ছাড়া হয়। লেনদেনের ভেতরে ডাকতে হয়; সব tx.get আগে, লেখা পরে।
+async function readUsername(tx, name) {
+  return name ? tx.get(db.doc('usernames/' + name)) : null;
+}
+function writeUsername(tx, uid, oldName, newName, snap) {
+  if (!newName || newName === oldName) return;
+  if (snap && snap.exists && snap.data().uid !== uid) throw httpError(409, 'username_taken');
+  tx.set(db.doc('usernames/' + newName), { uid, at: FieldValue.serverTimestamp() });
+  if (oldName) tx.delete(db.doc('usernames/' + oldName));
 }
 
 router.get('/me', asyncHandler(async (req, res) => {
@@ -41,7 +53,9 @@ router.post('/apply', limiter(8, 10), asyncHandler(async (req, res) => {
 
   await db.runTransaction(async (tx) => {
     const s = await tx.get(ref);
+    const us = await readUsername(tx, profile.username);
     if (s.exists && s.data().status !== 'rejected') throw httpError(409, 'already_applied');
+    writeUsername(tx, req.user.uid, s.exists ? s.data().username : '', profile.username, us);
     tx.set(
       ref,
       {
@@ -72,6 +86,8 @@ router.put('/me', limiter(20, 10), asyncHandler(async (req, res) => {
     const c = s.data();
     if (c.status === 'suspended') throw httpError(403, 'creator_suspended');
     const upd = cleanProfile(b, { partial: true });
+    const us = await readUsername(tx, upd.username);
+    writeUsername(tx, req.user.uid, c.username || '', upd.username, us);
     const country = upd.country || c.country;
     if (b.payout !== undefined || upd.country) {
       const p = cleanPayout(b.payout !== undefined ? b.payout : c.payout, country);
@@ -81,6 +97,7 @@ router.put('/me', limiter(20, 10), asyncHandler(async (req, res) => {
     tx.update(ref, { ...upd, updatedAt: FieldValue.serverTimestamp() });
   });
   if (newPayout) await logPayout(req.user.uid, newPayout);
+  dropCreatorCache();
   const s = await ref.get();
   res.json({ creator: creatorView(s.id, s.data()) });
 }));
