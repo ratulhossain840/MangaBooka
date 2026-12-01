@@ -364,6 +364,11 @@ export default function Creator() {
               <Link to="/creator/products" className="btn btn-lg">
                 {t('creator.prod.myProducts')}
               </Link>
+              {!c.verified && (
+                <Link to="/creator/verify" className="btn btn-lg">
+                  <VerifiedBadge size={18} /> {t('creator.vf.get')}
+                </Link>
+              )}
             </div>
           )}
 
@@ -378,4 +383,4 @@ export default function Creator() {
       )}
     </div>
   );
-  }
+    }
