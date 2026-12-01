@@ -155,6 +155,36 @@ function cleanText(x) {
   };
 }
 
+// ভাষা-নিরপেক্ষ তথ্য: নির্মাতার নাম, জেনার, ট্যাগ, কনটেন্ট রেটিং, প্রকাশের অবস্থা, কপিরাইট ঘোষণা
+export const GENRES = ['action', 'adventure', 'romance', 'fantasy', 'comedy', 'drama', 'horror', 'mystery', 'scifi', 'sports', 'slice_of_life', 'historical', 'business', 'self_dev', 'education', 'tech', 'health', 'religion', 'fiction', 'nonfiction', 'kids'];
+const RATINGS = ['all', 'teen', 'mature'];
+const PUB = ['ongoing', 'completed'];
+function cleanMeta(m) {
+  if (!m || typeof m !== 'object') throw httpError(400, 'meta_invalid');
+  const o = {};
+  if (m.author !== undefined) o.author = S(m.author, 80);
+  if (m.artist !== undefined) o.artist = S(m.artist, 80);
+  if (m.publisher !== undefined) o.publisher = S(m.publisher, 80);
+  if (m.genres !== undefined) {
+    const g = Array.isArray(m.genres) ? [...new Set(m.genres.map(String))] : [];
+    if (g.length > 3 || !g.every((x) => GENRES.includes(x))) throw httpError(400, 'genres_invalid');
+    o.genres = g;
+  }
+  if (m.tags !== undefined) {
+    const arr = Array.isArray(m.tags) ? m.tags : String(m.tags).split(',');
+    o.tags = [...new Set(arr.map((x) => S(x, 24)).filter(Boolean))].slice(0, 8);
+  }
+  if (m.contentRating !== undefined) {
+    if (!RATINGS.includes(m.contentRating)) throw httpError(400, 'meta_invalid');
+    o.contentRating = m.contentRating;
+  }
+  if (m.publicationStatus !== undefined) {
+    if (!PUB.includes(m.publicationStatus)) throw httpError(400, 'meta_invalid');
+    o.publicationStatus = m.publicationStatus;
+  }
+  return o;
+}
+
 const productView = (id, p) => {
   const src = p.sourceLang || 'bn';
   return {
@@ -167,6 +197,16 @@ const productView = (id, p) => {
     category: p.category || '',
     priceBDT: p.priceBDT ?? null,
     priceUSD: p.priceUSD ?? null,
+    meta: {
+      author: p.credits?.author || '',
+      artist: p.credits?.artist || '',
+      publisher: p.credits?.publisher || '',
+      genres: p.genres || [],
+      tags: p.tags || [],
+      contentRating: p.contentRating || 'all',
+      publicationStatus: p.publicationStatus || 'ongoing',
+      rights: !!p.rightsConfirmedAt,
+    },
     text: (p.i18n && p.i18n[src]) || { title: '', headline: '', caption: '', description: '', bullets: [], toc: [] },
     chapters: (p.chapterIndex || []).map((c) => ({ id: c.id, number: c.number || 0, title: (c.title && c.title[src]) || '', pageCount: c.pageCount || 0 })),
     chapterCount: p.chapterCount || 0,
@@ -254,6 +294,14 @@ router.put('/products/:id', approved, limiter(60, 10), asyncHandler(async (req, 
     if (!t) throw httpError(400, 'title_required');
     upd[`i18n.${p.sourceLang || 'bn'}`] = t;
   }
+  if (b.meta !== undefined) {
+    const m = cleanMeta(b.meta);
+    for (const k of ['author', 'artist', 'publisher']) if (m[k] !== undefined) upd[`credits.${k}`] = m[k];
+    for (const k of ['genres', 'tags', 'contentRating', 'publicationStatus']) if (m[k] !== undefined) upd[k] = m[k];
+    // কপিরাইট ঘোষণা: টিক দিলে সময়সহ জমা; তুললে মুছে যায় (আবার টিক দিতে হবে)
+    if (b.meta.rights === true && !p.rightsConfirmedAt) upd.rightsConfirmedAt = FieldValue.serverTimestamp();
+    if (b.meta.rights === false) upd.rightsConfirmedAt = FieldValue.delete();
+  }
   if (!Object.keys(upd).length) return res.json({ product: productView(ref.id, p) });
   Object.assign(upd, backToDraftIfLive(p), { updatedAt: FieldValue.serverTimestamp() });
   await ref.update(upd);
@@ -272,6 +320,8 @@ router.post('/products/:id/submit', approved, asyncHandler(async (req, res) => {
   if (!p.coverUrl) throw httpError(400, 'cover_required');
   if (p.priceBDT == null && p.priceUSD == null) throw httpError(400, 'price_required');
   if (!(p.chapterCount > 0)) throw httpError(400, 'no_chapters');
+  if (!(p.genres && p.genres.length)) throw httpError(400, 'genres_required');
+  if (!p.rightsConfirmedAt) throw httpError(400, 'rights_required');
   await ref.update({ approval: 'review', rejectReason: null, submittedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
   res.json({ ok: true });
 }));
