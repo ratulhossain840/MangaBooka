@@ -593,6 +593,29 @@
         "edit": "Sunting",
         "confirmDelete": "Padam bab ini?"
       }
+    },
+    "dash": {
+      "title": "Pendapatan saya",
+      "in": "Pendapatan dalam {cur}",
+      "total": "Jumlah pendapatan (70% anda)",
+      "thisMonth": "Bulan ini",
+      "pending": "Menunggu bayaran",
+      "paid": "Telah dibayar",
+      "salesN": "{n} jualan",
+      "eligible": "Baki anda telah melepasi minimum. Anda akan dibayar pada {date}.",
+      "notEligible": "Bayaran minimum ialah {min}. Lagi {left} untuk layak. Tarikh bayaran seterusnya: {date}.",
+      "chart": "Pendapatan 6 bulan lepas",
+      "emptyTitle": "Belum ada jualan",
+      "emptyText": "Selepas karya anda diluluskan dan terjual, pendapatan akan dipaparkan di sini.",
+      "top": "Terlaris",
+      "recent": "Jualan terkini",
+      "csv": "Muat turun CSV",
+      "paidTag": "Dibayar",
+      "pendingTag": "Menunggu",
+      "truncated": "Hanya 5,000 jualan terkini dikira di sini.",
+      "history": "Sejarah bayaran",
+      "noPayouts": "Belum ada bayaran.",
+      "rule": "Bayaran dibuat pada 5hb setiap bulan. Tiada bayaran balik. Anda mendapat tepat 70% daripada setiap jualan."
     }
   }
   }
