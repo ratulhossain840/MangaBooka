@@ -593,6 +593,29 @@
         "edit": "Edit",
         "confirmDelete": "Delete this chapter?"
       }
+    },
+    "dash": {
+      "title": "My earnings",
+      "in": "Earnings in {cur}",
+      "total": "Total earned (your 70%)",
+      "thisMonth": "This month",
+      "pending": "Awaiting payout",
+      "paid": "Paid out",
+      "salesN": "{n} sales",
+      "eligible": "Your balance has passed the minimum. You will be paid on {date}.",
+      "notEligible": "Minimum payout is {min}. {left} more to qualify. Next payout date: {date}.",
+      "chart": "Earnings, last 6 months",
+      "emptyTitle": "No sales yet",
+      "emptyText": "Once your books are approved and sell, your earnings will appear here.",
+      "top": "Top sellers",
+      "recent": "Recent sales",
+      "csv": "Download CSV",
+      "paidTag": "Paid",
+      "pendingTag": "Pending",
+      "truncated": "Only the latest 5,000 sales are counted here.",
+      "history": "Payout history",
+      "noPayouts": "No payouts yet.",
+      "rule": "Payouts are made on the 5th of every month. No refunds. You earn exactly 70% of each sale."
     }
   }
-  }
+    }
