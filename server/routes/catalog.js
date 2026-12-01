@@ -225,6 +225,42 @@ router.get(
   })
 );
 
+// ---------- কপিরাইট অভিযোগ (যে কেউ জানাতে পারে; মালিক অ্যাডমিন থেকে দেখে সিদ্ধান্ত নেন) ----------
+// body: { name, email, message (২০+ অক্ষর), proof? (মূল কাজের লিংক) }
+router.post(
+  '/product/:id/report',
+  limiter(3, 60),
+  asyncHandler(async (req, res) => {
+    if (!ID_RE.test(req.params.id)) throw httpError(404, 'not_found');
+    const catalog = await getCatalog();
+    const p = catalog.list.find((x) => x.id === req.params.id);
+    if (!p) throw httpError(404, 'not_found');
+    const b = req.body || {};
+    const name = String(b.name || '').trim().slice(0, 80);
+    const email = String(b.email || '').trim().slice(0, 120);
+    const message = String(b.message || '').trim().slice(0, 2000);
+    const proof = String(b.proof || '').trim().slice(0, 400);
+    if (name.length < 2) throw httpError(400, 'name_required');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError(400, 'email_invalid');
+    if (message.length < 20) throw httpError(400, 'message_short');
+    if (proof && !/^https?:\/\//i.test(proof)) throw httpError(400, 'url_invalid');
+    const sp = p.sellerId ? await getPublicByUid(p.sellerId) : null;
+    await db.collection('copyrightReports').add({
+      productId: p.id,
+      title: localize(p, 'en').title || localize(p, 'bn').title || p.slug,
+      sellerId: p.sellerId || null,
+      sellerName: sp ? sp.penName : '',
+      name,
+      email,
+      message,
+      proof,
+      status: 'open',
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    res.status(201).json({ ok: true });
+  })
+);
+
 // ---------- লাইক / ডিসলাইক (শুধু আসল, প্রতি ইউজারের একটি) ----------
 router.post(
   '/product/:id/react',
