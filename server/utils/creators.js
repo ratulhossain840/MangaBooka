@@ -11,6 +11,22 @@ export const LANGS = ['bn', 'en', 'ja', 'zh', 'ms', 'es'];
 export const PAYOUT_METHODS = ['bkash', 'nagad', 'usdt_bep20', 'usdt_erc20'];
 export const MIN_PAYOUT = { BDT: 1300, USD: 10 };
 
+// ইউজারনেম: ৩–২০ অক্ষর, ছোট হাতের ইংরেজি অক্ষর/সংখ্যা/আন্ডারস্কোর। পাবলিক লিংক: /creator/<username>
+export const RESERVED_USERNAMES = ['products', 'dashboard', 'new', 'admin', 'api', 'help', 'support', 'mangabooka', 'owner', 'official', 'settings', 'login', 'register'];
+export const cleanUsername = (v) => {
+  const u = String(v || '').trim().replace(/^@/, '').toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) throw httpError(400, 'username_invalid');
+  if (RESERVED_USERNAMES.includes(u)) throw httpError(400, 'username_reserved');
+  return u;
+};
+const cleanUrl = (v, field) => {
+  const u = String(v || '').trim();
+  if (!u) return '';
+  if (!/^https:\/\/[^\s]{3,300}$/i.test(u)) throw httpError(400, 'url_invalid');
+  return u;
+};
+const SOCIAL = ['website', 'instagram', 'x', 'youtube'];
+
 export const payoutCurrency = (country) => (country === 'BD' ? 'BDT' : 'USD');
 
 const S = (v, n) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, n);
@@ -63,6 +79,14 @@ export function cleanProfile(b, { partial = false } = {}) {
     o.contentLang = l;
   }
   if (!partial || has('bio')) o.bio = S(b.bio, 300);
+  if (!partial || has('username')) o.username = cleanUsername(b.username);
+  if (has('avatar')) o.avatar = cleanUrl(b.avatar);
+  if (has('banner')) o.banner = cleanUrl(b.banner);
+  if (has('social')) {
+    const so = b.social && typeof b.social === 'object' ? b.social : {};
+    o.social = {};
+    for (const k of SOCIAL) o.social[k] = cleanUrl(so[k]);
+  }
   return o;
 }
 
@@ -74,10 +98,29 @@ export const creatorView = (uid, c) => ({
   country: c.country,
   contentLang: c.contentLang,
   bio: c.bio || '',
+  username: c.username || '',
+  avatar: c.avatar || '',
+  banner: c.banner || '',
+  social: c.social || {},
+  verified: !!c.verified,
   payout: c.payout || null,
   status: c.status,
   rejectReason: c.rejectReason || null,
   createdAt: c.createdAt && c.createdAt.toMillis ? c.createdAt.toMillis() : null,
   reviewedAt: c.reviewedAt && c.reviewedAt.toMillis ? c.reviewedAt.toMillis() : null,
   currency: payoutCurrency(c.country),
+});
+
+// সবার জন্য দেখানো তথ্য (পেআউট, ইমেইল, আয় কিছুই নয়)
+export const publicView = (c) => ({
+  username: c.username,
+  penName: c.penName,
+  avatar: c.avatar || '',
+  banner: c.banner || '',
+  bio: c.bio || '',
+  country: c.country,
+  contentLang: c.contentLang,
+  social: c.social || {},
+  verified: !!c.verified,
+  joined: c.reviewedAt && c.reviewedAt.toMillis ? c.reviewedAt.toMillis() : null,
 });
