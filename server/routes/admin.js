@@ -262,6 +262,62 @@ async function setCreatorStatus(req, res, next, to, { needReason = false } = {})
   res.json({ ok: true });
 }
 
+// ================= ভেরিফাইড ব্যাজের আবেদন (ফি দিয়েছে কি না যাচাই) =================
+const vView = (id, r) => ({
+  id,
+  sellerId: r.sellerId,
+  penName: r.penName,
+  country: r.country,
+  method: r.method,
+  trxId: r.trxId,
+  currency: r.currency,
+  amount: r.amount,
+  status: r.status,
+  rejectReason: r.rejectReason || null,
+  createdAt: r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : null,
+});
+
+router.get('/verify-requests', asyncHandler(async (req, res) => {
+  const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
+  const q = await db.collection('verifyRequests').where('status', '==', status).limit(200).get();
+  res.json({ items: q.docs.map((d) => vView(d.id, d.data())).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) });
+}));
+
+router.post('/verify-requests/:id/approve', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const ref = db.doc('verifyRequests/' + req.params.id);
+  let sellerId;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw httpError(404, 'আবেদন নেই');
+    if (s.data().status !== 'pending') throw httpError(409, 'আগেই সিদ্ধান্ত হয়েছে');
+    sellerId = s.data().sellerId;
+    tx.update(ref, { status: 'approved', decidedAt: FieldValue.serverTimestamp(), decidedBy: req.user?.uid || null });
+    tx.set(db.doc('creators/' + sellerId), { verified: true, verifiedAt: FieldValue.serverTimestamp(), verifyFee: { amount: s.data().amount, currency: s.data().currency } }, { merge: true });
+  });
+  dropCreatorCache();
+  pushToUser(sellerId, { title: 'MangaBooka', body: 'আপনার ভেরিফাইড ব্যাজ চালু হয়েছে ✔ You are verified', url: '/creator', tag: 'verify-' + sellerId });
+  res.json({ ok: true });
+}));
+
+router.post('/verify-requests/:id/reject', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const reason = S(req.body?.reason, 300);
+  if (!reason) throw httpError(400, 'কারণ লিখুন (ক্রিয়েটর দেখবে)');
+  const ref = db.doc('verifyRequests/' + req.params.id);
+  let sellerId;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref);
+    if (!s.exists) throw httpError(404, 'আবেদন নেই');
+    if (s.data().status !== 'pending') throw httpError(409, 'আগেই সিদ্ধান্ত হয়েছে');
+    sellerId = s.data().sellerId;
+    tx.update(ref, { status: 'rejected', rejectReason: reason, decidedAt: FieldValue.serverTimestamp(), decidedBy: req.user?.uid || null });
+    tx.delete(db.doc('usedTx/' + s.data().trxKey)); // ভুল TrxID হলে ক্রিয়েটর সঠিকটা দিয়ে আবার জমা দিতে পারবে
+  });
+  pushToUser(sellerId, { title: 'MangaBooka', body: 'ভেরিফাই আবেদন বাতিল: ' + reason, url: '/creator/verify', tag: 'verify-' + sellerId });
+  res.json({ ok: true });
+}));
+
 // ভেরিফাইড ব্যাজ: শুধু মালিক দিতে/সরাতে পারে (body: { verified: true|false })
 router.post('/creators/:uid/verify', asyncHandler(async (req, res) => {
   if (!ID.test(req.params.uid)) throw httpError(400, 'ভুল আইডি');
