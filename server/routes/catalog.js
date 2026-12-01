@@ -14,6 +14,7 @@ import { Router } from 'express';
 import { db, FieldValue } from '../firebaseAdmin.js';
 import { optionalAuth, requireAuth, withContext, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { getCatalog, getSettings, patchProductStats } from '../utils/cache.js';
+import { getPublicByUid } from '../utils/creatorPublic.js';
 import {
   toCard,
   toDetail,
@@ -203,11 +204,16 @@ router.get(
       myReaction = r.exists ? r.data().value || null : null;
     }
 
+    // ক্রিয়েটরের প্রোডাক্ট হলে নাম, ছবি ও ভেরিফাইড ব্যাজ (নিজের প্রোডাক্টে null)
+    const sp = p.sellerId ? await getPublicByUid(p.sellerId) : null;
+    const seller = sp ? { username: sp.username, penName: sp.penName, avatar: sp.avatar, verified: sp.verified } : null;
+
     const siteUrl = (process.env.SITE_URL || '').replace(/\/$/, '');
     res.json({
       ok: true,
       market: req.ctx.market,
       product,
+      seller,
       related,
       myReaction,
       shareUrl: `${siteUrl}/p/${p.slug}`,
