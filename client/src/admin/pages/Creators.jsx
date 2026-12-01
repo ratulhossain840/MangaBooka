@@ -14,6 +14,7 @@ const FILTERS = [
   ['rejected', 'বাতিল'],
   ['suspended', 'বন্ধ'],
   ['', 'সব'],
+  ['verify', '✔ ব্যাজ আবেদন'],
 ];
 const STATUS = { pending: ['অপেক্ষায়', 'var(--warn)'], approved: ['অনুমোদিত', 'var(--ok)'], rejected: ['বাতিল', 'var(--danger)'], suspended: ['বন্ধ', 'var(--text-3)'] };
 const METHOD = { bkash: 'bKash', nagad: 'Nagad', usdt_bep20: 'USDT (BEP20)', usdt_erc20: 'USDT (ERC20)' };
@@ -145,12 +146,90 @@ function CreatorCard({ c, onDone }) {
   );
 }
 
+// ভেরিফাইড ব্যাজের আবেদন: ফি পাঠানো হয়েছে কি না নিজের bKash/Nagad/ওয়ালেটে মিলিয়ে অনুমোদন করুন
+function VerifyList() {
+  const [items, setItems] = useState(null);
+  const [err, setErr] = useState('');
+  const [busyId, setBusyId] = useState('');
+  const [rej, setRej] = useState(null); // { id, reason }
+  const load = useCallback(() => {
+    setErr('');
+    adm.get('/verify-requests?status=pending').then((r) => setItems(r.items)).catch((e) => setErr(admErr(e)));
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  async function act(id, kind, reason) {
+    setBusyId(id);
+    setErr('');
+    try {
+      await adm.post(`/verify-requests/${id}/${kind}`, { reason });
+      setRej(null);
+      load();
+    } catch (e) {
+      setErr(admErr(e));
+    } finally {
+      setBusyId('');
+    }
+  }
+  if (!items && !err) return <div className="page-loading" style={{ minHeight: 120 }}><div className="spinner" /></div>;
+  return (
+    <div className="stack" style={{ gap: 12 }}>
+      <div className="alert small">ফি: বাংলাদেশ ৳২৬৩, অন্য দেশ $৩। আপনার নম্বর/ওয়ালেটে টাকা এসেছে কি না TrxID মিলিয়ে দেখুন, তারপর অনুমোদন করুন।</div>
+      {err && <span className="error-text">{err}</span>}
+      {items && items.length === 0 && <div className="empty">কোনো আবেদন নেই</div>}
+      {(items || []).map((v) => (
+        <div key={v.id} className="panel stack" style={{ gap: 8 }}>
+          <div className="row between">
+            <b>{v.penName}</b>
+            <b>{v.currency === 'BDT' ? '৳' + v.amount / 100 : '$' + v.amount / 100}</b>
+          </div>
+          <span className="small muted">
+            {METHOD[v.method] || v.method} · {when(v.createdAt)}
+          </span>
+          <div className="row" style={{ gap: 8 }}>
+            <div className="code-box grow small" style={{ userSelect: 'all', overflowWrap: 'anywhere' }}>
+              {v.trxId}
+            </div>
+            <button type="button" className="btn btn-sm" onClick={() => copy(v.trxId)}>
+              কপি
+            </button>
+          </div>
+          {rej && rej.id === v.id ? (
+            <div className="stack">
+              <input className="input" placeholder="কারণ (ক্রিয়েটর দেখবে, বাধ্যতামূলক)" value={rej.reason} onChange={(e) => setRej({ id: v.id, reason: e.target.value })} maxLength={300} />
+              <div className="row">
+                <button type="button" className="btn btn-danger grow" disabled={busyId === v.id || !rej.reason.trim()} onClick={() => act(v.id, 'reject', rej.reason.trim())}>
+                  হ্যাঁ, বাতিল করুন
+                </button>
+                <button type="button" className="btn grow" onClick={() => setRej(null)}>
+                  না
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="row">
+              <button type="button" className="btn btn-primary grow" disabled={busyId === v.id} onClick={() => act(v.id, 'approve')}>
+                {busyId === v.id ? '…' : '✔ টাকা পেয়েছি, ব্যাজ দিন'}
+              </button>
+              <button type="button" className="btn btn-danger grow" onClick={() => setRej({ id: v.id, reason: '' })}>
+                বাতিল
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Creators() {
   const [status, setStatus] = useState('pending');
   const [items, setItems] = useState(null);
   const [err, setErr] = useState('');
 
   const load = useCallback(() => {
+    if (status === 'verify') return;
     setErr('');
     adm
       .get('/creators' + (status ? '?status=' + status : ''))
@@ -180,7 +259,8 @@ export default function Creators() {
         ))}
       </div>
 
-      {err && !items && (
+      {status === 'verify' && <VerifyList />}
+      {status !== 'verify' && err && !items && (
         <div className="empty">
           <span>{err}</span>
           <button type="button" className="btn" onClick={load}>
@@ -188,15 +268,15 @@ export default function Creators() {
           </button>
         </div>
       )}
-      {!items && !err && (
+      {status !== 'verify' && !items && !err && (
         <div className="page-loading" style={{ minHeight: 120 }}>
           <div className="spinner" />
         </div>
       )}
-      {items && items.length === 0 && <div className="empty">কেউ নেই</div>}
-      {(items || []).map((c) => (
+      {status !== 'verify' && items && items.length === 0 && <div className="empty">কেউ নেই</div>}
+      {status !== 'verify' && (items || []).map((c) => (
         <CreatorCard key={c.uid} c={c} onDone={load} />
       ))}
     </div>
   );
-      }
+  }
