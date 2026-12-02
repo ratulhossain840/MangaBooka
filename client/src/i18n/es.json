@@ -328,7 +328,15 @@
     "button": "Instalar app",
     "ios": "En iPhone: toca el botón Compartir y elige Añadir a pantalla de inicio.",
     "installed": "App instalada",
-    "manual": "Toca el menú ⋮ arriba a la derecha en Chrome y elige «Instalar app» o «Añadir a pantalla de inicio»."
+    "manual": "Toca el menú ⋮ arriba a la derecha en Chrome y elige «Instalar app» o «Añadir a pantalla de inicio».",
+    "env": {
+      "inapp": "La instalación no funciona en este navegador integrado (Facebook/Messenger, etc.). Toca el menú ⋮ y elige \"Abrir en el navegador\", luego toca Instalar otra vez.",
+      "ios_safari": "iPhone: toca el botón Compartir (⬆), desplázate y elige \"Añadir a pantalla de inicio\", luego \"Añadir\".",
+      "ios_other": "En iPhone solo se instala desde Safari. Abre este enlace en Safari y toca Compartir (⬆) → \"Añadir a pantalla de inicio\".",
+      "samsung": "Toca el menú ☰ → \"Añadir página a\" → \"Pantalla de inicio\".",
+      "firefox": "Toca el menú ⋮ → \"Instalar\" (o \"Añadir a pantalla de inicio\").",
+      "chrome": "En Chrome toca el menú ⋮ arriba a la derecha → \"Instalar aplicación\" o \"Añadir a pantalla de inicio\". Si no aparece, navega un poco y reinténtalo."
+    }
   },
   "market": {
     "country": "País",
@@ -393,7 +401,25 @@
       "cover_invalid": "El enlace de la portada no es válido",
       "upload_off": "La subida de imágenes está desactivada por ahora",
       "upload_failed": "No se pudo subir la imagen. Inténtalo de nuevo.",
-      "image_invalid": "La imagen no es válida o es demasiado grande"
+      "image_invalid": "La imagen no es válida o es demasiado grande",
+      "username_invalid": "El usuario debe tener 3–20 caracteres (a–z, 0–9, _)",
+      "username_reserved": "Este nombre de usuario no está permitido",
+      "username_taken": "Este nombre de usuario ya está en uso",
+      "url_invalid": "El enlace debe empezar por https://",
+      "already_verified": "Ya estás verificado",
+      "trx_invalid": "Introduce bien el TrxID (sin espacios)",
+      "txid_invalid": "TXID no válido (debe empezar por 0x, 66 caracteres)",
+      "verify_pending": "Tu solicitud anterior aún se está revisando",
+      "trx_used": "Este TrxID/TXID ya se ha usado",
+      "rights_required": "Marca la declaración de derechos de autor",
+      "genres_required": "Elige al menos un género",
+      "genres_invalid": "Género no válido (máximo 3)",
+      "meta_invalid": "Datos no válidos",
+      "name_required": "Escribe tu nombre",
+      "email_invalid": "Correo no válido",
+      "message_short": "Descríbelo con más detalle (al menos 20 caracteres)",
+      "image_unreadable": "No se pudo leer la imagen. Usa JPG o PNG (HEIC de iPhone: Ajustes > Cámara > Formatos > Más compatible).",
+      "upload_key_invalid": "La clave de subida de imágenes (IMGBB_KEY) es incorrecta. Avisa al propietario."
     }
   },
   "pages": {
@@ -567,7 +593,9 @@
         "title": "Título añadido",
         "cover": "Portada añadida",
         "price": "Al menos un precio válido",
-        "chapters": "Al menos un capítulo"
+        "chapters": "Al menos un capítulo",
+        "genre": "Elige un género",
+        "rights": "Confirma la declaración de derechos"
       },
       "save": "Guardar",
       "saved": "Guardado",
@@ -592,6 +620,36 @@
         "add": "Nuevo capítulo",
         "edit": "Editar",
         "confirmDelete": "¿Eliminar este capítulo?"
+      },
+      "meta": {
+        "title": "Créditos y categoría",
+        "author": "Autor (guionista)",
+        "artist": "Artista (ilustrador)",
+        "coAuthor": "Coautor",
+        "artistHint": "Si la historia y el dibujo son de personas distintas, escribe ambos nombres",
+        "publisher": "Editorial / estudio",
+        "genres": "Géneros (hasta 3)",
+        "genresHint": "Los lectores buscan libros por género",
+        "tags": "Etiquetas",
+        "tagsHint": "Separadas por comas, hasta 8",
+        "rating": "Clasificación de contenido",
+        "rating_all": "Todos los públicos",
+        "rating_teen": "Adolescentes",
+        "rating_mature": "Adultos",
+        "pubStatus": "Estado de publicación",
+        "pub_ongoing": "En curso",
+        "pub_completed": "Completado",
+        "rightsTitle": "Declaración de derechos de autor",
+        "rightsText": "Este contenido es tuyo o tienes permiso para publicarlo. No uses obras ni textos de otras personas sin permiso. Si llega una reclamación por derechos de autor deberás aportar pruebas; de lo contrario se retirará el producto y tu cuenta podría suspenderse.",
+        "rightsCheck": "Confirmo que tengo los derechos de autor de este contenido o permiso para publicarlo, y que cumple la ley y las normas del sitio.",
+        "preview": "Vista previa",
+        "previewClose": "Cerrar vista previa",
+        "previewNote": "Así es más o menos como lo verán los lectores en la tienda.",
+        "autosaved": "Borrador guardado automáticamente ({time})",
+        "byAuthor": "Por {name}",
+        "byArtist": "Arte de {name}",
+        "byCoAuthor": "Con {name}",
+        "byPublisher": "Editorial: {name}"
       }
     },
     "dash": {
@@ -616,6 +674,85 @@
       "history": "Historial de pagos",
       "noPayouts": "Aún no hay pagos.",
       "rule": "Los pagos se hacen el día 5 de cada mes. No hay reembolsos. Ganas exactamente el 70 % de cada venta."
+    },
+    "username": "Nombre de usuario",
+    "usernameHint": "3–20 caracteres: minúsculas, números y _. Tu enlace público: {url}",
+    "publicTitle": "Perfil público",
+    "avatar": "Cambiar foto de perfil",
+    "banner": "Cambiar banner",
+    "bannerHint": "Una imagen ancha queda mejor en el banner",
+    "viewPublic": "Ver perfil público",
+    "verified": "Creador verificado",
+    "pub": {
+      "notFound": "Creador no encontrado",
+      "writesIn": "Escribe en {lang}",
+      "works": "Obras publicadas ({n})",
+      "noWorks": "Aún no hay obras publicadas",
+      "by": "Por"
+    },
+    "social": {
+      "website": "Sitio web",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "youtube": "YouTube"
+    },
+    "vf": {
+      "sent": "Solicitud enviada. El propietario la revisará",
+      "title": "Insignia de verificación",
+      "done": "Estás verificado ✔",
+      "doneText": "La insignia aparece junto a tu nombre en tu perfil y en cada producto.",
+      "about": "La insignia de verificación indica a los lectores que eres un creador comprobado. Aparece junto a tu nombre en tu perfil y en todas tus páginas de producto. Tras pagar la tarifa, el propietario la revisa y activa la insignia.",
+      "rules": "Tarifa única. No es reembolsable. El propietario puede quitar la insignia si se incumplen las normas.",
+      "pending": "Tu solicitud está pendiente de revisión. TrxID:",
+      "rejected": "Solicitud rechazada, motivo",
+      "step1": "Paso 1: Envía {amount}",
+      "step2": "Paso 2: Introduce el código de la transacción",
+      "submit": "Enviar solicitud",
+      "get": "Obtener insignia de verificación"
+    },
+    "genre": {
+      "action": "Acción",
+      "adventure": "Aventura",
+      "romance": "Romance",
+      "fantasy": "Fantasía",
+      "comedy": "Comedia",
+      "drama": "Drama",
+      "horror": "Terror",
+      "mystery": "Misterio",
+      "scifi": "Ciencia ficción",
+      "sports": "Deportes",
+      "slice_of_life": "Vida cotidiana",
+      "historical": "Histórico",
+      "business": "Negocios",
+      "self_dev": "Desarrollo personal",
+      "education": "Educación",
+      "tech": "Tecnología",
+      "health": "Salud",
+      "religion": "Religión",
+      "fiction": "Ficción",
+      "nonfiction": "No ficción",
+      "kids": "Infantil"
+    },
+    "reject": {
+      "cover_quality": "Calidad de la imagen de portada",
+      "content_quality": "Calidad del contenido",
+      "missing_content": "Contenido faltante o incompleto",
+      "wrong_info": "Información errónea o engañosa",
+      "price": "Problema de precio",
+      "copyright": "Posible infracción de derechos de autor",
+      "policy": "Contrario a las normas del sitio",
+      "other": "Otro motivo"
     }
+  },
+  "report": {
+    "link": "Denunciar un problema de derechos de autor",
+    "title": "Reclamación de derechos de autor",
+    "hint": "Si crees que esta obra infringe tus derechos de autor o los de otra persona, avísanos. El propietario lo revisará y decidirá.",
+    "name": "Tu nombre",
+    "email": "Tu correo electrónico",
+    "message": "Cuál es el problema y por qué lo crees (al menos 20 caracteres)",
+    "proof": "Enlace a la obra original",
+    "send": "Enviar reclamación",
+    "sent": "Gracias, tu reclamación fue enviada. La revisaremos."
   }
-  }
+    }
