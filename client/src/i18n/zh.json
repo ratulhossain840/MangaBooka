@@ -328,7 +328,15 @@
     "button": "安装应用",
     "ios": "在 iPhone 上：点击分享按钮，然后选择“添加到主屏幕”。",
     "installed": "应用已安装",
-    "manual": "点击 Chrome 右上角的 ⋮ 菜单,然后选择“安装应用”或“添加到主屏幕”。"
+    "manual": "点击 Chrome 右上角的 ⋮ 菜单,然后选择“安装应用”或“添加到主屏幕”。",
+    "env": {
+      "inapp": "此应用内浏览器(Facebook/Messenger等)无法安装。请点击⋮菜单选择\"在浏览器中打开\",然后再点安装。",
+      "ios_safari": "iPhone:点击分享按钮(⬆),向下滚动,选择\"添加到主屏幕\",再点\"添加\"。",
+      "ios_other": "iPhone只能在Safari中安装。请在Safari打开此链接,然后点分享(⬆)→\"添加到主屏幕\"。",
+      "samsung": "点击☰菜单→\"添加页面到\"→\"主屏幕\"。",
+      "firefox": "点击⋮菜单→\"安装\"(或\"添加到主屏幕\")。",
+      "chrome": "在Chrome右上角点⋮菜单→\"安装应用\"或\"添加到主屏幕\"。如果没有,请先浏览一会儿再试。"
+    }
   },
   "market": {
     "country": "国家",
@@ -393,7 +401,25 @@
       "cover_invalid": "封面链接无效",
       "upload_off": "图片上传暂时关闭",
       "upload_failed": "图片上传失败,请重试。",
-      "image_invalid": "图片无效或太大"
+      "image_invalid": "图片无效或太大",
+      "username_invalid": "用户名须为 3–20 个字符(a–z、0–9、_)",
+      "username_reserved": "不允许使用此用户名",
+      "username_taken": "此用户名已被占用",
+      "url_invalid": "链接必须以 https:// 开头",
+      "already_verified": "您已通过认证",
+      "trx_invalid": "请正确填写 TrxID(不含空格)",
+      "txid_invalid": "TXID 无效(须以 0x 开头,共 66 个字符)",
+      "verify_pending": "您之前的申请仍在核实中",
+      "trx_used": "此 TrxID/TXID 已被使用",
+      "rights_required": "请勾选版权声明",
+      "genres_required": "请至少选择一个类型",
+      "genres_invalid": "类型无效(最多 3 个)",
+      "meta_invalid": "信息无效",
+      "name_required": "请填写姓名",
+      "email_invalid": "邮箱无效",
+      "message_short": "请更详细地描述(至少 20 个字符)",
+      "image_unreadable": "无法读取此图片。请使用JPG或PNG(iPhone HEIC:设置>相机>格式>最兼容)。",
+      "upload_key_invalid": "图片上传密钥(IMGBB_KEY)不正确,请告知站长。"
     }
   },
   "pages": {
@@ -567,7 +593,9 @@
         "title": "已填写标题",
         "cover": "已添加封面",
         "price": "至少一个有效价格",
-        "chapters": "至少一个章节"
+        "chapters": "至少一个章节",
+        "genre": "选择类型",
+        "rights": "确认版权声明"
       },
       "save": "保存",
       "saved": "已保存",
@@ -592,6 +620,36 @@
         "add": "新建章节",
         "edit": "编辑",
         "confirmDelete": "确定删除此章节吗?"
+      },
+      "meta": {
+        "title": "署名与分类",
+        "author": "作者(编剧)",
+        "artist": "画师(插画)",
+        "coAuthor": "合著者",
+        "artistHint": "若故事与画作出自不同人,请分别填写姓名",
+        "publisher": "出版方 / 工作室",
+        "genres": "类型(最多 3 个)",
+        "genresHint": "读者通过类型查找作品",
+        "tags": "标签",
+        "tagsHint": "用逗号分隔,最多 8 个",
+        "rating": "内容分级",
+        "rating_all": "全年龄",
+        "rating_teen": "青少年",
+        "rating_mature": "成人",
+        "pubStatus": "连载状态",
+        "pub_ongoing": "连载中",
+        "pub_completed": "已完结",
+        "rightsTitle": "版权声明",
+        "rightsText": "此内容属于您,或您已获得发布许可。未经许可不得使用他人的画作或文字。若收到版权投诉,您必须提供证明,否则作品将被下架,账号可能被停用。",
+        "rightsCheck": "我确认此内容的版权归我所有或我已获得发布许可,并且符合法律和网站规则。",
+        "preview": "预览",
+        "previewClose": "关闭预览",
+        "previewNote": "读者在商店中大致会这样看到。",
+        "autosaved": "草稿已自动保存({time})",
+        "byAuthor": "作者:{name}",
+        "byArtist": "作画:{name}",
+        "byCoAuthor": "合著:{name}",
+        "byPublisher": "出版方:{name}"
       }
     },
     "dash": {
@@ -616,6 +674,85 @@
       "history": "结算记录",
       "noPayouts": "暂无结算记录。",
       "rule": "每月 5 日结算。不支持退款。您获得每笔销售的 70%。"
+    },
+    "username": "用户名",
+    "usernameHint": "3–20 个字符:小写字母、数字和 _。您的公开链接:{url}",
+    "publicTitle": "公开主页",
+    "avatar": "更换头像",
+    "banner": "更换横幅",
+    "bannerHint": "横幅使用宽图效果最佳",
+    "viewPublic": "查看公开主页",
+    "verified": "认证创作者",
+    "pub": {
+      "notFound": "未找到创作者",
+      "writesIn": "创作语言:{lang}",
+      "works": "已发布作品({n})",
+      "noWorks": "暂无已发布作品",
+      "by": "作者"
+    },
+    "social": {
+      "website": "网站",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "youtube": "YouTube"
+    },
+    "vf": {
+      "sent": "申请已提交,店主将进行核实",
+      "title": "认证徽章",
+      "done": "您已通过认证 ✔",
+      "doneText": "徽章会显示在您的主页和每个作品的名字旁。",
+      "about": "认证徽章让读者知道您是经过核实的创作者,会显示在您的主页和所有作品页的名字旁。付费后,店主核实并开启徽章。",
+      "rules": "一次性费用,费用不可退还。若违反规则,店主可移除徽章。",
+      "pending": "您的申请正在等待核实。TrxID:",
+      "rejected": "申请被拒绝,原因",
+      "step1": "第 1 步:支付 {amount}",
+      "step2": "第 2 步:填写交易编号",
+      "submit": "提交申请",
+      "get": "获取认证徽章"
+    },
+    "genre": {
+      "action": "动作",
+      "adventure": "冒险",
+      "romance": "恋爱",
+      "fantasy": "奇幻",
+      "comedy": "喜剧",
+      "drama": "剧情",
+      "horror": "恐怖",
+      "mystery": "悬疑",
+      "scifi": "科幻",
+      "sports": "运动",
+      "slice_of_life": "日常",
+      "historical": "历史",
+      "business": "商业",
+      "self_dev": "自我提升",
+      "education": "教育",
+      "tech": "科技",
+      "health": "健康",
+      "religion": "宗教",
+      "fiction": "小说",
+      "nonfiction": "非虚构",
+      "kids": "儿童"
+    },
+    "reject": {
+      "cover_quality": "封面图片质量",
+      "content_quality": "内容质量",
+      "missing_content": "内容缺失或不完整",
+      "wrong_info": "信息错误或有误导",
+      "price": "价格问题",
+      "copyright": "存在版权疑虑",
+      "policy": "违反网站规定",
+      "other": "其他原因"
     }
+  },
+  "report": {
+    "link": "举报版权问题",
+    "title": "版权投诉",
+    "hint": "如果您认为此作品侵犯了您或他人的版权,请告知我们。店主将核实并作出决定。",
+    "name": "您的姓名",
+    "email": "您的邮箱",
+    "message": "问题是什么、为何这样认为(至少 20 个字符)",
+    "proof": "原作品链接",
+    "send": "提交投诉",
+    "sent": "谢谢,您的投诉已提交,我们会进行核实。"
   }
   }
