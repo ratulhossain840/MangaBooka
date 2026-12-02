@@ -52,6 +52,7 @@ export default function CreatorProduct() {
   const [savedAt, setSavedAt] = useState(null);
   const [preview, setPreview] = useState(false);
   const [coverState, setCoverState] = useState('idle'); // idle | uploading | failed
+  const [coverErr, setCoverErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [touched, setTouched] = useState(false);
@@ -188,7 +189,8 @@ export default function CreatorProduct() {
       const r = await uploadCreatorImage(file, { max: 900, quality: 0.85 });
       setF((x) => ({ ...x, coverUrl: r.url }));
       setCoverState('idle');
-    } catch {
+    } catch (ex) {
+      setCoverErr(errMsg(ex));
       setCoverState('failed');
     }
   }
@@ -315,7 +317,7 @@ export default function CreatorProduct() {
               {coverState === 'uploading' ? t('creator.prod.uploading') : t(f.coverUrl ? 'creator.prod.changeCover' : 'creator.prod.uploadCover')}
             </button>
             <span className="hint">{t('creator.prod.coverHint')}</span>
-            {coverState === 'failed' && <span className="error-text">{t('errors.codes.upload_failed')}</span>}
+            {coverState === 'failed' && <span className="error-text">{coverErr || t('errors.codes.upload_failed')}</span>}
           </div>
         </div>
       </section>
@@ -509,4 +511,4 @@ export default function CreatorProduct() {
       {isNew && <span className="hint">{t('creator.prod.afterCreate')}</span>}
     </div>
   );
-      }
+          }
