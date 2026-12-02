@@ -16,6 +16,7 @@ import { dropCreatorCache } from '../utils/creatorPublic.js';
 import { rebuildIndex, saveChapter } from '../utils/productOps.js';
 import { enqueue as enqueueTranslation } from '../utils/translateQueue.js';
 import { ledgerLines } from '../utils/ledger.js';
+import finance from './adminFinance.js';
 
 const router = Router();
 
@@ -28,6 +29,8 @@ router.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
+
+router.use('/finance', finance);
 
 const LANGS = ['bn', 'en', 'ja', 'zh', 'ms', 'es'];
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
