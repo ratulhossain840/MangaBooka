@@ -87,18 +87,20 @@ function Editor({ product, chapterId, nextNumber, onClose, onSaved }) {
     const list = files.slice(0, Math.max(0, room));
     setUp({ done: 0, total: list.length, failed: 0 });
     let failed = 0;
+    let lastErr = '';
     const got = [];
     for (let i = 0; i < list.length; i++) {
       try {
         const r = await uploadCreatorImage(list[i], { max: 1600, quality: 0.82 });
         got.push(r.url);
-      } catch {
+      } catch (ex) {
         failed++;
+        lastErr = errMsg(ex);
       }
       setUp({ done: i + 1, total: list.length, failed });
     }
     setPages((p) => [...p, ...got]);
-    setUp(failed ? { done: list.length, total: list.length, failed } : null);
+    setUp(failed ? { done: list.length, total: list.length, failed, why: lastErr } : null);
   }
 
   const move = (i, d) =>
@@ -167,7 +169,7 @@ function Editor({ product, chapterId, nextNumber, onClose, onSaved }) {
             {uploading ? t('creator.prod.ch.uploadingN', { done: fmtNumber(up.done), total: fmtNumber(up.total) }) : t('creator.prod.ch.addPages')}
           </button>
           <span className="hint">{t('creator.prod.ch.pagesHint')}</span>
-          {up && !uploading && up.failed > 0 && <span className="error-text">{t('creator.prod.ch.failedN', { n: fmtNumber(up.failed) })}</span>}
+          {up && !uploading && up.failed > 0 && <span className="error-text">{t('creator.prod.ch.failedN', { n: fmtNumber(up.failed) })}{up.why ? ' — ' + up.why : ''}</span>}
           {pages.length === 0 && !uploading && <span className="muted small">{t('creator.prod.ch.noPages')}</span>}
           <div className="pg-grid">
             {pages.map((u, i) => (
