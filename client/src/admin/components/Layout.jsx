@@ -42,6 +42,8 @@ const TABS = [
 const MORE = [
   ['/reviews', 'প্রোডাক্ট অনুমোদন'],
   ['/creators', 'ক্রিয়েটর'],
+  ['/payouts', 'ক্রিয়েটর পেআউট'],
+  ['/reconcile', 'হিসাব মেলান'],
   ['/copyright', 'কপিরাইট রিপোর্ট'],
   ['/offers', 'অফার ও ছাড়'],
   ['/links', 'লিংক ও বিজ্ঞাপন'],
@@ -140,4 +142,4 @@ export default function Layout({ user, onLogout }) {
       )}
     </div>
   );
-}
+  }
