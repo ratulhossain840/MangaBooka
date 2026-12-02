@@ -8,6 +8,7 @@
 // অনুমোদন/বাতিল শুধু মালিক অ্যাডমিন প্যানেল থেকে করে (admin.js)। পেআউট বদলের প্রতিটি ইতিহাস জমা থাকে (হিসাবের জন্য)।
 
 import { Router } from 'express';
+import { cleanBase64, uploadToImgbb } from '../utils/imgbbUpload.js';
 import { db, FieldValue } from '../firebaseAdmin.js';
 import { requireAuth, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { cleanProfile, cleanPayout, creatorView } from '../utils/creators.js';
@@ -378,33 +379,14 @@ router.delete('/products/:id/chapters/:cid', approved, asyncHandler(async (req, 
   res.json({ ok: true });
 }));
 
-// ---- ছবি আপলোড (কভার ও মাঙ্গার পেজ). imgbb কী সার্ভারেই থাকে, ব্রাউজারে যায় না ----
-// body: { image: "<base64, data: প্রিফিক্স ছাড়া>" } -> { url }। ক্লায়েন্ট আগে ছবি ছোট করে পাঠায়।
-router.post('/upload', approved, limiter(150, 10), asyncHandler(async (req, res) => {
-  const key = String(process.env.IMGBB_KEY || '').trim().replace(/^["']+|["']+$/g, '');
-  if (!key) throw httpError(503, 'upload_off');
-  const image = String(req.body?.image || '').replace(/^data:image\/[a-z+.-]+;base64,/i, '');
-  if (!image || image.length > 3_500_000 || !/^[A-Za-z0-9+/=]+$/.test(image)) throw httpError(400, 'image_invalid');
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 25000);
-  try {
-    const r = await fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(key), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ image }),
-      signal: ctl.signal,
-    });
-    const json = await r.json().catch(() => null);
-    if (!r.ok || !json || !json.success) throw new Error('imgbb ' + r.status);
-    const url = json.data && (json.data.display_url || json.data.url);
-    if (!url) throw new Error('imgbb no url');
-    res.json({ url });
-  } catch (e) {
-    console.error('[creator upload]', e && e.message);
-    throw httpError(502, 'upload_failed');
-  } finally {
-    clearTimeout(timer);
-  }
+// ---- ছবি আপলোড (কভার, মাঙ্গার পেজ, প্রোফাইল ছবি/ব্যানার). imgbb কী সার্ভারেই থাকে ----
+// body: { image: "<base64>" } -> { url }। যেকোনো লগইন করা ক্রিয়েটর (অনুমোদনের আগেও, প্রোফাইল ছবির জন্য); স্থগিত নয়।
+router.post('/upload', limiter(200, 10), asyncHandler(async (req, res) => {
+  const s = await refOf(req.user.uid).get();
+  if (!s.exists) throw httpError(403, 'creator_not_found');
+  if (s.data().status === 'suspended') throw httpError(403, 'creator_suspended');
+  const image = cleanBase64(req.body && req.body.image);
+  res.json({ url: await uploadToImgbb(image, 'creator upload') });
 }));
 
 export default router;
