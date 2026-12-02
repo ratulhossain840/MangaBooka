@@ -17,6 +17,8 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { content } from './api.js';
 import { useI18n } from './i18n/index.js';
+import InstallBanner from './components/InstallBanner.jsx';
+import PullRefresh from './components/PullRefresh.jsx';
 
 // ---- ঐচ্ছিক লোড: ফাইল থাকলে আসে, না থাকলে বাদ ----
 const pageLoaders = import.meta.glob('./pages/*.jsx');
@@ -113,6 +115,8 @@ function Layout() {
       </main>
       {!reading && BottomNav && <BottomNav />}
       {ToastHost && <ToastHost />}
+      <InstallBanner />
+      <PullRefresh />
     </div>
   );
 }
@@ -202,4 +206,4 @@ export default function App() {
       </AuthProvider>
     </MarketProvider>
   );
-                      }
+}
