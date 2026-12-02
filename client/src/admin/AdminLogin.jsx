@@ -17,7 +17,8 @@ const MSG = {
 };
 
 export default function AdminLogin() {
-  const { login, firebaseReady } = useAuth();
+  const { login, reset, firebaseReady } = useAuth();
+  const [info, setInfo] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +35,18 @@ export default function AdminLogin() {
       setErr(MSG[authErrorKey(ex)] || 'লগইন করা যায়নি, আবার চেষ্টা করুন');
     } finally {
       setBusy(false);
+    }
+  }
+
+  // পাসওয়ার্ড ভুলে গেলে: ইমেইলে রিসেট লিংক যায় (Firebase)। ইমেইলও না পেলে Firebase Console → Authentication → Users → ওই ইউজারের ⋮ → Reset password
+  async function forgot() {
+    setErr('');
+    setInfo('');
+    try {
+      await reset(email);
+      setInfo('পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে (স্প্যাম ফোল্ডারও দেখুন)');
+    } catch (ex) {
+      setErr(MSG[authErrorKey(ex)] || 'ইমেইল পাঠানো যায়নি, ইমেইলটি ঠিক আছে কি দেখুন');
     }
   }
 
@@ -57,11 +70,15 @@ export default function AdminLogin() {
         </div>
 
         {err && <div className="error-text">{err}</div>}
+        {info && <div className="alert ok small">{info}</div>}
 
         <button type="submit" className="btn btn-primary btn-block" disabled={busy || !firebaseReady}>
           {busy ? 'লগইন হচ্ছে…' : 'লগইন'}
         </button>
+        <button type="button" className="btn btn-ghost btn-block" onClick={forgot} disabled={!firebaseReady || !email}>
+          পাসওয়ার্ড ভুলে গেছেন?
+        </button>
       </form>
     </div>
   );
-    }
+                 }
