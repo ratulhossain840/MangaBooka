@@ -14,9 +14,20 @@ const isStandalone = () => {
     return false;
   }
 };
-const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') && !window.MSStream;
+const UA = () => navigator.userAgent || '';
+const isIOS = () => (/iphone|ipad|ipod/i.test(UA()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream;
+// কোন ব্রাউজারে আছে: inapp (ফেসবুক/মেসেঞ্জার/ইনস্টাগ্রাম/ওয়েবভিউ — এখানে ইনস্টল হয় না), ios-safari, ios-other, samsung, firefox, chrome
+export function installEnv() {
+  const ua = UA();
+  if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|Snapchat|; wv\)|WebView/i.test(ua)) return 'inapp';
+  if (isIOS()) return /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua) ? 'ios_other' : 'ios_safari';
+  if (/SamsungBrowser/i.test(ua)) return 'samsung';
+  if (/Firefox/i.test(ua)) return 'firefox';
+  return 'chrome';
+}
+export const installed = isStandalone;
 
-export default function InstallButton({ className = '' }) {
+export default function InstallButton({ className = '', onDone }) {
   const { t } = useI18n();
   const [can, setCan] = useState(!!window.__installPrompt);
   const [done, setDone] = useState(isStandalone());
@@ -49,6 +60,7 @@ export default function InstallButton({ className = '' }) {
       try {
         await p.prompt();
         await p.userChoice;
+        if (onDone) onDone();
       } catch {
         /* ignore */
       }
@@ -62,7 +74,7 @@ export default function InstallButton({ className = '' }) {
       <button type="button" className="btn btn-primary btn-block" onClick={onClick}>
         {t('install.button')}
       </button>
-      {showIos && <p className="alert small">{ios ? t('install.ios') : t('install.manual')}</p>}
+      {showIos && <p className="alert small">{t('install.env.' + installEnv())}</p>}
     </div>
   );
-         }
+    }
