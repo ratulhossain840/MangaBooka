@@ -17,6 +17,7 @@ import { rebuildIndex, saveChapter } from '../utils/productOps.js';
 import { enqueue as enqueueTranslation } from '../utils/translateQueue.js';
 import { ledgerLines } from '../utils/ledger.js';
 import finance from './adminFinance.js';
+import { cleanBase64, uploadToImgbb, imgbbKey } from '../utils/imgbbUpload.js';
 
 const router = Router();
 
@@ -55,6 +56,21 @@ router.get('/me', (req, res) => res.json({ ok: true, uid: req.user?.uid || null 
 // imgbb কী ব্রাউজারে রাখা হয় না, অ্যাডমিন লগইনের পর এখান থেকে পায়
 // চাবির আগে-পরে ফাঁকা জায়গা বা " ' থাকলে ছেঁটে নেয় (Render এ পেস্টের সময় প্রায়ই ঢুকে যায়)
 router.get('/imgbb-key', (req, res) => res.json({ key: String(process.env.IMGBB_KEY || '').trim().replace(/^["']+|["']+$/g, '') || null }));
+
+// অ্যাডমিনের ছবি আপলোড (সার্ভারের মাধ্যমে — ব্রাউজার থেকে সরাসরি imgbb নয়)
+router.post('/upload', limiter(200, 10), asyncHandler(async (req, res) => {
+  res.json({ url: await uploadToImgbb(cleanBase64(req.body && req.body.image), 'admin upload') });
+}));
+// আপলোড ঠিক আছে কিনা পরীক্ষা: ১ পিক্সেলের ছবি পাঠিয়ে দেখে (কী আছে? ঠিক? imgbb সাড়া দিচ্ছে?)
+router.get('/upload-test', asyncHandler(async (req, res) => {
+  if (!imgbbKey()) return res.json({ ok: false, code: 'upload_off' });
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  try {
+    res.json({ ok: true, url: await uploadToImgbb(PNG, 'upload-test') });
+  } catch (e) {
+    res.json({ ok: false, code: e.message || 'upload_failed' });
+  }
+}));
 
 // ================= ড্যাশবোর্ড =================
 router.get('/dashboard', asyncHandler(async (req, res) => {
