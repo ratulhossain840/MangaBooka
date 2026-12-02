@@ -328,7 +328,15 @@
     "button": "Install app",
     "ios": "On iPhone: tap the Share button, then choose Add to Home Screen.",
     "manual": "Tap the ⋮ menu at the top right of Chrome, then choose \"Install app\" or \"Add to Home screen\".",
-    "installed": "App installed"
+    "installed": "App installed",
+    "env": {
+      "inapp": "Install does not work inside this app browser (Facebook/Messenger etc.). Tap the ⋮ menu and choose \"Open in browser\", then tap Install again.",
+      "ios_safari": "iPhone: tap the Share button (⬆), scroll down, choose \"Add to Home Screen\", then \"Add\".",
+      "ios_other": "On iPhone, install works only from Safari. Open this link in Safari, then Share (⬆) → \"Add to Home Screen\".",
+      "samsung": "Tap the ☰ menu → \"Add page to\" → \"Home screen\".",
+      "firefox": "Tap the ⋮ menu → \"Install\" (or \"Add to Home screen\").",
+      "chrome": "In Chrome tap the ⋮ menu at the top right → \"Install app\" or \"Add to Home screen\". If it is missing, browse a little and try again."
+    }
   },
   "market": {
     "country": "Country",
@@ -393,7 +401,25 @@
       "cover_invalid": "The cover link is not valid",
       "upload_off": "Image upload is turned off right now",
       "upload_failed": "Image upload failed. Try again.",
-      "image_invalid": "The image is not valid or too large"
+      "image_invalid": "The image is not valid or too large",
+      "username_invalid": "Username must be 3–20 characters (a–z, 0–9, _)",
+      "username_reserved": "This username is not allowed",
+      "username_taken": "This username is already taken",
+      "url_invalid": "The link must start with https://",
+      "already_verified": "You are already verified",
+      "trx_invalid": "Enter the TrxID correctly (no spaces)",
+      "txid_invalid": "Invalid TXID (must start with 0x, 66 characters)",
+      "verify_pending": "Your previous request is still being checked",
+      "trx_used": "This TrxID/TXID has already been used",
+      "rights_required": "Tick the copyright declaration",
+      "genres_required": "Choose at least one genre",
+      "genres_invalid": "Invalid genre (maximum 3)",
+      "meta_invalid": "Invalid details",
+      "name_required": "Enter your name",
+      "email_invalid": "Invalid email",
+      "message_short": "Please describe it in more detail (at least 20 characters)",
+      "image_unreadable": "This image could not be read. Use a JPG or PNG (iPhone HEIC: Settings > Camera > Formats > Most Compatible).",
+      "upload_key_invalid": "The image upload key (IMGBB_KEY) is wrong. Please tell the owner."
     }
   },
   "pages": {
@@ -567,7 +593,9 @@
         "title": "Title added",
         "cover": "Cover added",
         "price": "At least one valid price",
-        "chapters": "At least one chapter"
+        "chapters": "At least one chapter",
+        "genre": "Choose a genre",
+        "rights": "Confirm the copyright declaration"
       },
       "save": "Save",
       "saved": "Saved",
@@ -592,6 +620,36 @@
         "add": "New chapter",
         "edit": "Edit",
         "confirmDelete": "Delete this chapter?"
+      },
+      "meta": {
+        "title": "Credits & category",
+        "author": "Author (writer)",
+        "artist": "Artist (illustrator)",
+        "coAuthor": "Co-author",
+        "artistHint": "If the story and the art are by different people, write both names",
+        "publisher": "Publisher / studio",
+        "genres": "Genres (up to 3)",
+        "genresHint": "Readers use genres to find books",
+        "tags": "Tags",
+        "tagsHint": "Comma-separated, up to 8",
+        "rating": "Content rating",
+        "rating_all": "All ages",
+        "rating_teen": "Teen",
+        "rating_mature": "Mature",
+        "pubStatus": "Publication status",
+        "pub_ongoing": "Ongoing",
+        "pub_completed": "Completed",
+        "rightsTitle": "Copyright declaration",
+        "rightsText": "This content is yours, or you hold permission to publish it. Do not use anyone else's artwork or writing without permission. If a copyright complaint arrives you must provide proof, otherwise the product is removed and your account may be suspended.",
+        "rightsCheck": "I confirm that I own the copyright to this content or have permission to publish it, and that it follows the law and the site rules.",
+        "preview": "Preview",
+        "previewClose": "Close preview",
+        "previewNote": "This is roughly how readers will see it in the store.",
+        "autosaved": "Draft saved automatically ({time})",
+        "byAuthor": "By {name}",
+        "byArtist": "Art by {name}",
+        "byCoAuthor": "With {name}",
+        "byPublisher": "Publisher: {name}"
       }
     },
     "dash": {
@@ -616,6 +674,85 @@
       "history": "Payout history",
       "noPayouts": "No payouts yet.",
       "rule": "Payouts are made on the 5th of every month. No refunds. You earn exactly 70% of each sale."
+    },
+    "username": "Username",
+    "usernameHint": "3–20 characters: lowercase letters, numbers and _. Your public link: {url}",
+    "publicTitle": "Public profile",
+    "avatar": "Change profile picture",
+    "banner": "Change banner",
+    "bannerHint": "A wide image works best for the banner",
+    "viewPublic": "View public profile",
+    "verified": "Verified creator",
+    "pub": {
+      "notFound": "Creator not found",
+      "writesIn": "Writes in {lang}",
+      "works": "Published works ({n})",
+      "noWorks": "No published works yet",
+      "by": "By"
+    },
+    "social": {
+      "website": "Website",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "youtube": "YouTube"
+    },
+    "vf": {
+      "sent": "Request sent. The owner will check it",
+      "title": "Verified badge",
+      "done": "You are verified ✔",
+      "doneText": "The badge shows next to your name on your profile and every product.",
+      "about": "A verified badge tells readers you are a checked creator. It appears next to your name on your profile and all your product pages. After you pay the fee, the owner checks it and turns the badge on.",
+      "rules": "One-time fee. The fee is non-refundable. The owner may remove the badge if rules are broken.",
+      "pending": "Your request is waiting to be checked. TrxID:",
+      "rejected": "Request rejected, reason",
+      "step1": "Step 1: Send {amount}",
+      "step2": "Step 2: Enter the transaction code",
+      "submit": "Submit request",
+      "get": "Get verified badge"
+    },
+    "genre": {
+      "action": "Action",
+      "adventure": "Adventure",
+      "romance": "Romance",
+      "fantasy": "Fantasy",
+      "comedy": "Comedy",
+      "drama": "Drama",
+      "horror": "Horror",
+      "mystery": "Mystery",
+      "scifi": "Sci-Fi",
+      "sports": "Sports",
+      "slice_of_life": "Slice of life",
+      "historical": "Historical",
+      "business": "Business",
+      "self_dev": "Self-development",
+      "education": "Education",
+      "tech": "Technology",
+      "health": "Health",
+      "religion": "Religion",
+      "fiction": "Fiction",
+      "nonfiction": "Non-fiction",
+      "kids": "Kids"
+    },
+    "reject": {
+      "cover_quality": "Cover image quality",
+      "content_quality": "Content quality",
+      "missing_content": "Missing or incomplete content",
+      "wrong_info": "Wrong or misleading information",
+      "price": "Price problem",
+      "copyright": "Copyright concern",
+      "policy": "Against site policy",
+      "other": "Other reason"
     }
+  },
+  "report": {
+    "link": "Report a copyright issue",
+    "title": "Copyright complaint",
+    "hint": "If you believe this work infringes your or someone else's copyright, tell us. The owner will review it and decide.",
+    "name": "Your name",
+    "email": "Your email",
+    "message": "What is the problem and why do you think so (at least 20 characters)",
+    "proof": "Link to the original work",
+    "send": "Send complaint",
+    "sent": "Thank you, your complaint was sent. We will review it."
   }
-    }
+  }
