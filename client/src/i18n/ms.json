@@ -328,7 +328,15 @@
     "button": "Pasang aplikasi",
     "ios": "Pada iPhone: ketik butang Kongsi, kemudian pilih Add to Home Screen.",
     "installed": "Aplikasi telah dipasang",
-    "manual": "Ketik menu ⋮ di bahagian atas kanan Chrome, kemudian pilih \"Pasang aplikasi\" atau \"Tambah ke skrin utama\"."
+    "manual": "Ketik menu ⋮ di bahagian atas kanan Chrome, kemudian pilih \"Pasang aplikasi\" atau \"Tambah ke skrin utama\".",
+    "env": {
+      "inapp": "Pemasangan tidak berfungsi dalam pelayar aplikasi ini (Facebook/Messenger dll). Ketik menu ⋮ dan pilih \"Buka dalam pelayar\", kemudian ketik Pasang semula.",
+      "ios_safari": "iPhone: ketik butang Kongsi (⬆), skrol ke bawah, pilih \"Add to Home Screen\", kemudian \"Add\".",
+      "ios_other": "Di iPhone, pemasangan hanya melalui Safari. Buka pautan ini dalam Safari, kemudian Kongsi (⬆) → \"Add to Home Screen\".",
+      "samsung": "Ketik menu ☰ → \"Add page to\" → \"Home screen\".",
+      "firefox": "Ketik menu ⋮ → \"Install\" (atau \"Add to Home screen\").",
+      "chrome": "Dalam Chrome ketik menu ⋮ di kanan atas → \"Install app\" atau \"Add to Home screen\". Jika tiada, layari sebentar dan cuba lagi."
+    }
   },
   "market": {
     "country": "Negara",
@@ -393,7 +401,25 @@
       "cover_invalid": "Pautan muka depan tidak sah",
       "upload_off": "Muat naik imej dimatikan buat masa ini",
       "upload_failed": "Muat naik imej gagal. Cuba lagi.",
-      "image_invalid": "Imej tidak sah atau terlalu besar"
+      "image_invalid": "Imej tidak sah atau terlalu besar",
+      "username_invalid": "Nama pengguna mesti 3–20 aksara (a–z, 0–9, _)",
+      "username_reserved": "Nama pengguna ini tidak dibenarkan",
+      "username_taken": "Nama pengguna ini sudah diambil",
+      "url_invalid": "Pautan mesti bermula dengan https://",
+      "already_verified": "Anda sudah disahkan",
+      "trx_invalid": "Masukkan TrxID dengan betul (tanpa ruang)",
+      "txid_invalid": "TXID tidak sah (mesti bermula dengan 0x, 66 aksara)",
+      "verify_pending": "Permohonan terdahulu masih disemak",
+      "trx_used": "TrxID/TXID ini sudah digunakan",
+      "rights_required": "Tandakan pengakuan hak cipta",
+      "genres_required": "Pilih sekurang-kurangnya satu genre",
+      "genres_invalid": "Genre tidak sah (maksimum 3)",
+      "meta_invalid": "Butiran tidak sah",
+      "name_required": "Masukkan nama anda",
+      "email_invalid": "E-mel tidak sah",
+      "message_short": "Sila terangkan dengan lebih terperinci (sekurang-kurangnya 20 aksara)",
+      "image_unreadable": "Imej tidak dapat dibaca. Gunakan JPG atau PNG (HEIC iPhone: Tetapan > Kamera > Format > Paling Serasi).",
+      "upload_key_invalid": "Kunci muat naik imej (IMGBB_KEY) salah. Sila maklumkan pemilik."
     }
   },
   "pages": {
@@ -567,7 +593,9 @@
         "title": "Tajuk ditambah",
         "cover": "Muka depan ditambah",
         "price": "Sekurang-kurangnya satu harga sah",
-        "chapters": "Sekurang-kurangnya satu bab"
+        "chapters": "Sekurang-kurangnya satu bab",
+        "genre": "Pilih genre",
+        "rights": "Sahkan pengakuan hak cipta"
       },
       "save": "Simpan",
       "saved": "Disimpan",
@@ -592,6 +620,36 @@
         "add": "Bab baharu",
         "edit": "Sunting",
         "confirmDelete": "Padam bab ini?"
+      },
+      "meta": {
+        "title": "Kredit & kategori",
+        "author": "Pengarang (penulis)",
+        "artist": "Artis (pelukis)",
+        "coAuthor": "Pengarang bersama",
+        "artistHint": "Jika cerita dan lukisan oleh orang berbeza, tulis kedua-dua nama",
+        "publisher": "Penerbit / studio",
+        "genres": "Genre (sehingga 3)",
+        "genresHint": "Pembaca menggunakan genre untuk mencari buku",
+        "tags": "Teg",
+        "tagsHint": "Dipisahkan koma, sehingga 8",
+        "rating": "Penilaian kandungan",
+        "rating_all": "Semua umur",
+        "rating_teen": "Remaja",
+        "rating_mature": "Dewasa",
+        "pubStatus": "Status penerbitan",
+        "pub_ongoing": "Sedang berjalan",
+        "pub_completed": "Tamat",
+        "rightsTitle": "Pengakuan hak cipta",
+        "rightsText": "Kandungan ini milik anda, atau anda mempunyai kebenaran untuk menerbitkannya. Jangan guna karya atau tulisan orang lain tanpa kebenaran. Jika aduan hak cipta diterima, anda mesti memberi bukti, jika tidak produk akan dibuang dan akaun anda mungkin digantung.",
+        "rightsCheck": "Saya mengesahkan bahawa saya memiliki hak cipta kandungan ini atau mempunyai kebenaran untuk menerbitkannya, dan ia mematuhi undang-undang serta peraturan laman.",
+        "preview": "Pratonton",
+        "previewClose": "Tutup pratonton",
+        "previewNote": "Beginilah lebih kurang pembaca akan melihatnya di kedai.",
+        "autosaved": "Draf disimpan secara automatik ({time})",
+        "byAuthor": "Oleh {name}",
+        "byArtist": "Lukisan oleh {name}",
+        "byCoAuthor": "Bersama {name}",
+        "byPublisher": "Penerbit: {name}"
       }
     },
     "dash": {
@@ -616,6 +674,85 @@
       "history": "Sejarah bayaran",
       "noPayouts": "Belum ada bayaran.",
       "rule": "Bayaran dibuat pada 5hb setiap bulan. Tiada bayaran balik. Anda mendapat tepat 70% daripada setiap jualan."
+    },
+    "username": "Nama pengguna",
+    "usernameHint": "3–20 aksara: huruf kecil, nombor dan _. Pautan awam anda: {url}",
+    "publicTitle": "Profil awam",
+    "avatar": "Tukar gambar profil",
+    "banner": "Tukar sepanduk",
+    "bannerHint": "Gambar lebar paling sesuai untuk sepanduk",
+    "viewPublic": "Lihat profil awam",
+    "verified": "Pencipta disahkan",
+    "pub": {
+      "notFound": "Pencipta tidak ditemui",
+      "writesIn": "Menulis dalam {lang}",
+      "works": "Karya diterbitkan ({n})",
+      "noWorks": "Belum ada karya diterbitkan",
+      "by": "Oleh"
+    },
+    "social": {
+      "website": "Laman web",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "youtube": "YouTube"
+    },
+    "vf": {
+      "sent": "Permohonan dihantar. Pemilik akan menyemak",
+      "title": "Lencana disahkan",
+      "done": "Anda telah disahkan ✔",
+      "doneText": "Lencana dipaparkan di sebelah nama anda pada profil dan setiap produk.",
+      "about": "Lencana disahkan memberitahu pembaca bahawa anda pencipta yang telah disemak. Ia dipaparkan di sebelah nama anda pada profil dan semua halaman produk. Selepas anda membayar yuran, pemilik menyemak dan mengaktifkan lencana.",
+      "rules": "Yuran sekali bayar. Yuran tidak boleh dikembalikan. Pemilik boleh membuang lencana jika peraturan dilanggar.",
+      "pending": "Permohonan anda menunggu semakan. TrxID:",
+      "rejected": "Permohonan ditolak, sebab",
+      "step1": "Langkah 1: Hantar {amount}",
+      "step2": "Langkah 2: Masukkan kod transaksi",
+      "submit": "Hantar permohonan",
+      "get": "Dapatkan lencana disahkan"
+    },
+    "genre": {
+      "action": "Aksi",
+      "adventure": "Pengembaraan",
+      "romance": "Romantik",
+      "fantasy": "Fantasi",
+      "comedy": "Komedi",
+      "drama": "Drama",
+      "horror": "Seram",
+      "mystery": "Misteri",
+      "scifi": "Sains fiksyen",
+      "sports": "Sukan",
+      "slice_of_life": "Kehidupan harian",
+      "historical": "Sejarah",
+      "business": "Perniagaan",
+      "self_dev": "Pembangunan diri",
+      "education": "Pendidikan",
+      "tech": "Teknologi",
+      "health": "Kesihatan",
+      "religion": "Agama",
+      "fiction": "Fiksyen",
+      "nonfiction": "Bukan fiksyen",
+      "kids": "Kanak-kanak"
+    },
+    "reject": {
+      "cover_quality": "Kualiti imej muka depan",
+      "content_quality": "Kualiti kandungan",
+      "missing_content": "Kandungan tiada atau tidak lengkap",
+      "wrong_info": "Maklumat salah atau mengelirukan",
+      "price": "Masalah harga",
+      "copyright": "Kebimbangan hak cipta",
+      "policy": "Bertentangan dengan dasar laman",
+      "other": "Sebab lain"
     }
+  },
+  "report": {
+    "link": "Laporkan isu hak cipta",
+    "title": "Aduan hak cipta",
+    "hint": "Jika anda percaya karya ini melanggar hak cipta anda atau orang lain, sila maklumkan. Pemilik akan menyemak dan membuat keputusan.",
+    "name": "Nama anda",
+    "email": "E-mel anda",
+    "message": "Apakah masalahnya dan mengapa anda berpendapat begitu (sekurang-kurangnya 20 aksara)",
+    "proof": "Pautan ke karya asal",
+    "send": "Hantar aduan",
+    "sent": "Terima kasih, aduan anda telah dihantar. Kami akan menyemaknya."
   }
   }
