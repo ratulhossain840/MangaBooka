@@ -46,6 +46,8 @@ const TranslateStatus = page('TranslateStatus');
 const Creators = page('Creators');
 const Reviews = page('Reviews');
 const Copyright = page('Copyright');
+const Payouts = page('Payouts');
+const Reconcile = page('Reconcile');
 
 const NAV = [
   ['/', 'ড্যাশবোর্ড', true],
@@ -54,6 +56,8 @@ const NAV = [
   ['/support', 'সাপোর্ট'],
   ['/reviews', 'প্রোডাক্ট অনুমোদন'],
   ['/creators', 'ক্রিয়েটর'],
+  ['/payouts', 'ক্রিয়েটর পেআউট'],
+  ['/reconcile', 'হিসাব মেলান'],
   ['/copyright', 'কপিরাইট রিপোর্ট'],
   ['/offers', 'অফার'],
   ['/links', 'লিংক ও বিজ্ঞাপন'],
@@ -176,6 +180,8 @@ function Gate() {
         <Route path="products/:id" element={<ProductForm />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="copyright" element={<Copyright />} />
+        <Route path="payouts" element={<Payouts />} />
+        <Route path="reconcile" element={<Reconcile />} />
         <Route path="creators" element={<Creators />} />
         <Route path="offers" element={<Offers />} />
         <Route path="links" element={<LinksAds />} />
@@ -195,4 +201,4 @@ export default function AdminApp() {
       </BrowserRouter>
     </AuthProvider>
   );
-   }
+  }
