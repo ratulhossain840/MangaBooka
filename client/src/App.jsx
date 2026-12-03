@@ -195,6 +195,8 @@ export default function App() {
                 <Route path="terms" element={<StaticPages page="terms" />} />
                 <Route path="privacy" element={<StaticPages page="privacy" />} />
                 <Route path="refund" element={<StaticPages page="refund" />} />
+                <Route path="creator-terms" element={<StaticPages page="creatorTerms" />} />
+                <Route path="creator-help" element={<StaticPages page="creatorHelp" />} />
                 <Route path="contact" element={<StaticPages page="contact" />} />
                 <Route path="read/:productId" element={<ReadRoute />} />
                 <Route path="home" element={<Navigate to="/" replace />} />
