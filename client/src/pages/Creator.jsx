@@ -381,6 +381,14 @@ export default function Creator() {
           {(c.status === 'pending' || c.status === 'approved') && <Form initial={c} onDone={done} canMedia={c.status === 'approved'} />}
         </>
       )}
+      <div className="row wrap" style={{ gap: 8, marginTop: 16 }}>
+        <Link to="/creator-help" className="chip">
+          {t('pages.creatorHelp.title')}
+        </Link>
+        <Link to="/creator-terms" className="chip">
+          {t('pages.creatorTerms.title')}
+        </Link>
+      </div>
     </div>
   );
-    }
+  }
