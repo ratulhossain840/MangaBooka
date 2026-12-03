@@ -38,7 +38,7 @@ export function ShopPage({ type }) {
     <div className="stack wide-page" style={{ gap: 16 }}>
       <div className="shop-head">
         <h1 className="grad-text">{t(type === 'manga' ? 'shop.mangaTitle' : 'shop.ebookTitle')}</h1>
-        <span className="shop-count">{list.started && !list.error ? t('shop.count', { n: fmtNumber(list.total) }) : ''}</span>
+        <span className="shop-count">{list.started && !list.error ? t(list.total === 1 ? 'shop.count1' : 'shop.count', { n: fmtNumber(list.total) }) : ''}</span>
       </div>
 
       <div className="shop-bar">
