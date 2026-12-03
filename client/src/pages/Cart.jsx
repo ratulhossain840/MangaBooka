@@ -62,7 +62,7 @@ export default function Cart() {
   return (
     <div className="stack wide-page">
       <h1 className="page-title">
-        <span className="grad-text">{t('cart.title')}</span> <span className="muted small">({t('cart.items', { n: fmtNumber(cart.count) })})</span>
+        <span className="grad-text">{t('cart.title')}</span> <span className="muted small">({t(cart.count === 1 ? 'cart.items1' : 'cart.items', { n: fmtNumber(cart.count) })})</span>
       </h1>
 
       {cart.notice === 'marketChanged' && (
@@ -124,4 +124,4 @@ export default function Cart() {
       </div>
     </div>
   );
-          }
+      }
