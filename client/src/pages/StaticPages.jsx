@@ -9,8 +9,8 @@ import { useI18n } from '../i18n/index.js';
 import NotFound from './NotFound.jsx';
 import '../styles/account.css';
 
-const PAGES = ['howto', 'about', 'faq', 'terms', 'privacy', 'refund', 'contact'];
-const PATHS = { howto: '/how-to', about: '/about', faq: '/faq', terms: '/terms', privacy: '/privacy', refund: '/refund', contact: '/contact' };
+const PAGES = ['howto', 'about', 'faq', 'terms', 'privacy', 'refund', 'creatorTerms', 'creatorHelp', 'contact'];
+const PATHS = { howto: '/how-to', about: '/about', faq: '/faq', terms: '/terms', privacy: '/privacy', refund: '/refund', creatorTerms: '/creator-terms', creatorHelp: '/creator-help', contact: '/contact' };
 const asList = (v) => (Array.isArray(v) ? v : []);
 
 export default function StaticPages({ page }) {
@@ -27,7 +27,7 @@ export default function StaticPages({ page }) {
         ))}
       </ol>
     );
-  } else if (page === 'faq') {
+  } else if (page === 'faq' || page === 'creatorHelp') {
     body = (
       <div className="stack">
         {asList(t(key + '.items')).map((it, i) => (
@@ -38,7 +38,7 @@ export default function StaticPages({ page }) {
         ))}
       </div>
     );
-  } else if (page === 'terms' || page === 'privacy' || page === 'refund') {
+  } else if (page === 'terms' || page === 'privacy' || page === 'refund' || page === 'creatorTerms') {
     body = (
       <ul className="info-list">
         {asList(t(key + '.items')).map((s, i) => (
@@ -63,6 +63,16 @@ export default function StaticPages({ page }) {
     <div className="info">
       <h1 className="grad-text">{t(key + '.title')}</h1>
       {body}
+      {page === 'terms' && (
+        <p className="muted small">
+          {t('pages.terms.creatorNote')} <Link to="/creator-terms">{t('pages.creatorTerms.title')}</Link>
+        </p>
+      )}
+      {page === 'creatorHelp' && (
+        <Link to="/support" className="btn">
+          {t('nav.support')}
+        </Link>
+      )}
       <div className="divider" />
       <div className="row wrap">
         {PAGES.filter((p) => p !== page).map((p) => (
@@ -73,4 +83,4 @@ export default function StaticPages({ page }) {
       </div>
     </div>
   );
-              }
+    }
