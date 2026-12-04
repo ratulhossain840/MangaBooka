@@ -374,4 +374,30 @@
 .shop-count {
   font-size: 13px;
   color: var(--text-2);
-  }
+}
+
+/* ================= হোম: ছোট ও সুন্দর মাপ (আগে টাইল অনেক বড় ছিল) ================= */
+.hero { padding: 16px 14px; gap: 12px; }
+.hero h1 { font-size: clamp(22px, 6vw, 34px); }
+.hero-sub { font-size: 14px; }
+.hero-tiles { gap: 8px; }
+.tile {
+  flex-direction: row; align-items: center; justify-content: flex-start;
+  gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 14px; font-size: 15px;
+}
+.tile-ic { width: 30px; height: 30px; border-radius: 10px; flex: none; }
+.tile-ic svg { width: 18px; height: 18px; }
+.tile-go { flex: 1; min-width: 0; }
+.tile-go svg { width: 16px; height: 16px; }
+@media (min-width: 900px) {
+  .tile { min-height: 52px; padding: 8px 16px; font-size: 16px; }
+}
+/* হোমের খোঁজা বার */
+.home-search {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 6px;
+  padding: 4px 4px 4px 12px; border-radius: 16px; background: rgba(8, 6, 20, 0.55); border: 1px solid var(--border-hi);
+}
+.home-search > svg { flex: none; color: var(--text-3); }
+.home-search .input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent; padding: 0 4px; box-shadow: none; }
+.home-search .select { flex: none; width: auto; max-width: 96px; min-height: 36px; padding: 0 8px; font-size: 13px; }
+.home-search .btn { flex: none; }
