@@ -77,7 +77,8 @@
     "category": "Kategori",
     "count": "{n} item",
     "empty": "Tiada item ditemui",
-    "endOfList": "Anda sudah melihat semuanya"
+    "endOfList": "Anda sudah melihat semuanya",
+    "count1": "1 item"
   },
   "card": {
     "badge": {
@@ -137,7 +138,8 @@
     "keepShopping": "Teruskan membeli-belah",
     "digitalNote": "Produk digital, tiada caj penghantaran",
     "marketChanged": "Harga berubah kerana kawasan anda berubah. Sila semak troli anda.",
-    "alreadyOwned": "Sudah ada dalam pustaka anda"
+    "alreadyOwned": "Sudah ada dalam pustaka anda",
+    "items1": "1 item"
   },
   "checkout": {
     "title": "Pembayaran",
@@ -419,7 +421,12 @@
       "email_invalid": "E-mel tidak sah",
       "message_short": "Sila terangkan dengan lebih terperinci (sekurang-kurangnya 20 aksara)",
       "image_unreadable": "Imej tidak dapat dibaca. Gunakan JPG atau PNG (HEIC iPhone: Tetapan > Kamera > Format > Paling Serasi).",
-      "upload_key_invalid": "Kunci muat naik imej (IMGBB_KEY) salah. Sila maklumkan pemilik."
+      "upload_key_invalid": "Kunci muat naik imej (IMGBB_KEY) salah. Sila maklumkan pemilik.",
+      "withdraw_pending": "Anda sudah ada permohonan pengeluaran yang menunggu.",
+      "no_balance": "Belum ada baki untuk dikeluarkan.",
+      "payout_missing": "Isi butiran bayaran dahulu.",
+      "withdraw_conflict": "Baki anda berubah. Sila cuba lagi.",
+      "withdraw_invalid": "Permintaan tidak sah."
     }
   },
   "pages": {
@@ -470,7 +477,8 @@
         "Kandungan adalah untuk bacaan peribadi anda. Jangan salin, jual semula atau kongsikannya.",
         "Harga yang dipaparkan semasa anda membuat pesanan ialah harga yang anda bayar.",
         "Pesanan boleh ditolak atau dibatalkan jika pembayaran tidak dapat disahkan."
-      ]
+      ],
+      "creatorNote": "Pencipta menjual di MangaBooka mengikut Syarat Pencipta."
     },
     "privacy": {
       "title": "Privasi",
@@ -484,15 +492,62 @@
     "refund": {
       "title": "Bayaran balik dan masalah",
       "items": [
-        "Produk digital tidak boleh dipulangkan selepas akses diberikan.",
-        "Jika fail atau bab rosak atau tiada, hubungi Sokongan dan kami akan membetulkannya.",
-        "Jika pesanan anda ditolak, tiada akses diberikan. Hubungi Sokongan dengan kod pesanan anda.",
-        "Jika anda sudah membayar tetapi pembayaran tidak dapat dipadankan, Sokongan akan membantu anda menggunakan ID transaksi."
+        "Semua jualan adalah muktamad. Tiada sistem bayaran balik.",
+        "Jika fail atau bab rosak atau hilang, hubungi Sokongan dan kami akan membetulkannya.",
+        "Jika pesanan ditolak, tiada akses diberikan. Hubungi Sokongan dengan kod pesanan anda.",
+        "Jika anda sudah membayar tetapi pembayaran tidak dapat dipadankan, Sokongan akan membantu menggunakan ID transaksi."
       ]
     },
     "contact": {
       "title": "Hubungi kami",
       "body": "Perlukan bantuan? Buka Sokongan daripada menu. Kami membalas di dalam aplikasi."
+    },
+    "creatorTerms": {
+      "title": "Syarat Pencipta",
+      "items": [
+        "Anda hanya boleh menjual manga dan ebook yang anda miliki atau mempunyai hak ke atasnya. Karya curi atau salinan akan dibuang dan akaun boleh digantung.",
+        "Pemilik menyemak setiap produk. Hanya produk yang diluluskan dijual. Mengedit produk yang diluluskan menghantarnya semula untuk semakan.",
+        "Anda menetapkan harga dan mata wang sendiri.",
+        "Pembeli membayar 100% kepada pemilik tapak. Anda menerima 70% setiap jualan dan tapak menyimpan 30%.",
+        "Pendapatan dibayar pada 5hb setiap bulan untuk jualan bulan sebelumnya.",
+        "Bayaran minimum: ৳1300 di Bangladesh, $10 di tempat lain. Baki yang lebih kecil kekal dalam akaun sehingga mencapai minimum.",
+        "Bayaran dihantar ke butiran bKash, Nagad atau USDT dalam profil anda. Pastikan ia betul.",
+        "Tiada sistem bayaran balik. Semua jualan adalah muktamad.",
+        "Lencana disahkan berharga ৳263 di Bangladesh atau $3 di tempat lain. Pemilik memberikannya selepas menyemak pembayaran anda."
+      ]
+    },
+    "creatorHelp": {
+      "title": "Bantuan Pencipta",
+      "items": [
+        {
+          "q": "Bagaimana menjadi pencipta?",
+          "a": "Buka halaman Pencipta, log masuk, isi profil dan mohon. Pemilik menyemak setiap permohonan."
+        },
+        {
+          "q": "Bagaimana memuat naik manga?",
+          "a": "Pergi ke Produk saya > Baharu. Masukkan tajuk, kulit, harga dan butiran, kemudian tambah bab dengan imej halaman. Tekan Hantar apabila siap."
+        },
+        {
+          "q": "Berapa lama kelulusan?",
+          "a": "Pemilik menyemak setiap produk secara manual. Anda akan menerima notifikasi apabila diluluskan atau ditolak."
+        },
+        {
+          "q": "Mengapa produk saya ditolak?",
+          "a": "Penolakan menunjukkan sebab. Betulkan perkara itu dan hantar semula."
+        },
+        {
+          "q": "Bila saya dibayar?",
+          "a": "Pada 5hb setiap bulan untuk bulan sebelumnya, apabila baki mencapai bayaran minimum."
+        },
+        {
+          "q": "Bagaimana mendapat lencana disahkan?",
+          "a": "Buka Pencipta > Sahkan, bayar yuran dan hantar ID transaksi. Pemilik memberikan lencana selepas menyemak."
+        },
+        {
+          "q": "Seseorang menyalin karya saya. Apa sekarang?",
+          "a": "Guna butang Lapor pada halaman produk. Pemilik menyemak laporan dan boleh menurunkan produk."
+        }
+      ]
     }
   },
   "creator": {
@@ -660,8 +715,6 @@
       "pending": "Menunggu bayaran",
       "paid": "Telah dibayar",
       "salesN": "{n} jualan",
-      "eligible": "Baki anda telah melepasi minimum. Anda akan dibayar pada {date}.",
-      "notEligible": "Bayaran minimum ialah {min}. Lagi {left} untuk layak. Tarikh bayaran seterusnya: {date}.",
       "chart": "Pendapatan 6 bulan lepas",
       "emptyTitle": "Belum ada jualan",
       "emptyText": "Selepas karya anda diluluskan dan terjual, pendapatan akan dipaparkan di sini.",
@@ -673,7 +726,20 @@
       "truncated": "Hanya 5,000 jualan terkini dikira di sini.",
       "history": "Sejarah bayaran",
       "noPayouts": "Belum ada bayaran.",
-      "rule": "Bayaran dibuat pada 5hb setiap bulan. Tiada bayaran balik. Anda mendapat tepat 70% daripada setiap jualan."
+      "rule": "Bayaran dibuat pada 5hb setiap bulan, atau lebih awal apabila anda mengeluarkan. Tiada bayaran balik. Anda mendapat tepat 70% setiap jualan.",
+      "reservedNote": "{amount} berada dalam permohonan pengeluaran, menunggu pemilik.",
+      "wdNote": "Seluruh baki anda dibayar secara automatik menjelang {date}. Mahu lebih awal? Ketik Keluarkan dan pemilik akan menyemak dan menghantar.",
+      "withdraw": "Keluarkan {amount}",
+      "needPayout": "Isi butiran bayaran dahulu",
+      "wdConfirm": "Mohon pengeluaran {amount}?",
+      "wdSent": "Permohonan dihantar. Pemilik akan menyemaknya.",
+      "wdHist": "Permohonan pengeluaran",
+      "wd": {
+        "pending": "Menunggu pemilik",
+        "approved": "Dibayar",
+        "rejected": "Ditolak",
+        "approving": "Diproses"
+      }
     },
     "username": "Nama pengguna",
     "usernameHint": "3–20 aksara: huruf kecil, nombor dan _. Pautan awam anda: {url}",
@@ -688,7 +754,7 @@
       "writesIn": "Menulis dalam {lang}",
       "works": "Karya diterbitkan ({n})",
       "noWorks": "Belum ada karya diterbitkan",
-      "by": "Oleh"
+      "by": "Pencipta"
     },
     "social": {
       "website": "Laman web",
@@ -742,7 +808,11 @@
       "copyright": "Kebimbangan hak cipta",
       "policy": "Bertentangan dengan dasar laman",
       "other": "Sebab lain"
-    }
+    },
+    "ctaCenter": "Pusat Pencipta",
+    "ctaCenterSub": "Pendapatan, produk dan pengeluaran",
+    "ctaPending": "Permohonan sedang disemak",
+    "ctaPendingSub": "Pemilik sedang menyemak — lihat status"
   },
   "report": {
     "link": "Laporkan isu hak cipta",
@@ -755,4 +825,4 @@
     "send": "Hantar aduan",
     "sent": "Terima kasih, aduan anda telah dihantar. Kami akan menyemaknya."
   }
-  }
+    }
