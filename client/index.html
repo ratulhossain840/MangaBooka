@@ -23,6 +23,10 @@
     <meta name="twitter:image" content="/icons/og-image.png" />
 
     <link rel="manifest" href="/manifest.json" />
+    <script>
+      /* ইনস্টল ইভেন্ট সবার আগে ধরে রাখে (অ্যাপের কোড লোডের আগেই ব্রাউজার এটা ছুড়ে দিতে পারে) */
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__installPrompt = e; window.dispatchEvent(new Event('mb-install-ready')); });
+    </script>
     <link rel="icon" href="/icons/favicon.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
