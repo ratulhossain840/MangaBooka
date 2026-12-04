@@ -4,7 +4,7 @@
 // এবং প্রোডাক্টের সারি: বাছাই করা, নতুন, জনপ্রিয়, অফারে। স্টাইল: styles/home.css
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { catalog } from '../api.js';
 import { useI18n } from '../i18n/index.js';
 import { useMarket } from '../context/MarketContext.jsx';
@@ -21,6 +21,34 @@ const SECTIONS = [
 ];
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' };
+
+// হোমের খোঁজা: লিখে মাঙ্গা বা ই-বুক বেছে খুঁজুন (শপ পেজ খুলে সেখানে ফলাফল দেখায়)
+function HomeSearch() {
+  const { t } = useI18n();
+  const nav = useNavigate();
+  const [text, setText] = useState('');
+  const [type, setType] = useState('manga');
+  const go = (e) => {
+    e.preventDefault();
+    nav(`/${type}` + (text.trim() ? '?q=' + encodeURIComponent(text.trim()) : ''));
+  };
+  return (
+    <form className="home-search" onSubmit={go} role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" {...S} aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input className="input" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('common.searchPlaceholder')} aria-label={t('common.search')} enterKeyHint="search" />
+      <select className="select" value={type} onChange={(e) => setType(e.target.value)} aria-label={t('home.searchIn')}>
+        <option value="manga">{t('nav.manga')}</option>
+        <option value="ebook">{t('nav.ebook')}</option>
+      </select>
+      <button type="submit" className="btn btn-primary btn-sm">
+        {t('common.search')}
+      </button>
+    </form>
+  );
+}
 
 function Arrow() {
   return (
@@ -174,6 +202,7 @@ export default function Home() {
         <div className="hero-copy">
           <h1 className="grad-text">{t('home.heroTitle')}</h1>
           <p className="hero-sub">{t('home.heroSub')}</p>
+          <HomeSearch />
         </div>
         <div className="hero-tiles">
           <Link to="/manga" className="tile manga">
