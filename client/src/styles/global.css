@@ -931,3 +931,31 @@ body { overscroll-behavior-y: contain; } /* টানলে পেছনের �
   display: grid; place-items: center; background: rgba(20, 16, 36, 0.95); border: 1px solid rgba(255, 143, 177, 0.5); color: #ff8fb1; font-size: 22px; pointer-events: none; }
 .ptr-ic.spin { display: inline-block; animation: ptrspin 0.7s linear infinite; }
 @keyframes ptrspin { to { transform: rotate(360deg); } }
+
+/* ================= পলিশ: মাপ ঠিক, লেখা বাইরে যাবে না, জায়গা নষ্ট নয় ================= */
+.stack > *, .row > *, .panel, .glow-panel, .alert, .field { min-width: 0; }
+.panel, .glow-panel, .alert, .code-box, .error-text { overflow-wrap: anywhere; }
+h1 { font-size: clamp(22px, 5.6vw, 28px); }
+h2 { font-size: clamp(18px, 4.6vw, 22px); }
+/* বাটন: লম্বা লেখা ভেঙে নিচে নামে (আগে বাইরে বেরিয়ে যেত), মাপ সব জায়গায় এক রকম */
+.btn { white-space: normal; padding: 8px 16px; min-height: 44px; font-size: 15px; }
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13.5px; }
+.btn-lg { min-height: 48px; padding: 10px 20px; font-size: 16px; border-radius: 16px; }
+.btn-block { width: 100%; }
+.row > .btn.grow, .row > .btn { flex: 1 1 0; }
+.row > .btn-sm { flex: 0 0 auto; }
+.input, select.input, textarea.input { width: 100%; min-width: 0; font-size: 16px; } /* ১৬px: ফোনে ফোকাসে জুম হয় না */
+.alert { padding: 10px 12px; line-height: 1.5; }
+.panel { padding: 14px; }
+.stack { gap: 10px; }
+.chip { white-space: nowrap; }
+table { width: 100%; display: block; overflow-x: auto; }
+/* মাঙ্গা/ই-বুক আপলোডের নিচের বাটন বার: আগে লেখার সাথে লেগে যেত, এখন আলাদা বক্সে */
+.cr-save {
+  padding: 8px; margin-top: 14px; gap: 8px;
+  background: rgba(14, 11, 28, 0.94); border: 1px solid var(--border-hi); border-radius: 18px;
+  backdrop-filter: blur(10px); box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+}
+.cr-save .btn { min-height: 46px; }
+.cr { padding-bottom: 24px; }
+.install-banner .btn { min-height: 42px; }
