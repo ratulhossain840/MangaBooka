@@ -9,7 +9,8 @@ import { httpError } from '../middleware/auth.js';
 
 export const LANGS = ['bn', 'en', 'ja', 'zh', 'ms', 'es'];
 export const PAYOUT_METHODS = ['bkash', 'nagad', 'usdt_bep20', 'usdt_erc20'];
-export const MIN_PAYOUT = { BDT: 1300, USD: 10 };
+// ন্যূনতম পেআউট নেই (মালিকের নিয়ম: যত টাকাই জমুক, ৫ তারিখে বা উত্তোলন অনুরোধে পাওয়া যাবে)। দরকারে এখানে অঙ্ক দিন।
+export const MIN_PAYOUT = { BDT: 0, USD: 0 };
 
 // ইউজারনেম: ৩–২০ অক্ষর, ছোট হাতের ইংরেজি অক্ষর/সংখ্যা/আন্ডারস্কোর। পাবলিক লিংক: /creator/<username>
 export const RESERVED_USERNAMES = ['products', 'dashboard', 'new', 'admin', 'api', 'help', 'support', 'mangabooka', 'owner', 'official', 'settings', 'login', 'register', 'verify'];
