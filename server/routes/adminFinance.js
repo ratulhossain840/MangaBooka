@@ -13,6 +13,7 @@ import { asyncHandler, httpError } from '../middleware/auth.js';
 import { pushToUser } from './notify.js';
 import { MIN_PAYOUT } from '../utils/creators.js';
 import { monthKey } from '../utils/ledger.js';
+import { releaseLines } from '../utils/withdraw.js';
 
 const router = Router();
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -41,7 +42,11 @@ function pendingBy(lines, cutoff) {
   const by = {};
   for (const l of lines) {
     if (l.payoutId || !l.month || l.month > cutoff || !CUR.includes(l.currency)) continue;
-    const g = (by[l.currency] ||= { currency: l.currency, amount: 0, count: 0, ids: [] });
+    const g = (by[l.currency] ||= { currency: l.currency, amount: 0, count: 0, ids: [], reserved: 0 });
+    if (l.reqId) {
+      g.reserved += l.creatorShare || 0; // তোলার অনুরোধে আটকানো — আলাদা অনুমোদনে যাবে
+      continue;
+    }
     g.amount += l.creatorShare || 0;
     g.count += 1;
     g.ids.push(l.id);
@@ -51,14 +56,14 @@ function pendingBy(lines, cutoff) {
 
 // ---------- পেআউটের তালিকা (কার কত পাওনা) ----------
 router.get('/payouts/due', asyncHandler(async (req, res) => {
-  const cutoff = MONTH.test(String(req.query.cutoff || '')) ? String(req.query.cutoff) : prevMonth();
+  const cutoff = MONTH.test(String(req.query.cutoff || '')) ? String(req.query.cutoff) : monthKey(); // ডিফল্ট: চলতি মাস পর্যন্ত সব জমা
   const cs = await db.collection('creators').where('status', 'in', ['approved', 'suspended']).limit(500).get();
   const rows = [];
   for (const d of cs.docs) {
     const c = d.data();
     const by = pendingBy(await linesOf(d.id), cutoff);
     for (const g of Object.values(by)) {
-      if (g.amount <= 0) continue;
+      if (g.amount <= 0 && g.reserved <= 0) continue;
       const min = minOf(g.currency);
       rows.push({
         uid: d.id,
@@ -68,6 +73,7 @@ router.get('/payouts/due', asyncHandler(async (req, res) => {
         payout: c.payout || null,
         currency: g.currency,
         amount: g.amount,
+        reserved: g.reserved,
         count: g.count,
         min,
         eligible: g.amount >= min,
@@ -79,8 +85,15 @@ router.get('/payouts/due', asyncHandler(async (req, res) => {
   const started = await db.collection('payouts').where('month', '==', cutoff).limit(500).get();
   const st = Object.fromEntries(started.docs.map((x) => [x.id, x.data().status]));
   for (const r of rows) r.state = st[r.payoutId] || null;
+  const totals = {};
+  for (const r of rows) {
+    const t = (totals[r.currency] ||= { amount: 0, reserved: 0, people: 0 });
+    t.amount += r.amount;
+    t.reserved += r.reserved;
+    t.people += 1;
+  }
   rows.sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.amount - a.amount);
-  res.json({ cutoff, rows });
+  res.json({ cutoff, rows, totals });
 }));
 
 // ---------- পেআউট দেওয়া হলো (টাকা নিজে পাঠিয়ে তারপর এটা চাপুন) ----------
@@ -170,6 +183,79 @@ router.get('/payouts', asyncHandler(async (req, res) => {
     })
     .sort((a, b) => (b.at || 0) - (a.at || 0));
   res.json({ items });
+}));
+
+// ---------- টাকা তোলার অনুরোধ (ক্রিয়েটর "উত্তোলন" চাপলে আসে; আপনি হাতে approve/reject করেন) ----------
+router.get('/withdrawals', asyncHandler(async (req, res) => {
+  const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : 'pending';
+  const q = await db.collection('withdrawals').where('status', '==', status).limit(200).get();
+  const items = q.docs
+    .map((d) => {
+      const w = d.data();
+      return { id: d.id, sellerId: w.sellerId, penName: w.penName, country: w.country, currency: w.currency, amount: w.amount, lines: w.lines, method: w.method, account: w.account, ref: w.ref || null, rejectReason: w.rejectReason || null, at: ms(w.createdAt) };
+    })
+    .sort((a, b) => (b.at || 0) - (a.at || 0));
+  res.json({ items });
+}));
+
+// approve = আপনি নিজে টাকা পাঠিয়েছেন; body: { ref: পাঠানোর লেনদেনের কোড/নোট }
+router.post('/withdrawals/:id/approve', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const ref = String((req.body && req.body.ref) || '').trim().slice(0, 120);
+  if (ref.length < 4) throw httpError(400, 'আপনার পাঠানো লেনদেনের কোড/নোট লিখুন (কমপক্ষে ৪ অক্ষর)');
+  const wref = db.doc('withdrawals/' + req.params.id);
+  let w;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(wref);
+    if (!s.exists) throw httpError(404, 'অনুরোধ নেই');
+    w = s.data();
+    if (!['pending', 'approving'].includes(w.status)) throw httpError(409, 'আগেই সিদ্ধান্ত হয়েছে');
+    tx.update(wref, { status: 'approving' });
+  });
+  const pid = 'wd_' + req.params.id;
+  const data = {
+    sellerId: w.sellerId,
+    penName: w.penName,
+    currency: w.currency,
+    amount: w.amount,
+    lines: w.lines,
+    lineIds: w.lineIds,
+    month: monthKey(),
+    method: w.method,
+    account: w.account,
+    ref,
+    status: 'processing',
+    source: 'withdrawal',
+    createdAt: FieldValue.serverTimestamp(),
+    paidBy: req.user?.uid || null,
+  };
+  try {
+    await db.doc('payouts/' + pid).create(data);
+  } catch {
+    /* আগের চেষ্টায় তৈরি হয়ে থাকলে চলবে */
+  }
+  const cur = (await db.doc('payouts/' + pid).get()).data();
+  await finish(pid, { ...data, lineIds: cur.lineIds });
+  await wref.update({ status: 'approved', ref, payoutId: pid, decidedAt: FieldValue.serverTimestamp(), decidedBy: req.user?.uid || null });
+  res.json({ ok: true });
+}));
+
+router.post('/withdrawals/:id/reject', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const reason = String((req.body && req.body.reason) || '').trim().slice(0, 300);
+  if (!reason) throw httpError(400, 'কারণ লিখুন (ক্রিয়েটর দেখবে)');
+  const wref = db.doc('withdrawals/' + req.params.id);
+  let w;
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(wref);
+    if (!s.exists) throw httpError(404, 'অনুরোধ নেই');
+    w = s.data();
+    if (w.status !== 'pending') throw httpError(409, 'আগেই সিদ্ধান্ত হয়েছে');
+    tx.update(wref, { status: 'rejected', rejectReason: reason, decidedAt: FieldValue.serverTimestamp(), decidedBy: req.user?.uid || null });
+  });
+  await releaseLines(req.params.id, w.lineIds || []); // টাকা আবার ক্রিয়েটরের জমায় ফিরে যায়
+  pushToUser(w.sellerId, { title: 'MangaBooka', body: 'টাকা তোলার অনুরোধ বাতিল: ' + reason, url: '/creator/dashboard', tag: 'wd-' + req.params.id });
+  res.json({ ok: true });
 }));
 
 // ---------- হিসাব মেলানো ----------
