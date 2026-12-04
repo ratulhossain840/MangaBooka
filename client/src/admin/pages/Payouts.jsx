@@ -1,7 +1,7 @@
 // FILE: Payouts.jsx
 // PATH: client/src/admin/pages/Payouts.jsx (রিপোতে client/src/admin/pages ফোল্ডারের ভেতরে — নতুন ফাইল)
 // কাজ: ক্রিয়েটরদের মাসিক পেআউট (প্রতি মাসের ৫ তারিখে গত মাসের পাওনা)। ধাপ: ১) ক্রিয়েটরের bKash/Nagad/USDT নম্বর কপি করুন, ২) নিজে টাকা পাঠান,
-// ৩) পাঠানোর লেনদেনের কোড লিখে "পাঠিয়েছি" চাপুন — তখন খাতায় চিহ্ন বসে ও ক্রিয়েটর নোটিফিকেশন পায়। ন্যূনতম ৳১৩০০ / $১০ না হলে "জমা থাকবে" (পরের মাসে যোগ হবে)।
+// ৩) পাঠানোর লেনদেনের কোড লিখে "পাঠিয়েছি" চাপুন — তখন খাতায় চিহ্ন বসে ও ক্রিয়েটর নোটিফিকেশন পায়। কোনো ন্যূনতম নেই। ক্রিয়েটর "টাকা তুলুন" চাপলে অনুরোধ আসে — আপনি টাকা পাঠিয়ে approve বা কারণসহ reject করেন।
 // অঙ্ক সার্ভার নিজে খাতা থেকে হিসাব করে; এই পেজ শুধু দেখায়।
 
 import { useCallback, useEffect, useState } from 'react';
@@ -47,9 +47,8 @@ function Row({ r, cutoff, onDone }) {
       <span className="small muted">
         {r.country} · {r.count}টি বিক্রি{r.status === 'suspended' ? ' · ⚠ ক্রিয়েটর বন্ধ করা' : ''}
       </span>
-      {!r.eligible ? (
-        <div className="alert small">ন্যূনতম {money(r.min, r.currency)} হয়নি — এই মাসে দেবেন না, পরের মাসে জমা থেকে যোগ হবে।</div>
-      ) : r.state === 'processing' ? (
+      {r.reserved > 0 && <span className="small" style={{ color: 'var(--warn)' }}>আরও {money(r.reserved, r.currency)} "তোলার অনুরোধে" আছে (আলাদা ট্যাবে)</span>}
+      {r.state === 'processing' ? (
         <div className="alert warn small">এই পেআউট মাঝপথে আটকে আছে — "ইতিহাস" ট্যাব থেকে শেষ করুন।</div>
       ) : r.state === 'paid' ? (
         <div className="alert ok small">এই মাসের পেআউট দেওয়া হয়ে গেছে।</div>
@@ -88,8 +87,90 @@ function Row({ r, cutoff, onDone }) {
   );
 }
 
+function Withdrawals({ onChange }) {
+  const [items, setItems] = useState(null);
+  const [err, setErr] = useState('');
+  const [openId, setOpenId] = useState('');
+  const [mode, setMode] = useState('');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => {
+    setErr('');
+    adm.get('/finance/withdrawals?status=pending').then((r) => setItems(r.items)).catch((e) => setErr(admErr(e)));
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  async function act(id) {
+    if (busy) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await adm.post(`/finance/withdrawals/${id}/${mode}`, mode === 'approve' ? { ref: text.trim() } : { reason: text.trim() });
+      setOpenId('');
+      setText('');
+      setMode('');
+      load();
+      if (onChange) onChange();
+    } catch (e) {
+      setErr(admErr(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!items && !err) return <div className="page-loading" style={{ minHeight: 100 }}><div className="spinner" /></div>;
+  return (
+    <div className="stack" style={{ gap: 12 }}>
+      {err && <div className="alert danger small">{err}</div>}
+      {items && items.length === 0 && <div className="empty">কোনো তোলার অনুরোধ নেই</div>}
+      {(items || []).map((w) => (
+        <div key={w.id} className="panel stack" style={{ gap: 8 }}>
+          <div className="row between">
+            <b>{w.penName}</b>
+            <b style={{ fontSize: 18 }}>{money(w.amount, w.currency)}</b>
+          </div>
+          <span className="small muted">
+            {w.country} · {w.lines}টি বিক্রি · {when(w.at)}
+          </span>
+          <span className="small">
+            {METHOD[w.method] || w.method}: <b style={{ overflowWrap: 'anywhere' }}>{w.account}</b>{' '}
+            <button type="button" className="btn btn-sm" onClick={() => copy(w.account)}>
+              কপি
+            </button>
+          </span>
+          {openId !== w.id ? (
+            <div className="row">
+              <button type="button" className="btn btn-primary grow" onClick={() => { setOpenId(w.id); setMode('approve'); setText(''); }}>
+                ✔ Approve
+              </button>
+              <button type="button" className="btn btn-danger grow" onClick={() => { setOpenId(w.id); setMode('reject'); setText(''); }}>
+                ✖ Reject
+              </button>
+            </div>
+          ) : (
+            <div className="stack">
+              <div className="alert small">
+                {mode === 'approve' ? `আগে ওই নম্বরে ${money(w.amount, w.currency)} নিজে পাঠান, তারপর লেনদেনের কোড লিখে নিশ্চিত করুন।` : 'কারণ লিখুন — ক্রিয়েটর দেখবে। টাকা আবার তার জমায় ফিরে যাবে।'}
+              </div>
+              <input className="input" placeholder={mode === 'approve' ? 'আপনার পাঠানো লেনদেনের কোড' : 'বাতিলের কারণ'} value={text} onChange={(e) => setText(e.target.value)} maxLength={mode === 'approve' ? 120 : 300} autoCapitalize="off" spellCheck={false} />
+              <div className="row">
+                <button type="button" className={'btn grow ' + (mode === 'approve' ? 'btn-primary' : 'btn-danger')} disabled={busy || text.trim().length < (mode === 'approve' ? 4 : 1)} onClick={() => act(w.id)}>
+                  {busy ? '…' : mode === 'approve' ? 'নিশ্চিত — পাঠিয়েছি' : 'হ্যাঁ, বাতিল করুন'}
+                </button>
+                <button type="button" className="btn grow" disabled={busy} onClick={() => setOpenId('')}>
+                  না
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Payouts() {
-  const [tab, setTab] = useState('due');
+  const [tab, setTab] = useState('req');
   const [cutoff, setCutoff] = useState('');
   const [due, setDue] = useState(null);
   const [hist, setHist] = useState(null);
@@ -98,6 +179,7 @@ export default function Payouts() {
 
   const load = useCallback(() => {
     setErr('');
+    if (tab === 'req') return;
     if (tab === 'due') {
       adm
         .get('/finance/payouts/due' + (cutoff ? '?cutoff=' + cutoff : ''))
@@ -134,12 +216,15 @@ export default function Payouts() {
       <div className="row between">
         <h1>ক্রিয়েটর পেআউট</h1>
         <HelpHint title="প্রতি মাসের ৫ তারিখে কী করবেন">
-          ১) এখানে গত মাসের পাওনা দেখুন। ২) ন্যূনতম (৳১৩০০ / $১০) পার হলে ক্রিয়েটরের নম্বর কপি করে নিজে টাকা পাঠান। ৩) পাঠানোর কোড লিখে "নিশ্চিত" চাপুন। যাদের ন্যূনতম হয়নি তাদের টাকা জমা থাকে, পরের মাসে যোগ হয়। অঙ্ক সার্ভার নিজে খাতা থেকে বের করে — আপনি কিছু টাইপ করবেন না।
+          "তোলার অনুরোধ": ক্রিয়েটর টাকা তুলতে চাইলে এখানে আসে। নম্বরে টাকা পাঠিয়ে কোড লিখে Approve করুন, বা কারণসহ Reject করুন। "সবার ব্যালেন্স": ৫ তারিখে সবার জমা টাকা এখান থেকে দিন। কোনো ন্যূনতম নেই। অঙ্ক সার্ভার নিজে খাতা থেকে বের করে — আপনি কিছু টাইপ করবেন না।
         </HelpHint>
       </div>
       <div className="chips">
+        <button type="button" className={'chip' + (tab === 'req' ? ' active' : '')} onClick={() => setTab('req')}>
+          তোলার অনুরোধ
+        </button>
         <button type="button" className={'chip' + (tab === 'due' ? ' active' : '')} onClick={() => setTab('due')}>
-          দেওয়ার তালিকা
+          সবার ব্যালেন্স
         </button>
         <button type="button" className={'chip' + (tab === 'hist' ? ' active' : '')} onClick={() => setTab('hist')}>
           ইতিহাস
@@ -148,13 +233,25 @@ export default function Payouts() {
 
       {err && <div className="alert danger small">{err}</div>}
 
+      {tab === 'req' && <Withdrawals />}
+
       {tab === 'due' && (
         <>
           <div className="field">
             <label htmlFor="co">কোন মাস পর্যন্তের পাওনা</label>
             <input id="co" className="input" type="month" value={cutoff} onChange={(e) => setCutoff(e.target.value)} />
-            <span className="hint">সাধারণত গত মাস। ৫ ডিসেম্বরে নভেম্বর পর্যন্ত।</span>
+            <span className="hint">ডিফল্ট: চলতি মাস পর্যন্ত সব জমা টাকা। ৫ তারিখে সবাইকে এখান থেকে দিন।</span>
           </div>
+          {due && due.totals && Object.keys(due.totals).length > 0 && (
+            <div className="panel stack" style={{ gap: 4 }}>
+              <b>সব ক্রিয়েটরের মোট জমা (আপনার দেনা)</b>
+              {Object.entries(due.totals).map(([cur, t]) => (
+                <span key={cur} className="small">
+                  {cur}: <b>{money(t.amount, cur)}</b> ({t.people} জন){t.reserved > 0 ? ` + তোলার অনুরোধে ${money(t.reserved, cur)}` : ''}
+                </span>
+              ))}
+            </div>
+          )}
           {!due && !err && (
             <div className="page-loading" style={{ minHeight: 100 }}>
               <div className="spinner" />
@@ -200,4 +297,4 @@ export default function Payouts() {
       )}
     </div>
   );
-  }
+                   }
