@@ -233,7 +233,7 @@ const backToDraftIfLive = (p) => (p.approval === 'approved' || p.approval === 'r
 
 router.get('/products', approved, asyncHandler(async (req, res) => {
   const snap = await db.collection('products').where('sellerId', '==', req.user.uid).limit(200).get();
-  const items = snap.docs.map((d) => productView(d.id, d.data())).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const items = snap.docs.filter((d) => d.data().status !== 'deleted').map((d) => productView(d.id, d.data())).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   res.json({ items });
 }));
 
@@ -311,6 +311,14 @@ router.put('/products/:id', approved, limiter(60, 10), asyncHandler(async (req, 
   invalidateAll();
   const s = await ref.get();
   res.json({ product: productView(ref.id, s.data()) });
+}));
+
+// মুছে ফেলা: আসলে "মুছে ফেলা" চিহ্ন (soft delete) — দোকান ও আপনার তালিকা থেকে চলে যায়, কিন্তু আগে কেনা পাঠক ও আয়ের হিসাব ঠিক থাকে
+router.delete('/products/:id', approved, limiter(30, 10), asyncHandler(async (req, res) => {
+  const { ref } = await ownProduct(req);
+  await ref.update({ status: 'deleted', approval: 'deleted', featured: false, deletedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  invalidateAll();
+  res.json({ ok: true });
 }));
 
 router.post('/products/:id/submit', approved, asyncHandler(async (req, res) => {
@@ -493,6 +501,8 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
   res.json({
     withdrawals,
     hasPayout: !!(req.creator.payout && req.creator.payout.account),
+    payout: req.creator.payout || null,
+    country: req.creator.country,
     currencies: Object.values(by),
     top: Object.values(top).sort((a, b) => b.earned - a.earned).slice(0, 5),
     recent: rows.slice(0, 15),
@@ -507,7 +517,11 @@ router.post('/withdraw', approved, limiter(10, 10), asyncHandler(async (req, res
   const c = req.creator;
   const currency = String((req.body && req.body.currency) || '');
   if (!['BDT', 'USD'].includes(currency)) throw httpError(400, 'withdraw_invalid');
-  if (!c.payout || !c.payout.account) throw httpError(409, 'payout_missing');
+  // ফর্ম: কোথায় পাঠাবে (পদ্ধতি + নম্বর/ঠিকানা) — না দিলে প্রোফাইলে রাখা তথ্য
+  const form = req.body && req.body.method ? cleanPayout({ method: req.body.method, account: req.body.account }, c.country) : c.payout;
+  if (!form || !form.account) throw httpError(409, 'payout_missing');
+  if (currency === 'BDT' ? form.method === 'usdt' : form.method !== 'usdt') throw httpError(400, 'payout_method_invalid');
+  const note = String((req.body && req.body.note) || '').trim().slice(0, 200);
   const open = await db.collection('withdrawals').where('sellerId', '==', req.user.uid).where('status', '==', 'pending').limit(10).get();
   if (open.docs.some((d) => d.data().currency === currency)) throw httpError(409, 'withdraw_pending');
 
@@ -533,8 +547,9 @@ router.post('/withdraw', approved, limiter(10, 10), asyncHandler(async (req, res
       amount, // সার্ভার খাতা থেকে হিসাব করেছে
       lines: ids.length,
       lineIds: ids,
-      method: c.payout.method,
-      account: c.payout.account,
+      method: form.method,
+      account: form.account,
+      note,
       status: 'pending',
       createdAt: FieldValue.serverTimestamp(),
     });
