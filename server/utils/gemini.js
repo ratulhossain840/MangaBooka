@@ -30,9 +30,14 @@ const keyList = () => [
 ];
 export const keyCount = () => keyList().length;
 // ---------- মডেল বাছাই (নিজে থেকে) ----------
-// পুরনো মডেল (যেমন gemini-2.5-flash) নতুন ব্যবহারকারীর জন্য বন্ধ হলে 404 আসে। তখন গুগলের মডেল-তালিকা থেকে চালু flash মডেল নিজেই বেছে নেয়।
-// GEMINI_MODEL দিলে সেটা আগে চেষ্টা হয়; না চললে বাকিগুলো। বাছা মডেল মনে রাখা হয়।
-const FALLBACK = ['gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+// শুধু Gemini 3.5 ও তার উপরের টেক্সট মডেল ব্যবহার হয় (পুরনো মডেল গুগল বন্ধ করেছে)। একটা ব্যর্থ (404/বন্ধ) হলে পরেরটা নিজে চেষ্টা হয়।
+// ক্রম: নতুন flash আগে (সস্তা ও দ্রুত) → flash-lite → বাকি (যেমন argon/pro)। গুগলের মডেল-তালিকা থেকে নিজে খুঁজে নেয়।
+// GEMINI_MODEL দিলে (৩.৫+ হলে) সেটা সবার আগে।
+const MIN_VER = 3.5;
+const FALLBACK = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-4-argon'];
+const verOf = (n) => Number((/gemini-(\d+(?:\.\d+)?)/.exec(n) || [0, 0])[1]);
+const textOk = (n) => verOf(n) >= MIN_VER && !/live|tts|transcribe|image|audio|embed|robot|computer|translate|omni|veo|imagen|lyria/i.test(n);
+const rank = (n) => (/lite/i.test(n) ? 1 : /flash/i.test(n) ? 0 : 2);
 const badModels = new Set();
 let discovered = null;
 let discoveredAt = 0;
@@ -49,9 +54,8 @@ async function discover(key) {
     const list = (j.models || [])
       .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
       .map((m) => String(m.name || '').replace(/^models\//, ''))
-      .filter((n) => /^gemini-.*flash/.test(n) && !/image|tts|live|audio|exp|embed|robot|computer|preview-\d{2}-\d{4}/i.test(n));
-    const ver = (n) => Number((/gemini-(\d+(?:\.\d+)?)/.exec(n) || [0, 0])[1]);
-    list.sort((a, b) => Number(/latest/.test(b)) - Number(/latest/.test(a)) || ver(b) - ver(a) || Number(/lite/.test(a)) - Number(/lite/.test(b)));
+      .filter(textOk);
+    list.sort((a, b) => rank(a) - rank(b) || verOf(b) - verOf(a));
     discovered = list;
     discoveredAt = Date.now();
   } catch {
@@ -61,9 +65,9 @@ async function discover(key) {
 }
 
 async function pickModel(key) {
-  const env = (process.env.GEMINI_MODEL || '').trim();
   if (activeModel && !badModels.has(activeModel)) return activeModel;
-  const all = [env, ...(await discover(key)), ...FALLBACK].filter(Boolean);
+  const env = (process.env.GEMINI_MODEL || '').trim();
+  const all = [env && textOk(env) ? env : '', ...(await discover(key)), ...FALLBACK].filter(Boolean);
   return all.find((m) => !badModels.has(m)) || null;
 }
 
@@ -118,7 +122,7 @@ async function callModel(system, userText) {
     lastCallAt = Date.now();
 
     const model = await pickModel(p.key);
-    if (!model) throw err('কোনো চালু Gemini মডেল পাওয়া যায়নি (GEMINI_MODEL এ একটি চালু মডেলের নাম দিন)', 'NO_MODEL');
+    if (!model) throw err('কোনো চালু Gemini মডেল পাওয়া যায়নি (Gemini 3.5 বা তার উপরের কোনো মডেল আপনার চাবিতে চালু নেই)', 'NO_MODEL');
     let res;
     let txt = '';
     try {
@@ -267,4 +271,4 @@ export async function translateStrings(strings, to, { from = 'bn', context = '' 
     });
   }
   return out;
-      }
+        }
