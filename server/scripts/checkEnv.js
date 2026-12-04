@@ -41,7 +41,7 @@ export function checkEnv({ log = false } = {}) {
   else if (new Set(keys).size !== keys.length) add('warn', 'GEMINI_KEYS', 'একই কী একাধিকবার আছে');
   else if (keys.length < 3) add('warn', 'GEMINI_KEYS', `${keys.length}টি কী আছে (৩টি রাখার কথা)`);
   else add('ok', 'GEMINI_KEYS', `${keys.length}টি কী`);
-  if (!has('GEMINI_MODEL')) add('warn', 'GEMINI_MODEL', 'নেই, ডিফল্ট gemini-2.5-flash ব্যবহার হবে');
+  if (!has('GEMINI_MODEL')) add('warn', 'GEMINI_MODEL', 'নেই, চালু flash মডেল নিজে বেছে নেওয়া হবে');
   else add('ok', 'GEMINI_MODEL', 'আছে');
 
   if (!has('IMGBB_KEY')) add('warn', 'IMGBB_KEY', 'নেই, অ্যাডমিন থেকে ছবি আপলোড চলবে না');
