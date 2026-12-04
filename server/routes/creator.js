@@ -9,6 +9,7 @@
 
 import { Router } from 'express';
 import { cleanBase64, uploadToImgbb } from '../utils/imgbbUpload.js';
+import { reserveLines, releaseLines } from '../utils/withdraw.js';
 import { db, FieldValue } from '../firebaseAdmin.js';
 import { requireAuth, limiter, asyncHandler, httpError } from '../middleware/auth.js';
 import { cleanProfile, cleanPayout, creatorView } from '../utils/creators.js';
@@ -409,6 +410,7 @@ async function mySales(uid) {
       earned: x.creatorShare || 0,
       month: x.month,
       paid: !!x.payoutId,
+      reserved: !!x.reqId && !x.payoutId,
       at: ms(x.createdAt),
     };
   });
@@ -447,7 +449,7 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
   const months = lastMonths(6);
   const by = {}; // মুদ্রা অনুযায়ী
   const cur = (c) =>
-    (by[c] ||= { currency: c, total: 0, gross: 0, sales: 0, pending: 0, paid: 0, thisMonth: 0, series: months.map((m) => ({ month: m, earned: 0, sales: 0 })), min: MIN_PAYOUT[c] ? MIN_PAYOUT[c] * 100 : 0 });
+    (by[c] ||= { currency: c, total: 0, gross: 0, sales: 0, pending: 0, reserved: 0, paid: 0, thisMonth: 0, series: months.map((m) => ({ month: m, earned: 0, sales: 0 })), min: MIN_PAYOUT[c] ? MIN_PAYOUT[c] * 100 : 0 });
   const top = {};
   for (const r of rows) {
     const c = cur(r.currency);
@@ -455,6 +457,7 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
     c.gross += r.gross;
     c.sales += 1;
     if (r.paid) c.paid += r.earned;
+    else if (r.reserved) c.reserved += r.earned;
     else c.pending += r.earned;
     if (r.month === thisMonth) c.thisMonth += r.earned;
     const sm = c.series.find((x) => x.month === r.month);
@@ -467,7 +470,7 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
     t.sales += 1;
     t.earned += r.earned;
   }
-  for (const c of Object.values(by)) c.eligible = c.min > 0 && c.pending >= c.min;
+  for (const c of Object.values(by)) c.eligible = c.pending > 0 && c.pending >= c.min;
 
   const pq = await db.collection('payouts').where('sellerId', '==', req.user.uid).limit(200).get();
   const payouts = pq.docs
@@ -477,8 +480,19 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
     })
     .sort((a, b) => (b.at || 0) - (a.at || 0));
 
+  const wq = await db.collection('withdrawals').where('sellerId', '==', req.user.uid).limit(50).get();
+  const withdrawals = wq.docs
+    .map((d) => {
+      const x = d.data();
+      return { id: d.id, currency: x.currency, amount: x.amount || 0, status: x.status, rejectReason: x.rejectReason || null, at: ms(x.createdAt) };
+    })
+    .filter((x) => x.status !== 'creating')
+    .sort((a, b) => (b.at || 0) - (a.at || 0));
+
   res.set('Cache-Control', 'no-store');
   res.json({
+    withdrawals,
+    hasPayout: !!(req.creator.payout && req.creator.payout.account),
     currencies: Object.values(by),
     top: Object.values(top).sort((a, b) => b.earned - a.earned).slice(0, 5),
     recent: rows.slice(0, 15),
@@ -486,6 +500,49 @@ router.get('/stats', approved, asyncHandler(async (req, res) => {
     nextPayout: nextPayoutDate(),
     truncated: rows.length >= LEDGER_CAP,
   });
+}));
+
+// ---- টাকা তোলার অনুরোধ: জমা থাকা (এখনো দেওয়া হয়নি ও আটকানো নয়) সব টাকার জন্য; মালিক হাতে approve/reject করেন ----
+router.post('/withdraw', approved, limiter(10, 10), asyncHandler(async (req, res) => {
+  const c = req.creator;
+  const currency = String((req.body && req.body.currency) || '');
+  if (!['BDT', 'USD'].includes(currency)) throw httpError(400, 'withdraw_invalid');
+  if (!c.payout || !c.payout.account) throw httpError(409, 'payout_missing');
+  const open = await db.collection('withdrawals').where('sellerId', '==', req.user.uid).where('status', '==', 'pending').limit(10).get();
+  if (open.docs.some((d) => d.data().currency === currency)) throw httpError(409, 'withdraw_pending');
+
+  const q = await db.collection('ledger').where('sellerId', '==', req.user.uid).limit(LEDGER_CAP).get();
+  const ids = [];
+  let amount = 0;
+  for (const d of q.docs) {
+    const x = d.data();
+    if (x.currency !== currency || x.payoutId || x.reqId) continue;
+    ids.push(d.id);
+    amount += x.creatorShare || 0;
+  }
+  if (!ids.length || amount <= 0) throw httpError(409, 'no_balance');
+
+  const ref = db.collection('withdrawals').doc();
+  await reserveLines(ref.id, req.user.uid, ids);
+  try {
+    await ref.set({
+      sellerId: req.user.uid,
+      penName: c.penName,
+      country: c.country,
+      currency,
+      amount, // সার্ভার খাতা থেকে হিসাব করেছে
+      lines: ids.length,
+      lineIds: ids,
+      method: c.payout.method,
+      account: c.payout.account,
+      status: 'pending',
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  } catch (e) {
+    await releaseLines(ref.id, ids).catch(() => {});
+    throw e;
+  }
+  res.status(201).json({ ok: true, id: ref.id, amount });
 }));
 
 // সব বিক্রির লাইন (CSV ডাউনলোডের জন্য; ফাইল বানায় ব্রাউজার)
@@ -540,7 +597,12 @@ router.post('/verify', approved, limiter(10, 10), asyncHandler(async (req, res) 
   const ref = db.collection('verifyRequests').doc();
   await db.runTransaction(async (tx) => {
     const used = db.doc('usedTx/' + shaOf(trxId.toLowerCase()));
-    if ((await tx.get(used)).exists) throw httpError(409, 'trx_used');
+    const u = await tx.get(used);
+    if (u.exists) {
+      // আগের আবেদন বাতিল হয়ে থাকলে একই TrxID আবার দেওয়া যাবে (ভুল করে থেকে যাওয়া চিহ্ন ছেড়ে দিই)
+      const prev = u.data().verifyId ? await tx.get(db.doc('verifyRequests/' + u.data().verifyId)) : null;
+      if (!prev || !prev.exists || prev.data().status !== 'rejected') throw httpError(409, 'trx_used');
+    }
     tx.set(used, { verifyId: ref.id, createdAt: FieldValue.serverTimestamp() });
     tx.set(ref, {
       sellerId: req.user.uid,
