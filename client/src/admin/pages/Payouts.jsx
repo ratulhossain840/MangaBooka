@@ -138,6 +138,7 @@ function Withdrawals({ onChange }) {
               কপি
             </button>
           </span>
+          {w.note && <span className="small" style={{ overflowWrap: 'anywhere' }}>নোট: {w.note}</span>}
           {openId !== w.id ? (
             <div className="row">
               <button type="button" className="btn btn-primary grow" onClick={() => { setOpenId(w.id); setMode('approve'); setText(''); }}>
@@ -297,4 +298,4 @@ export default function Payouts() {
       )}
     </div>
   );
-                   }
+                                                       }
