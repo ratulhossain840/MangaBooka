@@ -15,7 +15,7 @@ import '../styles/creator.css';
 
 const csvCell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
 
-function Block({ c, nextPayout }) {
+function Block({ c, nextPayout, hasPayout, wBusy, onWithdraw }) {
   const { t, fmtMoney, fmtNumber, lang } = useI18n();
   const m = (minor) => fmtMoney(minor / 100, c.currency);
   const max = Math.max(1, ...c.series.map((s) => s.earned));
@@ -34,7 +34,6 @@ function Block({ c, nextPayout }) {
       return nextPayout;
     }
   })();
-  const missing = Math.max(0, c.min - c.pending);
 
   return (
     <section className="panel stack dash-block">
@@ -59,11 +58,17 @@ function Block({ c, nextPayout }) {
       </div>
       <span className="muted small">{t('creator.dash.salesN', { n: fmtNumber(c.sales) })}</span>
 
-      <div className={'alert small ' + (c.eligible ? 'ok' : 'warn')}>
-        {c.eligible
-          ? t('creator.dash.eligible', { date })
-          : t('creator.dash.notEligible', { min: m(c.min), left: m(missing), date })}
-      </div>
+      {c.reserved > 0 && <div className="alert warn small">{t('creator.dash.reservedNote', { amount: m(c.reserved) })}</div>}
+      <div className="alert small">{t('creator.dash.wdNote', { date })}</div>
+      {hasPayout ? (
+        <button type="button" className="btn btn-primary btn-block" disabled={c.pending <= 0 || wBusy} onClick={() => onWithdraw(c.currency, m(c.pending))}>
+          {wBusy ? t('common.loading') : t('creator.dash.withdraw', { amount: m(c.pending) })}
+        </button>
+      ) : (
+        <Link to="/creator" className="btn btn-block">
+          {t('creator.dash.needPayout')}
+        </Link>
+      )}
 
       <div className="dash-bars" role="img" aria-label={t('creator.dash.chart')}>
         {c.series.map((s) => (
@@ -84,6 +89,8 @@ export default function CreatorDashboard() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [wBusy, setWBusy] = useState(false);
+  const [okMsg, setOkMsg] = useState('');
 
   const load = useCallback(async () => {
     setErr(null);
@@ -97,6 +104,22 @@ export default function CreatorDashboard() {
   useEffect(() => {
     if (ready && loggedIn) load();
   }, [ready, loggedIn, load]);
+
+  async function withdraw(currency, amountText) {
+    if (wBusy || !window.confirm(t('creator.dash.wdConfirm', { amount: amountText }))) return;
+    setWBusy(true);
+    setErr(null);
+    setOkMsg('');
+    try {
+      await api.post('/api/creator/withdraw', { currency }, { auth: 'required' });
+      setOkMsg(t('creator.dash.wdSent'));
+      await load();
+    } catch (e) {
+      setErr(e);
+    } finally {
+      setWBusy(false);
+    }
+  }
 
   async function download() {
     if (busy) return;
@@ -181,6 +204,7 @@ export default function CreatorDashboard() {
         </Link>
       </div>
       {err && <div className="alert danger small">{errMsg(err)}</div>}
+      {okMsg && <div className="alert ok small">{okMsg}</div>}
 
       {d.currencies.length === 0 ? (
         <div className="glow-panel stack">
@@ -193,7 +217,7 @@ export default function CreatorDashboard() {
       ) : (
         <>
           {d.currencies.map((c) => (
-            <Block key={c.currency} c={c} nextPayout={d.nextPayout} />
+            <Block key={c.currency} c={c} nextPayout={d.nextPayout} hasPayout={d.hasPayout} wBusy={wBusy} onWithdraw={withdraw} />
           ))}
 
           {d.top.length > 0 && (
@@ -240,6 +264,22 @@ export default function CreatorDashboard() {
         </>
       )}
 
+      {d.withdrawals && d.withdrawals.length > 0 && (
+        <section className="panel stack">
+          <b className="step-head">{t('creator.dash.wdHist')}</b>
+          {d.withdrawals.map((w) => (
+            <div key={w.id} className="ch-row">
+              <span className="grow" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                {w.at ? fdate(w.at) : '—'}
+                <span className="muted small"> · {t('creator.dash.wd.' + w.status)}</span>
+                {w.status === 'rejected' && w.rejectReason ? <span className="small" style={{ color: 'var(--danger)' }}> — {w.rejectReason}</span> : null}
+              </span>
+              <b>{fmtMoney(w.amount / 100, w.currency)}</b>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section className="panel stack">
         <b className="step-head">{t('creator.dash.history')}</b>
         {d.payouts.length === 0 && <span className="muted small">{t('creator.dash.noPayouts')}</span>}
@@ -256,4 +296,4 @@ export default function CreatorDashboard() {
       </section>
     </div>
   );
-                                          }
+          }
