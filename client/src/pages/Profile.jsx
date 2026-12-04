@@ -2,7 +2,8 @@
 // PATH: client/src/pages/Profile.jsx (রিপোতে client/src/pages ফোল্ডারের ভেতরে)
 // কাজ: প্রোফাইল: লগইন/রেজিস্টার বা (লগইনে) ইমেইল + লগআউট; ভাষা ও দেশ; অ্যাপ ইনস্টল; আমার অর্ডার, সাপোর্ট; তথ্যের পেজের লিংক।
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../api.js';
 import { Link } from 'react-router-dom';
 import { useI18n, LANG_NAMES } from '../i18n/index.js';
 import { useMarket } from '../context/MarketContext.jsx';
@@ -27,9 +28,19 @@ const INFO = [
 
 export default function Profile() {
   const { t, lang } = useI18n();
+  const [cr, setCr] = useState(null); // ক্রিয়েটর হয়ে থাকলে তার অবস্থা
   const { countryKey } = useMarket();
   const { user, loggedIn, ready, logout } = useAuth();
   const [pick, setPick] = useState(false);
+  useEffect(() => {
+    if (!ready || !loggedIn) return;
+    let live = true;
+    api.get('/api/creator/me', { auth: 'required' }).then((r) => live && setCr(r.creator || null)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ready, loggedIn]);
+  const crState = cr && (cr.status === 'approved' || cr.status === 'pending') ? cr.status : null;
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -76,8 +87,8 @@ export default function Profile() {
 
       <Link to="/creator" className="pf-card" style={{ color: 'inherit' }}>
         <div className="pf-info">
-          <b>{t('creator.cta')}</b>
-          <span className="muted small">{t('creator.ctaSub')}</span>
+          <b>{t(crState === 'approved' ? 'creator.ctaCenter' : crState === 'pending' ? 'creator.ctaPending' : 'creator.cta')}</b>
+          <span className="muted small">{t(crState === 'approved' ? 'creator.ctaCenterSub' : crState === 'pending' ? 'creator.ctaPendingSub' : 'creator.ctaSub')}</span>
         </div>
         {CH}
       </Link>
@@ -108,4 +119,4 @@ export default function Profile() {
       <LanguagePicker open={pick} onClose={() => setPick(false)} />
     </div>
   );
-          }
+                                   }
