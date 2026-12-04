@@ -29,7 +29,43 @@ const keyList = () => [
   ),
 ];
 export const keyCount = () => keyList().length;
-export const modelName = () => (process.env.GEMINI_MODEL || '').trim() || 'gemini-2.5-flash';
+// ---------- মডেল বাছাই (নিজে থেকে) ----------
+// পুরনো মডেল (যেমন gemini-2.5-flash) নতুন ব্যবহারকারীর জন্য বন্ধ হলে 404 আসে। তখন গুগলের মডেল-তালিকা থেকে চালু flash মডেল নিজেই বেছে নেয়।
+// GEMINI_MODEL দিলে সেটা আগে চেষ্টা হয়; না চললে বাকিগুলো। বাছা মডেল মনে রাখা হয়।
+const FALLBACK = ['gemini-flash-latest', 'gemini-3-flash-preview', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+const badModels = new Set();
+let discovered = null;
+let discoveredAt = 0;
+let activeModel = null;
+
+export const modelName = () => activeModel || (process.env.GEMINI_MODEL || '').trim() || FALLBACK[0];
+
+async function discover(key) {
+  if (discovered && Date.now() - discoveredAt < 6 * 3600 * 1000) return discovered;
+  try {
+    const r = await fetch(`${API}?pageSize=200`, { headers: { 'x-goog-api-key': key }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return discovered || [];
+    const j = await r.json();
+    const list = (j.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((n) => /^gemini-.*flash/.test(n) && !/image|tts|live|audio|exp|embed|robot|computer|preview-\d{2}-\d{4}/i.test(n));
+    const ver = (n) => Number((/gemini-(\d+(?:\.\d+)?)/.exec(n) || [0, 0])[1]);
+    list.sort((a, b) => Number(/latest/.test(b)) - Number(/latest/.test(a)) || ver(b) - ver(a) || Number(/lite/.test(a)) - Number(/lite/.test(b)));
+    discovered = list;
+    discoveredAt = Date.now();
+  } catch {
+    /* তালিকা না পেলে ফলব্যাক */
+  }
+  return discovered || [];
+}
+
+async function pickModel(key) {
+  const env = (process.env.GEMINI_MODEL || '').trim();
+  if (activeModel && !badModels.has(activeModel)) return activeModel;
+  const all = [env, ...(await discover(key)), ...FALLBACK].filter(Boolean);
+  return all.find((m) => !badModels.has(m)) || null;
+}
 
 // ---------- কী বাছাই ও ঠান্ডা রাখা ----------
 const cool = new Map(); // key -> কখন পর্যন্ত বন্ধ
@@ -65,7 +101,7 @@ function retryMs(text) {
 async function callModel(system, userText) {
   const total = keyCount();
   let lastErr = null;
-  const maxAttempts = total * 2 + 3;
+  const maxAttempts = total * 2 + 3 + 8; // + মডেল বদলের সুযোগ
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const p = pickKey();
@@ -81,10 +117,12 @@ async function callModel(system, userText) {
     if (w > 0) await sleep(w);
     lastCallAt = Date.now();
 
+    const model = await pickModel(p.key);
+    if (!model) throw err('কোনো চালু Gemini মডেল পাওয়া যায়নি (GEMINI_MODEL এ একটি চালু মডেলের নাম দিন)', 'NO_MODEL');
     let res;
     let txt = '';
     try {
-      res = await fetch(`${API}/${encodeURIComponent(modelName())}:generateContent`, {
+      res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-goog-api-key': p.key },
         body: JSON.stringify({
@@ -101,6 +139,12 @@ async function callModel(system, userText) {
       continue;
     }
 
+    if (res.status === 404 || (res.status === 400 && /model/i.test(txt) && /not (found|supported)|no longer/i.test(txt))) {
+      badModels.add(model); // এই মডেল বন্ধ/নেই — পরেরটা চেষ্টা
+      if (activeModel === model) activeModel = null;
+      lastErr = err(`Gemini মডেল ${model} পাওয়া যায়নি`, 'BAD_MODEL', 404);
+      continue;
+    }
     if (res.status === 429) {
       cool.set(p.key, Date.now() + retryMs(txt));
       lastErr = err('Gemini সীমা (429)', 'RATE_LIMIT', 429);
@@ -132,6 +176,7 @@ async function callModel(system, userText) {
     if (fr && fr !== 'STOP') throw err(`Gemini থেমে গেছে (${fr})`, 'BLOCKED');
     const text = ((cand.content && cand.content.parts) || []).map((x) => x.text || '').join('');
     if (!text.trim()) throw err('Gemini ফাঁকা উত্তর দিয়েছে', 'BAD_OUTPUT');
+    activeModel = model;
     return text;
   }
   throw lastErr || err('Gemini এখন কাজ করছে না', 'UNAVAILABLE');
@@ -222,4 +267,4 @@ export async function translateStrings(strings, to, { from = 'bn', context = '' 
     });
   }
   return out;
-             }
+      }
