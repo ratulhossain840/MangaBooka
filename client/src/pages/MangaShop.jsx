@@ -4,6 +4,7 @@
 // ShopPage: শিরোনাম + মোট সংখ্যা, স্ক্রলে আটকে থাকা কাচের ফিল্টার বার (খোঁজা, সাজানো, ক্যাটাগরি চিপ), গ্রিড (ইনফিনিট স্ক্রল)।
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/index.js';
 import { useMarket } from '../context/MarketContext.jsx';
 import ProductGrid, { useProductList } from '../components/ProductGrid.jsx';
@@ -14,10 +15,11 @@ const SORTS = ['default', 'new', 'popular', 'price_asc', 'price_desc'];
 export function ShopPage({ type }) {
   const { t, fmtNumber } = useI18n();
   const { config } = useMarket();
-  const [text, setText] = useState('');
-  const [q, setQ] = useState('');
+  const [sp] = useSearchParams(); // হোম থেকে ?q= দিয়ে এলে সরাসরি খোঁজা
+  const [text, setText] = useState(sp.get('q') || '');
+  const [q, setQ] = useState((sp.get('q') || '').trim());
   const [category, setCategory] = useState('');
-  const [sort, setSort] = useState('default');
+  const [sort, setSort] = useState(SORTS.includes(sp.get('sort')) ? sp.get('sort') : 'default');
 
   // টাইপ করা শেষ হওয়ার একটু পরে খোঁজা
   useEffect(() => {
@@ -80,4 +82,4 @@ export function ShopPage({ type }) {
 
 export default function MangaShop() {
   return <ShopPage type="manga" />;
-        }
+                                             }
