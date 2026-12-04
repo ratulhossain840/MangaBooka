@@ -33,6 +33,19 @@ function Row({ p, onChanged }) {
     }
   }
 
+  async function remove() {
+    if (!window.confirm('"' + (p.title || p.slug) + '" মুছবেন? দোকান ও তালিকা থেকে চলে যাবে। আগের ক্রেতারা পড়তে পারবে, আয়ের হিসাব ঠিক থাকবে।')) return;
+    setBusy(true);
+    setErr('');
+    try {
+      await adm.del('/products/' + p.id);
+      onChanged();
+    } catch (e) {
+      setErr(admErr(e));
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="panel stack" style={{ gap: 8 }}>
       <div className="row" style={{ alignItems: 'flex-start' }}>
@@ -60,6 +73,9 @@ function Row({ p, onChanged }) {
         </Link>
         <button type="button" className="btn btn-sm grow" disabled={busy} onClick={toggle}>
           {busy ? '…' : live ? 'লুকান' : 'প্রকাশ করুন'}
+        </button>
+        <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={remove}>
+          মুছুন
         </button>
       </div>
       {err && <span className="error-text">{err}</span>}
@@ -123,4 +139,4 @@ export default function Products() {
       ))}
     </div>
   );
-    }
+}
