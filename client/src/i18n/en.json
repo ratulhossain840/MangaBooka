@@ -77,7 +77,8 @@
     "category": "Category",
     "count": "{n} items",
     "empty": "No items found",
-    "endOfList": "You have seen everything"
+    "endOfList": "You have seen everything",
+    "count1": "1 item"
   },
   "card": {
     "badge": {
@@ -137,7 +138,8 @@
     "keepShopping": "Keep shopping",
     "digitalNote": "Digital products, no delivery charge",
     "marketChanged": "Prices changed because your region changed. Please review your cart.",
-    "alreadyOwned": "Already in your library"
+    "alreadyOwned": "Already in your library",
+    "items1": "1 item"
   },
   "checkout": {
     "title": "Checkout",
@@ -419,7 +421,12 @@
       "email_invalid": "Invalid email",
       "message_short": "Please describe it in more detail (at least 20 characters)",
       "image_unreadable": "This image could not be read. Use a JPG or PNG (iPhone HEIC: Settings > Camera > Formats > Most Compatible).",
-      "upload_key_invalid": "The image upload key (IMGBB_KEY) is wrong. Please tell the owner."
+      "upload_key_invalid": "The image upload key (IMGBB_KEY) is wrong. Please tell the owner.",
+      "withdraw_pending": "You already have a withdrawal request waiting.",
+      "no_balance": "No balance to withdraw yet.",
+      "payout_missing": "Add your payout details first.",
+      "withdraw_conflict": "Your balance changed. Please try again.",
+      "withdraw_invalid": "Invalid request."
     }
   },
   "pages": {
@@ -470,7 +477,8 @@
         "Content is for your personal reading. Do not copy, resell or share it.",
         "The price shown when you place your order is the price you pay.",
         "An order can be refused or cancelled if the payment cannot be verified."
-      ]
+      ],
+      "creatorNote": "Creators sell on MangaBooka under the Creator terms."
     },
     "privacy": {
       "title": "Privacy",
@@ -484,15 +492,62 @@
     "refund": {
       "title": "Refunds and problems",
       "items": [
-        "Digital products cannot be returned once access is given.",
+        "All sales are final. There is no refund system.",
         "If a file or chapter is broken or missing, contact Support and we will fix it.",
-        "If your order is rejected, no access is given. Contact Support with your order code.",
+        "If your order is rejected, no access is given and nothing is charged by us. Contact Support with your order code.",
         "If you paid but the payment cannot be matched, Support will help you using the transaction ID."
       ]
     },
     "contact": {
       "title": "Contact",
       "body": "Need help? Open Support from the menu. We reply inside the app."
+    },
+    "creatorTerms": {
+      "title": "Creator terms",
+      "items": [
+        "You may sell only manga and ebooks that you own or have the rights to. Stolen or copied work is removed and your account can be suspended.",
+        "The owner checks every product. Only approved products go on sale. Editing an approved product sends it back for review.",
+        "You set your own price and currency.",
+        "The buyer pays 100% to the site owner. You receive 70% of each sale and the site keeps 30%.",
+        "Earnings are paid on the 5th of each month for sales of the previous month.",
+        "Minimum payout: ৳1300 in Bangladesh, $10 elsewhere. Smaller balances stay on your account until they reach the minimum.",
+        "Payouts go to the bKash, Nagad or USDT details in your profile. Please keep them correct.",
+        "There is no refund system. Sales are final.",
+        "The verified badge costs ৳263 in Bangladesh or $3 elsewhere. The owner grants it after checking your payment."
+      ]
+    },
+    "creatorHelp": {
+      "title": "Creator help",
+      "items": [
+        {
+          "q": "How do I become a creator?",
+          "a": "Open the Creator page, sign in, fill in your profile and apply. The owner reviews every application."
+        },
+        {
+          "q": "How do I upload a manga?",
+          "a": "Go to My products > New. Add the title, cover, price and details, then add chapters with page images. Press Submit when it is ready."
+        },
+        {
+          "q": "How long does approval take?",
+          "a": "The owner reviews each product by hand. You get a notification when it is approved or rejected."
+        },
+        {
+          "q": "Why was my product rejected?",
+          "a": "The rejection shows a reason. Fix that point and submit again."
+        },
+        {
+          "q": "When do I get paid?",
+          "a": "On the 5th of each month for the previous month, once your balance reaches the minimum payout."
+        },
+        {
+          "q": "How do I get the verified badge?",
+          "a": "Open Creator > Verify, pay the fee and send the transaction ID. The owner grants the badge after checking."
+        },
+        {
+          "q": "Someone copied my work. What now?",
+          "a": "Use the Report button on the product page. The owner reviews the report and can take the product down."
+        }
+      ]
     }
   },
   "creator": {
@@ -660,8 +715,6 @@
       "pending": "Awaiting payout",
       "paid": "Paid out",
       "salesN": "{n} sales",
-      "eligible": "Your balance has passed the minimum. You will be paid on {date}.",
-      "notEligible": "Minimum payout is {min}. {left} more to qualify. Next payout date: {date}.",
       "chart": "Earnings, last 6 months",
       "emptyTitle": "No sales yet",
       "emptyText": "Once your books are approved and sell, your earnings will appear here.",
@@ -673,7 +726,20 @@
       "truncated": "Only the latest 5,000 sales are counted here.",
       "history": "Payout history",
       "noPayouts": "No payouts yet.",
-      "rule": "Payouts are made on the 5th of every month. No refunds. You earn exactly 70% of each sale."
+      "rule": "Payouts are made on the 5th of every month, or earlier when you withdraw. No refunds. You earn exactly 70% of each sale.",
+      "reservedNote": "{amount} is in a withdrawal request waiting for the owner.",
+      "wdNote": "Your whole balance is paid by {date} automatically. Want it sooner? Tap Withdraw and the owner will review and send it.",
+      "withdraw": "Withdraw {amount}",
+      "needPayout": "Add your payout details first",
+      "wdConfirm": "Request to withdraw {amount}?",
+      "wdSent": "Request sent. The owner will review it.",
+      "wdHist": "Withdrawal requests",
+      "wd": {
+        "pending": "Waiting for owner",
+        "approved": "Paid",
+        "rejected": "Rejected",
+        "approving": "Processing"
+      }
     },
     "username": "Username",
     "usernameHint": "3–20 characters: lowercase letters, numbers and _. Your public link: {url}",
@@ -688,7 +754,7 @@
       "writesIn": "Writes in {lang}",
       "works": "Published works ({n})",
       "noWorks": "No published works yet",
-      "by": "By"
+      "by": "Creator"
     },
     "social": {
       "website": "Website",
@@ -742,7 +808,11 @@
       "copyright": "Copyright concern",
       "policy": "Against site policy",
       "other": "Other reason"
-    }
+    },
+    "ctaCenter": "Creator center",
+    "ctaCenterSub": "Earnings, products and withdrawals",
+    "ctaPending": "Application under review",
+    "ctaPendingSub": "The owner is reviewing — check status"
   },
   "report": {
     "link": "Report a copyright issue",
