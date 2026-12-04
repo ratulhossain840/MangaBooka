@@ -227,6 +227,17 @@ export default function Creators() {
   const [status, setStatus] = useState('pending');
   const [items, setItems] = useState(null);
   const [err, setErr] = useState('');
+  const [pv, setPv] = useState(0); // অপেক্ষায় ব্যাজ আবেদন
+
+  useEffect(() => {
+    adm
+      .get('/dashboard')
+      .then((d) => {
+        setPv(d.pendingVerify || 0);
+        if (!d.pendingCreators && d.pendingVerify) setStatus('verify'); // ক্রিয়েটর আবেদন নেই, ব্যাজ আবেদন আছে — সরাসরি দেখাই
+      })
+      .catch(() => {});
+  }, []);
 
   const load = useCallback(() => {
     if (status === 'verify') return;
@@ -255,6 +266,7 @@ export default function Creators() {
         {FILTERS.map(([k, label]) => (
           <button key={k || 'all'} type="button" className={'chip' + (status === k ? ' active' : '')} onClick={() => setStatus(k)}>
             {label}
+            {k === 'verify' && pv > 0 ? ` (${pv})` : ''}
           </button>
         ))}
       </div>
@@ -279,4 +291,4 @@ export default function Creators() {
       ))}
     </div>
   );
-  }
+             }
