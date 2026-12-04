@@ -76,7 +76,7 @@ router.get('/upload-test', asyncHandler(async (req, res) => {
 router.get('/dashboard', asyncHandler(async (req, res) => {
   const days = [];
   for (let i = 6; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86400000)));
-  const [pending, openT, prods, daily, pendC, pendP, openR] = await Promise.all([
+  const [pending, openT, prods, daily, pendC, pendP, openR, pendV, pendW] = await Promise.all([
     db.collection('orders').where('status', '==', 'pending').count().get(),
     db.collection('supportTickets').where('status', '==', 'open').count().get(),
     db.collection('products').count().get(),
@@ -84,11 +84,15 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
     db.collection('creators').where('status', '==', 'pending').count().get(),
     db.collection('products').where('approval', '==', 'review').count().get(),
     db.collection('copyrightReports').where('status', '==', 'open').count().get(),
+    db.collection('verifyRequests').where('status', '==', 'pending').count().get(),
+    db.collection('withdrawals').where('status', '==', 'pending').count().get(),
   ]);
   res.json({
     pendingCreators: pendC.data().count,
     pendingProducts: pendP.data().count,
     openReports: openR.data().count,
+    pendingVerify: pendV.data().count,
+    pendingWithdrawals: pendW.data().count,
     pendingOrders: pending.data().count,
     openTickets: openT.data().count,
     products: prods.data().count,
