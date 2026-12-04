@@ -105,17 +105,28 @@ export default function CreatorDashboard() {
     if (ready && loggedIn) load();
   }, [ready, loggedIn, load]);
 
-  async function withdraw(currency, amountText) {
-    if (wBusy || !window.confirm(t('creator.dash.wdConfirm', { amount: amountText }))) return;
+  const [form, setForm] = useState(null); // { currency, amountText, method, account, note }
+
+  function openForm(currency, amountText) {
+    const bd = currency === 'BDT';
+    const pm = d && d.payout && d.payout.method;
+    const okM = pm && (bd ? pm !== 'usdt' : pm === 'usdt');
+    setForm({ currency, amountText, method: okM ? pm : bd ? 'bkash' : 'usdt', account: okM ? d.payout.account : '', note: '' });
+  }
+
+  async function sendForm(e) {
+    e.preventDefault();
+    if (wBusy || !form) return;
     setWBusy(true);
     setErr(null);
     setOkMsg('');
     try {
-      await api.post('/api/creator/withdraw', { currency }, { auth: 'required' });
+      await api.post('/api/creator/withdraw', { currency: form.currency, method: form.method, account: form.account.trim(), note: form.note.trim() }, { auth: 'required' });
+      setForm(null);
       setOkMsg(t('creator.dash.wdSent'));
       await load();
-    } catch (e) {
-      setErr(e);
+    } catch (ex) {
+      setErr(ex);
     } finally {
       setWBusy(false);
     }
@@ -205,6 +216,44 @@ export default function CreatorDashboard() {
       </div>
       {err && <div className="alert danger small">{errMsg(err)}</div>}
       {okMsg && <div className="alert ok small">{okMsg}</div>}
+      {form && (
+        <div className="modal-back" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && !wBusy && setForm(null)}>
+          <form className="modal-card stack" onSubmit={sendForm}>
+            <h2>{t('creator.dash.wf.title')}</h2>
+            <label className="field">
+              <span>{t('creator.dash.wf.amount')}</span>
+              <input className="input" value={form.amountText} readOnly />
+            </label>
+            <label className="field">
+              <span>{t('creator.dash.wf.method')}</span>
+              <select className="select" value={form.method} onChange={(e) => setForm({ ...form, method: e.target.value })}>
+                {(form.currency === 'BDT' ? ['bkash', 'nagad'] : ['usdt']).map((m) => (
+                  <option key={m} value={m}>
+                    {m === 'bkash' ? 'bKash' : m === 'nagad' ? 'Nagad' : 'USDT'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>{t('creator.dash.wf.account')}</span>
+              <input className="input" required value={form.account} onChange={(e) => setForm({ ...form, account: e.target.value })} placeholder={form.currency === 'BDT' ? t('creator.dash.wf.accountBX') : t('creator.dash.wf.accountUS')} inputMode={form.currency === 'BDT' ? 'tel' : 'text'} autoCapitalize="off" autoComplete="off" spellCheck={false} />
+            </label>
+            <label className="field">
+              <span>{t('creator.dash.wf.note')}</span>
+              <input className="input" value={form.note} maxLength={200} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+            </label>
+            <span className="hint">{t('creator.dash.wf.hint')}</span>
+            <div className="row">
+              <button type="button" className="btn grow" disabled={wBusy} onClick={() => setForm(null)}>
+                {t('creator.dash.wf.cancel')}
+              </button>
+              <button type="submit" className="btn btn-primary grow" disabled={wBusy || !form.account.trim()}>
+                {wBusy ? t('common.loading') : t('creator.dash.wf.send')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {d.currencies.length === 0 ? (
         <div className="glow-panel stack">
@@ -217,7 +266,7 @@ export default function CreatorDashboard() {
       ) : (
         <>
           {d.currencies.map((c) => (
-            <Block key={c.currency} c={c} nextPayout={d.nextPayout} hasPayout={d.hasPayout} wBusy={wBusy} onWithdraw={withdraw} />
+            <Block key={c.currency} c={c} nextPayout={d.nextPayout} hasPayout={d.hasPayout} wBusy={wBusy} onWithdraw={openForm} />
           ))}
 
           {d.top.length > 0 && (
@@ -296,4 +345,4 @@ export default function CreatorDashboard() {
       </section>
     </div>
   );
-          }
+    }
