@@ -4,7 +4,7 @@
 // কিছুই ক্যাশ/আটকানো হয় না: /api, /admin, অন্য সাইটের ফাইল (imgbb ছবি, Firebase), এবং পেমেন্ট/লগইনের কোনো তথ্য।
 // নতুন ভার্সনে VERSION বদলালে পুরনো ক্যাশ নিজে মুছে যায়।
 
-const VERSION = 'mb-v1';
+const VERSION = 'mb-v2';
 const STATIC = VERSION + '-static';
 const OFFLINE_URL = '/offline.html';
 
