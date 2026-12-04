@@ -508,7 +508,26 @@ export default function CreatorProduct() {
           </button>
         )}
       </div>
+      {!isNew && (
+        <button
+          type="button"
+          className="btn btn-danger btn-sm"
+          style={{ alignSelf: 'flex-start' }}
+          disabled={busy}
+          onClick={async () => {
+            if (!window.confirm(t('creator.prod.deleteConfirm'))) return;
+            try {
+              await api.del('/api/creator/products/' + id, { auth: 'required' });
+              nav('/creator/products', { replace: true });
+            } catch (ex) {
+              setErr(errMsg(ex));
+            }
+          }}
+        >
+          {t('creator.prod.delete')}
+        </button>
+      )}
       {isNew && <span className="hint">{t('creator.prod.afterCreate')}</span>}
     </div>
   );
-          }
+    }
