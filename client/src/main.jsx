@@ -20,11 +20,7 @@ const App = Object.values(appModules)[0]?.default;
 // ---- ইনস্টল (Add to Home screen) ইভেন্ট ----
 // ব্রাউজার এটা একবারই ছোড়ে, কম্পোনেন্ট লোডের আগেই আসতে পারে, তাই এখানেই ধরে রাখা হয়।
 // InstallButton (ব্যাচ ১০) window.__installPrompt পড়বে এবং 'mb-install-ready' ইভেন্ট শুনবে।
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  window.__installPrompt = e;
-  window.dispatchEvent(new Event('mb-install-ready'));
-});
+// beforeinstallprompt আগেই index.html-এর ছোট স্ক্রিপ্ট ধরে রাখে; এখানে শুধু ইনস্টল শেষের ইভেন্ট
 window.addEventListener('appinstalled', () => {
   window.__installPrompt = null;
   window.dispatchEvent(new Event('mb-installed'));
@@ -34,10 +30,10 @@ window.addEventListener('appinstalled', () => {
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { failed: false };
+    this.state = { failed: false, msg: '' };
   }
-  static getDerivedStateFromError() {
-    return { failed: true };
+  static getDerivedStateFromError(e) {
+    return { failed: true, msg: String((e && e.message) || e || '').slice(0, 160) };
   }
   componentDidCatch(error, info) {
     console.error('[app]', error, info && info.componentStack);
@@ -48,9 +44,13 @@ class ErrorBoundary extends React.Component {
       <div style={boxStyle}>
         <b style={{ fontSize: 20 }}>কিছু একটা ভুল হয়েছে</b>
         <span style={{ opacity: 0.7 }}>Something went wrong</span>
+        {this.state.msg && <code style={{ opacity: 0.55, fontSize: 12, maxWidth: 320, wordBreak: 'break-word' }}>{this.state.msg}</code>}
         <button style={btnStyle} onClick={() => window.location.reload()}>
           আবার চেষ্টা করুন
         </button>
+        <a href="/" style={{ color: '#b9b9ff', fontSize: 14 }}>
+          হোমে যান
+        </a>
       </div>
     );
   }
@@ -101,4 +101,4 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
   });
-}
+        }
