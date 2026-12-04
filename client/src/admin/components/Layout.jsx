@@ -63,7 +63,7 @@ const CSS = `
 `;
 
 export default function Layout({ user, onLogout }) {
-  const [counts, setCounts] = useState({ orders: 0, tickets: 0, creators: 0, reviews: 0, reports: 0 });
+  const [counts, setCounts] = useState({ orders: 0, tickets: 0, creators: 0, reviews: 0, reports: 0, verify: 0, withdrawals: 0 });
   const [more, setMore] = useState(false);
   const loc = useLocation();
 
@@ -72,7 +72,7 @@ export default function Layout({ user, onLogout }) {
     const pull = () =>
       adm
         .get('/dashboard')
-        .then((d) => live && setCounts({ orders: d.pendingOrders || 0, tickets: d.openTickets || 0, creators: d.pendingCreators || 0, reviews: d.pendingProducts || 0, reports: d.openReports || 0 }))
+        .then((d) => live && setCounts({ orders: d.pendingOrders || 0, tickets: d.openTickets || 0, creators: d.pendingCreators || 0, reviews: d.pendingProducts || 0, reports: d.openReports || 0, verify: d.pendingVerify || 0, withdrawals: d.pendingWithdrawals || 0 }))
         .catch(() => {});
     pull();
     const id = setInterval(pull, 60000);
@@ -122,7 +122,7 @@ export default function Layout({ user, onLogout }) {
             {ICON.more}
           </svg>
           <span>আরও</span>
-          {counts.creators + counts.reviews + counts.reports > 0 && <b className="adm-badge">{counts.creators + counts.reviews + counts.reports}</b>}
+          {counts.creators + counts.reviews + counts.reports + counts.verify + counts.withdrawals > 0 && <b className="adm-badge">{counts.creators + counts.reviews + counts.reports + counts.verify + counts.withdrawals}</b>}
         </button>
       </nav>
 
@@ -132,7 +132,8 @@ export default function Layout({ user, onLogout }) {
             {MORE.map(([to, label]) => (
               <NavLink key={to} to={to}>
                 {label}
-                {to === '/creators' && counts.creators > 0 ? ' (' + counts.creators + ')' : ''}
+                {to === '/creators' && counts.creators + counts.verify > 0 ? ' (' + (counts.creators + counts.verify) + ')' : ''}
+                {to === '/payouts' && counts.withdrawals > 0 ? ' (' + counts.withdrawals + ')' : ''}
                 {to === '/reviews' && counts.reviews > 0 ? ' (' + counts.reviews + ')' : ''}
                 {to === '/copyright' && counts.reports > 0 ? ' (' + counts.reports + ')' : ''}
               </NavLink>
@@ -142,4 +143,4 @@ export default function Layout({ user, onLogout }) {
       )}
     </div>
   );
-  }
+}
