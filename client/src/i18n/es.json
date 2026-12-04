@@ -77,7 +77,8 @@
     "category": "Categoría",
     "count": "{n} artículos",
     "empty": "No se encontraron artículos",
-    "endOfList": "Ya viste todo"
+    "endOfList": "Ya viste todo",
+    "count1": "1 artículo"
   },
   "card": {
     "badge": {
@@ -137,7 +138,8 @@
     "keepShopping": "Seguir comprando",
     "digitalNote": "Productos digitales, sin costo de envío",
     "marketChanged": "Los precios cambiaron porque tu región cambió. Revisa tu carrito.",
-    "alreadyOwned": "Ya está en tu biblioteca"
+    "alreadyOwned": "Ya está en tu biblioteca",
+    "items1": "1 artículo"
   },
   "checkout": {
     "title": "Pago",
@@ -419,7 +421,12 @@
       "email_invalid": "Correo no válido",
       "message_short": "Descríbelo con más detalle (al menos 20 caracteres)",
       "image_unreadable": "No se pudo leer la imagen. Usa JPG o PNG (HEIC de iPhone: Ajustes > Cámara > Formatos > Más compatible).",
-      "upload_key_invalid": "La clave de subida de imágenes (IMGBB_KEY) es incorrecta. Avisa al propietario."
+      "upload_key_invalid": "La clave de subida de imágenes (IMGBB_KEY) es incorrecta. Avisa al propietario.",
+      "withdraw_pending": "Ya tienes una solicitud de retiro pendiente.",
+      "no_balance": "Aún no tienes saldo para retirar.",
+      "payout_missing": "Primero añade tus datos de pago.",
+      "withdraw_conflict": "Tu saldo cambió. Inténtalo de nuevo.",
+      "withdraw_invalid": "Solicitud no válida."
     }
   },
   "pages": {
@@ -470,7 +477,8 @@
         "El contenido es para tu lectura personal. No lo copies, revendas ni compartas.",
         "El precio que ves al hacer tu pedido es el que pagas.",
         "Un pedido puede ser rechazado o cancelado si no se puede verificar el pago."
-      ]
+      ],
+      "creatorNote": "Los creadores venden en MangaBooka bajo los Términos de creador."
     },
     "privacy": {
       "title": "Privacidad",
@@ -484,15 +492,62 @@
     "refund": {
       "title": "Reembolsos y problemas",
       "items": [
-        "Los productos digitales no se pueden devolver una vez dado el acceso.",
-        "Si un archivo o capítulo está dañado o falta, contacta a Soporte y lo arreglaremos.",
-        "Si tu pedido es rechazado, no se da acceso. Contacta a Soporte con tu código de pedido.",
-        "Si pagaste pero el pago no se puede relacionar, Soporte te ayudará con el ID de la transacción."
+        "Todas las ventas son definitivas. No hay sistema de reembolsos.",
+        "Si un archivo o capítulo está roto o falta, contacta con Soporte y lo arreglaremos.",
+        "Si tu pedido es rechazado, no se da acceso. Contacta con Soporte con tu código de pedido.",
+        "Si pagaste pero el pago no coincide, Soporte te ayudará con el ID de transacción."
       ]
     },
     "contact": {
       "title": "Contacto",
       "body": "¿Necesitas ayuda? Abre Soporte desde el menú. Respondemos dentro de la app."
+    },
+    "creatorTerms": {
+      "title": "Términos de creador",
+      "items": [
+        "Solo puedes vender manga y ebooks que sean tuyos o sobre los que tengas derechos. El trabajo robado o copiado se elimina y la cuenta puede suspenderse.",
+        "El propietario revisa cada producto. Solo los aprobados salen a la venta. Editar un producto aprobado lo devuelve a revisión.",
+        "Tú fijas tu precio y moneda.",
+        "El comprador paga el 100% al propietario del sitio. Tú recibes el 70% de cada venta y el sitio se queda con el 30%.",
+        "Las ganancias se pagan el día 5 de cada mes por las ventas del mes anterior.",
+        "Pago mínimo: ৳1300 en Bangladesh, $10 en otros países. Los saldos menores quedan en tu cuenta hasta alcanzar el mínimo.",
+        "Los pagos van a los datos de bKash, Nagad o USDT de tu perfil. Mantenlos correctos.",
+        "No hay sistema de reembolsos. Todas las ventas son definitivas.",
+        "La insignia de verificado cuesta ৳263 en Bangladesh o $3 en otros países. El propietario la concede tras comprobar tu pago."
+      ]
+    },
+    "creatorHelp": {
+      "title": "Ayuda para creadores",
+      "items": [
+        {
+          "q": "¿Cómo me hago creador?",
+          "a": "Abre la página de Creador, inicia sesión, completa tu perfil y solicita. El propietario revisa cada solicitud."
+        },
+        {
+          "q": "¿Cómo subo un manga?",
+          "a": "Ve a Mis productos > Nuevo. Añade título, portada, precio y detalles, luego añade capítulos con imágenes de páginas. Pulsa Enviar cuando esté listo."
+        },
+        {
+          "q": "¿Cuánto tarda la aprobación?",
+          "a": "El propietario revisa cada producto a mano. Recibirás una notificación al aprobarse o rechazarse."
+        },
+        {
+          "q": "¿Por qué se rechazó mi producto?",
+          "a": "El rechazo muestra un motivo. Corrígelo y vuelve a enviar."
+        },
+        {
+          "q": "¿Cuándo me pagan?",
+          "a": "El día 5 de cada mes por el mes anterior, cuando tu saldo alcanza el pago mínimo."
+        },
+        {
+          "q": "¿Cómo consigo la insignia de verificado?",
+          "a": "Abre Creador > Verificar, paga la tarifa y envía el ID de transacción. El propietario la concede tras comprobarlo."
+        },
+        {
+          "q": "Alguien copió mi trabajo. ¿Qué hago?",
+          "a": "Usa el botón Reportar en la página del producto. El propietario revisa el reporte y puede retirar el producto."
+        }
+      ]
     }
   },
   "creator": {
@@ -660,8 +715,6 @@
       "pending": "Pendiente de pago",
       "paid": "Pagado",
       "salesN": "{n} ventas",
-      "eligible": "Tu saldo superó el mínimo. Se te pagará el {date}.",
-      "notEligible": "El pago mínimo es {min}. Faltan {left} para cumplirlo. Próxima fecha de pago: {date}.",
       "chart": "Ganancias de los últimos 6 meses",
       "emptyTitle": "Aún no hay ventas",
       "emptyText": "Cuando tus obras sean aprobadas y se vendan, tus ganancias aparecerán aquí.",
@@ -673,7 +726,20 @@
       "truncated": "Aquí solo se cuentan las últimas 5000 ventas.",
       "history": "Historial de pagos",
       "noPayouts": "Aún no hay pagos.",
-      "rule": "Los pagos se hacen el día 5 de cada mes. No hay reembolsos. Ganas exactamente el 70 % de cada venta."
+      "rule": "Los pagos se hacen el día 5 de cada mes, o antes si retiras. Sin reembolsos. Ganas exactamente el 70% de cada venta.",
+      "reservedNote": "{amount} está en una solicitud de retiro, esperando al propietario.",
+      "wdNote": "Todo tu saldo se paga automáticamente antes del {date}. ¿Lo quieres antes? Pulsa Retirar y el propietario lo revisará y lo enviará.",
+      "withdraw": "Retirar {amount}",
+      "needPayout": "Primero añade tus datos de pago",
+      "wdConfirm": "¿Solicitar el retiro de {amount}?",
+      "wdSent": "Solicitud enviada. El propietario la revisará.",
+      "wdHist": "Solicitudes de retiro",
+      "wd": {
+        "pending": "Esperando al propietario",
+        "approved": "Pagado",
+        "rejected": "Rechazada",
+        "approving": "Procesando"
+      }
     },
     "username": "Nombre de usuario",
     "usernameHint": "3–20 caracteres: minúsculas, números y _. Tu enlace público: {url}",
@@ -688,7 +754,7 @@
       "writesIn": "Escribe en {lang}",
       "works": "Obras publicadas ({n})",
       "noWorks": "Aún no hay obras publicadas",
-      "by": "Por"
+      "by": "Creador"
     },
     "social": {
       "website": "Sitio web",
@@ -742,7 +808,11 @@
       "copyright": "Posible infracción de derechos de autor",
       "policy": "Contrario a las normas del sitio",
       "other": "Otro motivo"
-    }
+    },
+    "ctaCenter": "Centro de creadores",
+    "ctaCenterSub": "Ganancias, productos y retiros",
+    "ctaPending": "Solicitud en revisión",
+    "ctaPendingSub": "El propietario la está revisando — ver estado"
   },
   "report": {
     "link": "Denunciar un problema de derechos de autor",
