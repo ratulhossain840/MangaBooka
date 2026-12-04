@@ -192,7 +192,7 @@ router.get('/withdrawals', asyncHandler(async (req, res) => {
   const items = q.docs
     .map((d) => {
       const w = d.data();
-      return { id: d.id, sellerId: w.sellerId, penName: w.penName, country: w.country, currency: w.currency, amount: w.amount, lines: w.lines, method: w.method, account: w.account, ref: w.ref || null, rejectReason: w.rejectReason || null, at: ms(w.createdAt) };
+      return { id: d.id, sellerId: w.sellerId, penName: w.penName, country: w.country, currency: w.currency, amount: w.amount, lines: w.lines, method: w.method, account: w.account, note: w.note || '', ref: w.ref || null, rejectReason: w.rejectReason || null, at: ms(w.createdAt) };
     })
     .sort((a, b) => (b.at || 0) - (a.at || 0));
   res.json({ items });
