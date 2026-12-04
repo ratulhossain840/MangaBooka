@@ -459,6 +459,7 @@ function cleanProduct(b, isCreate) {
 router.get('/products', asyncHandler(async (req, res) => {
   const snap = await db.collection('products').limit(500).get();
   const items = snap.docs
+    .filter((d) => d.data().status !== 'deleted')
     .map((d) => {
       const p = d.data();
       return {
@@ -612,6 +613,16 @@ async function takedown(pid, code, note, by) {
   invalidateAll();
   pushToUser(p.sellerId, { title: 'MangaBooka', body: 'Product removed: ' + REJECT_EN[code] + (note ? ' — ' + note : ''), url: '/creator/products', tag: 'prod-' + pid });
 }
+
+// মুছে ফেলা (soft delete): দোকান ও তালিকা থেকে যায়; আগের ক্রেতা ও আয়ের হিসাব অক্ষত থাকে
+router.delete('/products/:id', asyncHandler(async (req, res) => {
+  if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
+  const ref = db.doc('products/' + req.params.id);
+  if (!(await ref.get()).exists) throw httpError(404, 'প্রোডাক্ট নেই');
+  await ref.update({ status: 'deleted', approval: 'deleted', featured: false, deletedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  invalidateAll();
+  res.json({ ok: true });
+}));
 
 router.post('/products/:id/takedown', asyncHandler(async (req, res) => {
   if (!ID.test(req.params.id)) throw httpError(400, 'ভুল আইডি');
